@@ -22,9 +22,17 @@
   html, body { margin:0; height:100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
   /* L'application ne se zoome pas comme une page web : seule la carte réagit au pincement */
   html, body { overflow:hidden; overscroll-behavior:none; touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  body { position:fixed; inset:0; }
   #map { position:absolute; inset:0; }
   :root { --top: env(safe-area-inset-top, 0px); --bot: env(safe-area-inset-bottom, 0px); --tabbar: 60px; }
+  /* Depuis iOS 26, une application installée floute le haut de l'écran, sauf si une bande opaque,
+     fixe et de toute la largeur (plus de 10 px de haut) y est posée : on en met une, dans la couleur des pages */
+  #topEdge { display:none; }
+  @supports (-webkit-touch-callout:none) {
+    @media (display-mode:standalone) {
+      :root { --top: max(env(safe-area-inset-top, 0px), 12px); }
+      #topEdge { display:block; position:fixed; top:0; left:0; right:0; height:var(--top); background-color:#fff; z-index:8; pointer-events:none; }
+    }
+  }
   /* Barre de recherche en haut */
   #search { position:absolute; top:calc(10px + var(--top)); left:10px; right:10px; max-width:460px; z-index:4; }
   #search .box { display:flex; align-items:center; gap:4px; background:#fff; border-radius:24px; box-shadow:0 2px 12px rgba(0,0,0,.2); padding:4px 6px 4px 14px; }
@@ -190,6 +198,7 @@
 </style>
 </head>
 <body>
+<div id="topEdge" aria-hidden="true"></div>
 <div id="map"></div>
 <div id="drop">Dépose ton fichier GPX</div>
 <div id="banner"><span id="bannerTxt"></span><button class="go" id="bannerGo"></button><button class="no" id="bannerNo">Plus tard</button></div>
