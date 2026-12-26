@@ -11,7 +11,7 @@ zones téléchargeables pour un usage hors ligne.
 Pour publier une nouvelle version : remplacer `index.html` dans ce dépôt.
 Les zones et tracés enregistrés sur les téléphones sont conservés.
 
-Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI, carte des pentes), Terrain Tiles (Mapzen/AWS) hors de France,
+Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI), Terrain Tiles (Mapzen/AWS) hors de France,
 © contributeurs OpenStreetMap, OpenTopoMap, Waymarked Trails.
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours) ;
 une version simplifiée du tracé est envoyée à ce service.
