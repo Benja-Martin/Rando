@@ -1,7 +1,7 @@
 # Carte relief & pentes
 
 Carte de randonnée installable sur téléphone : relief 3D, pentes et altitude en couleurs,
-tracés GPX avec profil altimétrique et suivi pendant la rando, points d'intérêt,
+tracés GPX avec profil altimétrique, suivi pendant la rando et météo, points d'intérêt,
 zones téléchargeables pour un usage hors ligne.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
@@ -11,8 +11,9 @@ zones téléchargeables pour un usage hors ligne.
 Pour publier une nouvelle version : remplacer `index.html` dans ce dépôt.
 Les zones et tracés enregistrés sur les téléphones sont conservés.
 
-Données : © IGN (Plan IGN, photos aériennes), Terrain Tiles (Mapzen/AWS),
+Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI, carte des pentes), Terrain Tiles (Mapzen/AWS) hors de France,
 © contributeurs OpenStreetMap, OpenTopoMap, Waymarked Trails.
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours) ;
 une version simplifiée du tracé est envoyée à ce service.
+Météo : Open-Meteo (CC BY 4.0), modèles de Météo-France ; les coordonnées du départ et du point haut du tracé lui sont envoyées.
 MapLibre GL JS : licence BSD-3-Clause.
