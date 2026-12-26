@@ -145,6 +145,18 @@
   #layers .in { overflow:auto; overscroll-behavior:contain; padding:0 16px 16px; }
   #layers .sec:first-child { border-top:0; margin-top:0; padding-top:4px; }
   #miniMap .maplibregl-ctrl-bottom-right { bottom:0; }
+  /* Légende des couleurs du terrain, sous l'échelle ; elle laisse passer les gestes vers la carte */
+  #legend { position:absolute; left:10px; top:calc(108px + var(--top)); z-index:2; background:rgba(255,255,255,.92); border-radius:8px; box-shadow:0 0 0 2px rgba(0,0,0,.1);
+            padding:7px 8px; font-size:12px; line-height:1; font-variant-numeric:tabular-nums; pointer-events:none; }
+  #legend[hidden] { display:none; }
+  #legend .lg { display:flex; gap:6px; }
+  #legend .bar { width:12px; height:120px; border-radius:3px; }
+  #legend .lt { display:flex; flex-direction:column; justify-content:space-between; }
+  #legend .ls { display:grid; grid-template-columns:12px auto; gap:0 6px; align-items:center; }
+  #legend .ls i { height:20px; } #legend .ls i:first-child { border-radius:3px 3px 0 0; } #legend .ls i:nth-last-child(2) { border-radius:0 0 3px 3px; }
+  #lockH { pointer-events:auto; display:flex; align-items:center; justify-content:center; width:calc(100% + 16px); height:40px; margin:7px -8px -7px; border:0; border-top:1px solid var(--line);
+           border-radius:0 0 8px 8px; background:none; color:var(--muted); cursor:pointer; padding:0; }
+  #lockH[aria-pressed=true] { background:var(--accent); color:#fff; }
   .maplibregl-ctrl-group button.lay { display:flex; align-items:center; justify-content:center; color:#333; }
   .maplibregl-ctrl-group button.lay[aria-expanded=true] { color:var(--accent); background:#e3efe8; }
   #prof { z-index:3; max-height:56%; }
@@ -196,6 +208,8 @@
   <div id="zoneBarTxt"></div>
   <div class="row"><button class="btn ghost" id="zoneBarNo">Annuler</button><button class="btn" id="zoneBarGo">Continuer</button></div>
 </div>
+
+<div id="legend" hidden><div id="legendIn"></div><button id="lockH"></button></div>
 
 <div id="prof" class="sheet" hidden>
   <div class="sh"><span class="dot" id="profDot"></span><b id="profName"></b><button class="x" id="profX"></button></div>
@@ -579,8 +593,24 @@ document.getElementById('hypsoBar').style.background =
 function drawTicks() {
   const { min, max } = hRange, step = (max - min) / 4;
   const r = v => step >= 100 ? Math.round(v / 50) * 50 : Math.round(v / 5) * 5;
-  document.getElementById('ticks').innerHTML =
-    [0,1,2,3,4].map(k => `<span>${r(min + k*step)}${k === 4 ? ' m' : ''}</span>`).join('');
+  const ticks = [0,1,2,3,4].map(k => `<span>${r(min + k*step)}${k === 4 ? ' m' : ''}</span>`);
+  document.getElementById('ticks').innerHTML = ticks.join('');
+  drawLegend(ticks);
+}
+/* Légende verticale sur la carte : le plus haut ou le plus raide en haut */
+let colorMode = 'none';
+const SLOPES = [[45, '&gt; 45°'], [40, '40–45°'], [35, '35–40°'], [30, '30–35°'], [25, '25–30°'], [15, '15–25°']];
+const LOCK = open => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="${open ? 'M8 11V7a4 4 0 0 1 7.7-1.5' : 'M8 11V7a4 4 0 0 1 8 0v4'}"/></svg>`;
+function drawLegend(ticks) {
+  const $ = id => document.getElementById(id), locked = !$('autoH').checked;
+  $('legend').hidden = colorMode === 'none';
+  $('lockH').hidden = colorMode !== 'hypso'; $('lockH').style.display = colorMode === 'hypso' ? '' : 'none';
+  $('lockH').innerHTML = LOCK(!locked);
+  $('lockH').setAttribute('aria-pressed', locked);
+  $('lockH').title = locked ? "Déverrouiller l'échelle d'altitude" : "Verrouiller l'échelle d'altitude";
+  $('lockH').setAttribute('aria-label', "Verrouiller l'échelle d'altitude");
+  if (colorMode === 'slope') $('legendIn').innerHTML = `<div class="ls">${SLOPES.map(([s, l]) => `<i style="background:rgb(${slopeColor(s).slice(0, 3)})"></i><span>${l}</span>`).join('')}</div>`;
+  if (colorMode === 'hypso') $('legendIn').innerHTML = `<div class="lg"><div class="bar" style="background:linear-gradient(to top,${HYPSO.map(([f, c]) => `rgb(${c}) ${f * 100}%`).join(',')})"></div><div class="lt">${[...ticks].reverse().join('')}</div></div>`;
 }
 drawTicks();
 
@@ -631,11 +661,16 @@ async function hypsoTile(z, x, y) {
   const e = await demTile(z, x, y);
   if (!e) return emptyTile();
   const img = new ImageData(256, 256), d = img.data;
-  for (let p = 0; p < 65536; p++) {
-    const col = hypsoColor(e[p]);
-    d[p*4] = col[0]; d[p*4+1] = col[1]; d[p*4+2] = col[2]; d[p*4+3] = col[3];
+  // si l'échelle change pendant le calcul, on recommence : sinon la tuile garderait des couleurs contraires à la légende
+  for (;;) {
+    const v = hypsoVersion;
+    for (let p = 0; p < 65536; p++) {
+      const col = hypsoColor(e[p]);
+      d[p*4] = col[0]; d[p*4+1] = col[1]; d[p*4+2] = col[2]; d[p*4+3] = col[3];
+    }
+    const out = await render(img);
+    if (v === hypsoVersion) return out;
   }
-  return render(img);
 }
 
 maplibregl.addProtocol('slope', async (params) => { const { z, x, y } = parseZXY(params.url); return { data: await slopeTile(z, x, y) }; });
@@ -758,7 +793,7 @@ function showTab(name) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   Object.keys(PAGE_TITLES).forEach(n => { $('tab-' + n).hidden = n !== name; });
   detail = null;
-  $('page').hidden = onMap; $('map').inert = $('search').inert = $('prof').inert = !onMap;
+  $('page').hidden = onMap; $('map').inert = $('search').inert = $('prof').inert = $('legend').inert = !onMap;
   showLayers(false);
   $('page').scrollTop = 0; drawPage();
   $('toast').style.display = 'none';
@@ -824,14 +859,13 @@ $('base').onchange = e => ['plan','ortho','otm','osm'].forEach(b => vis('base-' 
 $('hill').onchange = e => vis('hill', e.target.checked);
 $('trails').onchange = e => vis('trails', e.target.checked);
 
-let colorMode = 'none';
 document.querySelectorAll('#colors button').forEach(btn => btn.onclick = () => {
   colorMode = btn.dataset.v;
   document.querySelectorAll('#colors button').forEach(b => b.classList.toggle('on', b === btn));
   vis('slope', colorMode === 'slope'); vis('hypso', colorMode === 'hypso');
   $('legSlope').style.display = colorMode === 'slope' ? 'grid' : 'none';
   $('legHypso').style.display = colorMode === 'hypso' ? 'block' : 'none';
-  if (colorMode === 'hypso') updateRange();
+  drawTicks(); updateRange();
 });
 
 /* Échelle d'altitude automatique : min/max de la zone visible */
@@ -860,7 +894,8 @@ async function updateRange() {
   applyRange({ min: Math.max(0, min), max });
 }
 map.on('moveend', updateRange);
-$('autoH').onchange = updateRange;
+$('autoH').onchange = () => { drawTicks(); updateRange(); };
+$('lockH').onclick = () => { $('autoH').checked = !$('autoH').checked; $('autoH').onchange(); };
 function manualRange() {
   const lo = parseFloat($('hMin').value), hi = parseFloat($('hMax').value);
   if (isNaN(lo) || isNaN(hi)) { showRange(); return; }
@@ -1339,7 +1374,7 @@ function fitTrack(t) {
   const [w, s, e, n] = t.bbox;
   map.setPadding(sheetPad());
   const free = map.getContainer().clientHeight - sheetPad().bottom, k = Math.min(1, free * 0.6 / 130);
-  map.fitBounds([[w, s], [e, n]], { padding: { top: 90 * k, bottom: 40 * k, left: 40, right: 60 }, maxZoom: 16, ...keepView(), duration: 1200 });
+  map.fitBounds([[w, s], [e, n]], { padding: { top: 90 * k, bottom: 40 * k, left: Math.max(40, $('legend').offsetWidth + 25), right: 60 }, maxZoom: 16, ...keepView(), duration: 1200 });
 }
 function focusTrack(t) {
   if (!t.visible) { setTrackVisible(t, true); renderTracks(); saveTracks(); }
