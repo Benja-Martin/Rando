@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
+<script>/* Thème appliqué avant l'affichage, pour éviter un éclair blanc */
+var themePref = 'auto'; try { themePref = localStorage.getItem('theme') || 'auto'; } catch (e) {}
+var darkMq = matchMedia('(prefers-color-scheme: dark)'), isDark = function () { return themePref === 'dark' || (themePref === 'auto' && darkMq.matches); };
+document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
 <meta name="description" content="Carte de randonnée : relief 3D, pentes, tracés GPX, hors ligne.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -17,7 +21,8 @@
 .maplibregl-map{font:12px/20px Helvetica Neue,Arial,Helvetica,sans-serif;overflow:hidden;position:relative;-webkit-tap-highlight-color:rgb(0 0 0/0)}.maplibregl-canvas{left:0;position:absolute;top:0}.maplibregl-map:fullscreen{height:100%;width:100%}.maplibregl-ctrl-group button.maplibregl-ctrl-compass{touch-action:none}.maplibregl-canvas-container.maplibregl-interactive,.maplibregl-ctrl-group button.maplibregl-ctrl-compass{cursor:grab;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-canvas-container.maplibregl-interactive.maplibregl-track-pointer{cursor:pointer}.maplibregl-canvas-container.maplibregl-interactive:active,.maplibregl-ctrl-group button.maplibregl-ctrl-compass:active{cursor:grabbing}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-canvas-container.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:pinch-zoom}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:none}.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures,.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right{pointer-events:none;position:absolute;z-index:2}.maplibregl-ctrl-top-left{left:0;top:0}.maplibregl-ctrl-top-right{right:0;top:0}.maplibregl-ctrl-bottom-left{bottom:0;left:0}.maplibregl-ctrl-bottom-right{bottom:0;right:0}.maplibregl-ctrl{clear:both;pointer-events:auto;transform:translate(0)}.maplibregl-ctrl-top-left .maplibregl-ctrl{float:left;margin:10px 0 0 10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{float:right;margin:10px 10px 0 0}.maplibregl-ctrl-bottom-left .maplibregl-ctrl{float:left;margin:0 0 10px 10px}.maplibregl-ctrl-bottom-right .maplibregl-ctrl{float:right;margin:0 10px 10px 0}.maplibregl-ctrl-group{background:#fff;border-radius:4px}.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px rgba(0,0,0,.1)}@media (forced-colors:active){.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px ButtonText}}.maplibregl-ctrl-group button{background-color:transparent;border:0;box-sizing:border-box;cursor:pointer;display:block;height:29px;outline:none;padding:0;width:29px}.maplibregl-ctrl-group button+button{border-top:1px solid #ddd}.maplibregl-ctrl button .maplibregl-ctrl-icon{background-position:50%;background-repeat:no-repeat;display:block;height:100%;width:100%}@media (forced-colors:active){.maplibregl-ctrl-icon{background-color:transparent}.maplibregl-ctrl-group button+button{border-top:1px solid ButtonText}}.maplibregl-ctrl button::-moz-focus-inner{border:0;padding:0}.maplibregl-ctrl-attrib-button:focus,.maplibregl-ctrl-group button:focus{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl button:disabled{cursor:not-allowed}.maplibregl-ctrl button:disabled .maplibregl-ctrl-icon{opacity:.25}@media (hover:hover){.maplibregl-ctrl button:not(:disabled):hover{background-color:rgba(0,0,0,.05)}}.maplibregl-ctrl button:not(:disabled):active{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-group button:focus:focus-visible{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl-group button:focus:not(:focus-visible){box-shadow:none}.maplibregl-ctrl-group button:focus:first-child{border-radius:4px 4px 0 0}.maplibregl-ctrl-group button:focus:last-child{border-radius:0 0 4px 4px}.maplibregl-ctrl-group button:focus:only-child{border-radius:inherit}.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23333' viewBox='0 0 29 29'%3E%3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23333' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E%3C/svg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 29 29'%3E%3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E%3C/svg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E%3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23333' viewBox='0 0 29 29'%3E%3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E%3C/svg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 29 29'%3E%3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 29 29'%3E%3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E%3C/svg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E%3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23333' viewBox='0 0 29 29'%3E%3Cpath d='m10.5 14 4-8 4 8z'/%3E%3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E%3C/svg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 29 29'%3E%3Cpath d='m10.5 14 4-8 4 8z'/%3E%3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E%3C/svg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath d='m10.5 14 4-8 4 8z'/%3E%3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E%3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-globe .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23333' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='8.5'/%3E%3Cpath d='M17.5 11c0 4.819-3.02 8.5-6.5 8.5S4.5 15.819 4.5 11 7.52 2.5 11 2.5s6.5 3.681 6.5 8.5Z'/%3E%3Cpath d='M13.5 11c0 2.447-.331 4.64-.853 6.206-.262.785-.562 1.384-.872 1.777-.314.399-.58.517-.775.517s-.461-.118-.775-.517c-.31-.393-.61-.992-.872-1.777C8.831 15.64 8.5 13.446 8.5 11s.331-4.64.853-6.206c.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517s.461.118.775.517c.31.393.61.992.872 1.777.522 1.565.853 3.76.853 6.206Z'/%3E%3Cpath d='M11 7.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138q.07-.058.224-.138c.299-.151.763-.302 1.379-.434C7.378 5.666 9.091 5.5 11 5.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138q-.07.058-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428ZM4.486 6.436ZM11 16.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138 1.3 1.3 0 0 1 .224-.138c.299-.151.763-.302 1.379-.434C7.378 14.666 9.091 14.5 11 14.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138a1.3 1.3 0 0 1-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm-6.514-1.064ZM11 12.5c-2.46 0-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.5 1.5 0 0 1-.39-.272.3.3 0 0 1-.047-.064.3.3 0 0 1 .048-.064c.066-.073.189-.167.389-.272.399-.21 1.009-.413 1.805-.59C6.328 9.722 8.54 9.5 11 9.5s4.672.222 6.256.574c.795.177 1.405.38 1.804.59.2.105.323.2.39.272a.3.3 0 0 1 .047.064.3.3 0 0 1-.048.064 1.4 1.4 0 0 1-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002zm0 .018v.002zm17.002.002v-.002zm0-.018v-.002z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-globe-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%2333b5e5' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='8.5'/%3E%3Cpath d='M17.5 11c0 4.819-3.02 8.5-6.5 8.5S4.5 15.819 4.5 11 7.52 2.5 11 2.5s6.5 3.681 6.5 8.5Z'/%3E%3Cpath d='M13.5 11c0 2.447-.331 4.64-.853 6.206-.262.785-.562 1.384-.872 1.777-.314.399-.58.517-.775.517s-.461-.118-.775-.517c-.31-.393-.61-.992-.872-1.777C8.831 15.64 8.5 13.446 8.5 11s.331-4.64.853-6.206c.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517s.461.118.775.517c.31.393.61.992.872 1.777.522 1.565.853 3.76.853 6.206Z'/%3E%3Cpath d='M11 7.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138q.07-.058.224-.138c.299-.151.763-.302 1.379-.434C7.378 5.666 9.091 5.5 11 5.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138q-.07.058-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428ZM4.486 6.436ZM11 16.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138 1.3 1.3 0 0 1 .224-.138c.299-.151.763-.302 1.379-.434C7.378 14.666 9.091 14.5 11 14.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138a1.3 1.3 0 0 1-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm-6.514-1.064ZM11 12.5c-2.46 0-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.5 1.5 0 0 1-.39-.272.3.3 0 0 1-.047-.064.3.3 0 0 1 .048-.064c.066-.073.189-.167.389-.272.399-.21 1.009-.413 1.805-.59C6.328 9.722 8.54 9.5 11 9.5s4.672.222 6.256.574c.795.177 1.405.38 1.804.59.2.105.323.2.39.272a.3.3 0 0 1 .047.064.3.3 0 0 1-.048.064 1.4 1.4 0 0 1-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002zm0 .018v.002zm17.002.002v-.002zm0-.018v-.002z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='%23333' viewBox='0 0 22 22'%3E%3Cpath d='m1.754 13.406 4.453-4.851 3.09 3.09 3.281 3.277.969-.969-3.309-3.312 3.844-4.121 6.148 6.886h1.082v-.855l-7.207-8.07-4.84 5.187L6.169 6.57l-5.48 5.965v.871ZM.688 16.844h20.625v1.375H.688Zm0 0'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='%2333b5e5' viewBox='0 0 22 22'%3E%3Cpath d='m1.754 13.406 4.453-4.851 3.09 3.09 3.281 3.277.969-.969-3.309-3.312 3.844-4.121 6.148 6.886h1.082v-.855l-7.207-8.07-4.84 5.187L6.169 6.57l-5.48 5.965v.871ZM.688 16.844h20.625v1.375H.688Zm0 0'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23333' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23aaa' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Cpath fill='red' d='m14 5 1 1-9 9-1-1z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%2333b5e5' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23e58978' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%2333b5e5' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23e54e33' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon{animation:maplibregl-spin 2s linear infinite}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23fff' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23999' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Cpath fill='red' d='m14 5 1 1-9 9-1-1z'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%2333b5e5' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23e58978' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%2333b5e5' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23e54e33' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3C/svg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23666' viewBox='0 0 20 20'%3E%3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Cpath fill='red' d='m14 5 1 1-9 9-1-1z'/%3E%3C/svg%3E")}}@keyframes maplibregl-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}a.maplibregl-ctrl-logo{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E%3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E%3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E%3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E%3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E%3Cg style='stroke-width:1.12603545'%3E%3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;cursor:pointer;display:block;height:23px;margin:0 0 -4px -4px;overflow:hidden;width:88px}a.maplibregl-ctrl-logo.maplibregl-compact{width:14px}@media (forced-colors:active){a.maplibregl-ctrl-logo{background-color:transparent;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E%3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E%3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E%3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E%3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E%3Cg style='stroke-width:1.12603545'%3E%3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3C/g%3E%3C/svg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){a.maplibregl-ctrl-logo{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E%3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E%3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E%3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E%3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E%3Cg style='stroke-width:1.12603545'%3E%3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E%3C/g%3E%3C/svg%3E")}}.maplibregl-ctrl.maplibregl-ctrl-attrib{background-color:hsla(0,0%,100%,.5);margin:0;padding:0 5px}@media screen{.maplibregl-ctrl-attrib.maplibregl-compact{background-color:#fff;border-radius:12px;box-sizing:content-box;color:#000;margin:10px;min-height:20px;padding:2px 24px 2px 0;position:relative}.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 28px 2px 8px;visibility:visible}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact-show,.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact-show{border-radius:12px;padding:2px 8px 2px 28px}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner{display:none}.maplibregl-ctrl-attrib-button{background-color:hsla(0,0%,100%,.5);background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E");border:0;border-radius:12px;box-sizing:border-box;cursor:pointer;display:none;height:24px;outline:none;position:absolute;right:0;top:0;width:24px}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{-webkit-appearance:none;-moz-appearance:none;appearance:none;list-style:none}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button::-webkit-details-marker{display:none}.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib-button{left:0}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner{display:block}.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-bottom-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;right:0}.maplibregl-ctrl-top-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{right:0;top:0}.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{left:0;top:0}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;left:0}}@media screen and (forced-colors:active){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='%23fff' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E")}}@media screen and (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E")}}.maplibregl-ctrl-attrib a{color:rgba(0,0,0,.75);text-decoration:none}.maplibregl-ctrl-attrib a:hover{color:inherit;text-decoration:underline}.maplibregl-attrib-empty{display:none}.maplibregl-ctrl-scale{background-color:hsla(0,0%,100%,.75);border:2px solid #333;border-top:#333;box-sizing:border-box;color:#333;font-size:10px;padding:0 5px;white-space:nowrap}.maplibregl-popup{display:flex;left:0;pointer-events:none;position:absolute;top:0;will-change:transform}.maplibregl-popup-anchor-top,.maplibregl-popup-anchor-top-left,.maplibregl-popup-anchor-top-right{flex-direction:column}.maplibregl-popup-anchor-bottom,.maplibregl-popup-anchor-bottom-left,.maplibregl-popup-anchor-bottom-right{flex-direction:column-reverse}.maplibregl-popup-anchor-left{flex-direction:row}.maplibregl-popup-anchor-right{flex-direction:row-reverse}.maplibregl-popup-tip{border:10px solid transparent;height:0;width:0;z-index:1}.maplibregl-popup-anchor-top .maplibregl-popup-tip{align-self:center;border-bottom-color:#fff;border-top:none}.maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-start;border-bottom-color:#fff;border-left:none;border-top:none}.maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-end;border-bottom-color:#fff;border-right:none;border-top:none}.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{align-self:center;border-bottom:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-start;border-bottom:none;border-left:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-end;border-bottom:none;border-right:none;border-top-color:#fff}.maplibregl-popup-anchor-left .maplibregl-popup-tip{align-self:center;border-left:none;border-right-color:#fff}.maplibregl-popup-anchor-right .maplibregl-popup-tip{align-self:center;border-left-color:#fff;border-right:none}[dir=rtl] .maplibregl-popup-anchor-left{flex-direction:row-reverse}[dir=rtl] .maplibregl-popup-anchor-right{flex-direction:row}[dir=rtl] .maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-start}[dir=rtl] .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-start}.maplibregl-popup-close-button{background-color:transparent;border:0;border-radius:0 3px 0 0;cursor:pointer;position:absolute;right:0;top:0}.maplibregl-popup-close-button:hover{background-color:rgba(0,0,0,.05)}.maplibregl-popup-content{background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.1);padding:15px 10px;pointer-events:auto;position:relative}.maplibregl-popup-anchor-top-left .maplibregl-popup-content{border-top-left-radius:0}.maplibregl-popup-anchor-top-right .maplibregl-popup-content{border-top-right-radius:0}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-content{border-bottom-left-radius:0}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-content{border-bottom-right-radius:0}.maplibregl-popup-track-pointer{display:none}.maplibregl-popup-track-pointer *{pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-map:hover .maplibregl-popup-track-pointer{display:flex}.maplibregl-map:active .maplibregl-popup-track-pointer{display:none}.maplibregl-marker{left:0;position:absolute;top:0;transition:opacity .2s;will-change:transform}.maplibregl-user-location-dot,.maplibregl-user-location-dot:before{background-color:#1da1f2;border-radius:50%;height:15px;width:15px}.maplibregl-user-location-dot:before{animation:maplibregl-user-location-dot-pulse 2s infinite;content:"";position:absolute}.maplibregl-user-location-dot:after{border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,.35);box-sizing:border-box;content:"";height:19px;left:-2px;position:absolute;top:-2px;width:19px}@media (prefers-reduced-motion:reduce){.maplibregl-user-location-dot:before{animation:none}}@keyframes maplibregl-user-location-dot-pulse{0%{opacity:1;transform:scale(1)}70%{opacity:0;transform:scale(3)}to{opacity:0;transform:scale(1)}}.maplibregl-user-location-dot-stale{background-color:#aaa}.maplibregl-user-location-dot-stale:after{display:none}.maplibregl-user-location-accuracy-circle{background-color:#1da1f233;border-radius:100%;height:1px;width:1px}.maplibregl-crosshair,.maplibregl-crosshair .maplibregl-interactive,.maplibregl-crosshair .maplibregl-interactive:active{cursor:crosshair}.maplibregl-boxzoom{background:#fff;border:2px dotted #202020;height:0;left:0;opacity:.5;position:absolute;top:0;width:0}.maplibregl-cooperative-gesture-screen{align-items:center;background:rgba(0,0,0,.4);color:#fff;display:flex;font-size:1.4em;inset:0;justify-content:center;line-height:1.2;opacity:0;padding:1rem;pointer-events:none;position:absolute;transition:opacity 1s ease 1s;z-index:99999}.maplibregl-cooperative-gesture-screen.maplibregl-show{opacity:1;transition:opacity .05s}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:none}@media (hover:none),(pointer:coarse){.maplibregl-cooperative-gesture-screen .maplibregl-desktop-message{display:none}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:block}}.maplibregl-pseudo-fullscreen{height:100%!important;left:0!important;position:fixed!important;top:0!important;width:100%!important;z-index:99999}</style>
 
 <style>
-  :root { --fg:#1d2621; --muted:#5d6b63; --accent:#2f6b4f; --line:#dde3df; }
+  :root { --fg:#1d2621; --muted:#5d6b63; --accent:#2f6b4f; --line:#dde3df; --bg:#fff; --bg2:#eef3f0; --tint:#e3efe8; --on:#fff; --red:#c40000; --amber:#b26b00; --grip:#a9b4ad; --glass:rgba(255,255,255,.92); color-scheme:light; }
+  :root[data-theme=dark] { --fg:#e6ece8; --muted:#9fb0a6; --accent:#7fcba4; --line:#36413b; --bg:#18201c; --bg2:#26312b; --tint:#24382e; --on:#10231a; --red:#ff8a80; --amber:#f0b35a; --grip:#66756c; --glass:rgba(24,32,28,.92); color-scheme:dark; }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
   /* L'application ne se zoome pas comme une page web : seule la carte réagit au pincement */
@@ -30,51 +35,51 @@
   @supports (-webkit-touch-callout:none) {
     @media (display-mode:standalone) {
       :root { --top: max(env(safe-area-inset-top, 0px), 12px); }
-      #topEdge { display:block; position:fixed; top:0; left:0; right:0; height:var(--top); background-color:#fff; z-index:8; pointer-events:none; }
+      #topEdge { display:block; position:fixed; top:0; left:0; right:0; height:var(--top); background-color:var(--bg); z-index:8; pointer-events:none; }
     }
   }
   /* Barre de recherche en haut */
   #search { position:absolute; top:calc(10px + var(--top)); left:10px; right:10px; max-width:460px; z-index:4; }
-  #search .box { display:flex; align-items:center; gap:4px; background:#fff; border-radius:24px; box-shadow:0 2px 12px rgba(0,0,0,.2); padding:4px 6px 4px 14px; }
+  #search .box { display:flex; align-items:center; gap:4px; background:var(--bg); border-radius:24px; box-shadow:0 2px 12px rgba(0,0,0,.2); padding:4px 6px 4px 14px; }
   #search .box svg { flex:none; color:var(--muted); }
-  #search input { border:0; outline:0; padding:9px 4px; font-size:15px; background:transparent; flex:1; min-width:0; width:auto; }
+  #search input { color:var(--fg); border:0; outline:0; padding:9px 4px; font-size:15px; background:transparent; flex:1; min-width:0; width:auto; }
   #search .ib { border:0; background:none; cursor:pointer; color:var(--muted); font-size:18px; padding:4px 8px; border-radius:16px; }
-  #search .go { background:var(--accent); color:#fff; font-size:14px; padding:7px 12px; }
-  #results { margin-top:6px; background:#fff; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.18); max-height:55vh; overflow:auto; }
+  #search .go { background:var(--accent); color:var(--on); font-size:14px; padding:7px 12px; }
+  #results { margin-top:6px; background:var(--bg); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.18); max-height:55vh; overflow:auto; }
   #results:empty { display:none; }
   #results .grp { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px 12px 2px; }
-  #results .res { padding:8px 12px; cursor:pointer; font-size:14px; border-top:1px solid #f0f2f1; display:flex; gap:8px; align-items:center; }
-  #results .res:hover { background:#eef3f0; }
+  #results .res { padding:8px 12px; cursor:pointer; font-size:14px; border-top:1px solid var(--line); display:flex; gap:8px; align-items:center; }
+  #results .res:hover { background:var(--bg2); }
   #results .res small { color:var(--muted); display:block; font-size:12px; }
   #results .msg { padding:10px 12px; color:var(--muted); font-size:13px; }
   /* Pages plein écran (au-dessus de la barre d'onglets) */
-  #page { position:absolute; inset:0 0 calc(var(--tabbar) + var(--bot)); overflow:auto; overscroll-behavior:contain; background:#fff; z-index:4; }
+  #page { position:absolute; inset:0 0 calc(var(--tabbar) + var(--bot)); overflow:auto; overscroll-behavior:contain; background:var(--bg); z-index:4; }
   #page[hidden] { display:none; }
   #page .body { max-width:640px; margin:0 auto; padding:4px 16px 24px; }
   h1 { font-size:20px; margin:0; }
-  .head { position:sticky; top:0; z-index:1; background:#fff; border-bottom:1px solid var(--line); padding:calc(14px + var(--top)) 16px 12px; }
+  .head { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); padding:calc(14px + var(--top)) 16px 12px; }
   .hrow { max-width:608px; min-height:36px; margin:0 auto; display:flex; align-items:center; gap:6px; position:relative; }
   .head h1 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hb { flex:none; width:40px; height:40px; margin:-2px 0; border:0; border-radius:20px; background:none; color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .hb.add { background:var(--accent); color:#fff; }
+  .hb.add { background:var(--accent); color:var(--on); }
   .hb[hidden] { display:none; }
-  #trkMenu { position:absolute; right:0; top:46px; width:240px; background:#fff; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.28); padding:6px 0; z-index:2; }
+  #trkMenu { position:absolute; right:0; top:46px; width:240px; background:var(--bg); border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.28); padding:6px 0; z-index:2; }
   #trkMenu .grp { font-size:12px; color:var(--muted); padding:8px 16px 4px; }
   #trkMenu button { display:block; width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; padding:10px 16px 10px 36px; cursor:pointer; position:relative; }
   #trkMenu button.on::before { content:'✓'; position:absolute; left:14px; color:var(--accent); font-weight:700; }
-  .danger { color:#c40000 !important; }
+  .danger { color:var(--red) !important; }
   /* Listes des tracés et des zones, puis fiches */
-  .item { display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); background:#fff; }
+  .item { display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); background:var(--bg); }
   .item.off .go { opacity:.5; }
-  .item.new { background:#eaf4ee; }
+  .item.new { background:var(--tint); }
   .item.drag { position:relative; z-index:1; box-shadow:0 2px 14px rgba(0,0,0,.25); }
   .item .go { flex:1; min-width:0; border:0; background:none; font:inherit; color:inherit; text-align:left; padding:12px 0; cursor:pointer; }
   .item .go b { display:block; font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .item .go span { color:var(--muted); font-size:13px; }
   .item .eye, .item .grip { flex:none; width:40px; height:44px; border:0; background:none; color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
   .item.off .eye { color:var(--muted); }
-  .item .grip { width:24px; color:#a9b4ad; cursor:grab; touch-action:none; }
-  .item .chev { color:#a9b4ad; font-size:22px; }
+  .item .grip { width:24px; color:var(--grip); cursor:grab; touch-action:none; }
+  .item .chev { color:var(--grip); font-size:22px; }
   #tab-tracks #trkQ { margin:12px 0 4px; }
   .empty { text-align:center; color:var(--muted); padding:48px 16px; }
   .chart { height:150px; margin-top:10px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
@@ -82,16 +87,16 @@
   .facts dt { color:var(--muted); } .facts dd { margin:0; }
   .big { display:block; width:100%; margin-top:8px; padding:11px 12px; }
   .btn:disabled { opacity:.45; cursor:default; }
-  .btn.del { background:#fff; border-color:#c40000; color:#c40000; }
+  .btn.del { background:var(--bg); border-color:var(--red); color:var(--red); }
   .swatches { display:flex; gap:10px; flex-wrap:wrap; }
   .swatches button { width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px var(--line); cursor:pointer; }
   .swatches button.on { box-shadow:0 0 0 2px var(--fg); }
   .link { border:0; background:none; padding:8px 0; font:inherit; color:var(--accent); text-align:left; display:block; width:100%; cursor:pointer; }
-  #miniMap { height:200px; margin-top:12px; border-radius:12px; overflow:hidden; background:#eef1ef; }
-  .gauge { height:10px; border-radius:5px; background:#e6ebe8; overflow:hidden; margin:6px 0; }
+  #miniMap { height:200px; margin-top:12px; border-radius:12px; overflow:hidden; background:var(--bg2); }
+  .gauge { height:10px; border-radius:5px; background:var(--bg2); overflow:hidden; margin:6px 0; }
   .gauge i { display:block; height:100%; min-width:4px; border-radius:5px; background:var(--accent); }
   /* Barre d'onglets en bas */
-  #tabs { position:absolute; left:0; right:0; bottom:0; z-index:4; display:flex; justify-content:center; background:#fff;
+  #tabs { position:absolute; left:0; right:0; bottom:0; z-index:4; display:flex; justify-content:center; background:var(--bg);
           border-top:1px solid var(--line); padding:0 0 var(--bot); box-shadow:0 -2px 10px rgba(0,0,0,.08); }
   #tabs button { flex:1; max-width:160px; height:var(--tabbar); border:0; background:none; cursor:pointer; color:var(--muted);
                  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font:inherit; font-size:12px; position:relative; }
@@ -103,14 +108,15 @@
   .sec { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
   .sec > label.t { display:block; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
   input[type=number] { width:72px; padding:5px 6px; border:1px solid var(--line); border-radius:8px; font:inherit; }
-  select, input[type=text] { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  input[type=number] { background:var(--bg); color:var(--fg); }
+  select, input[type=text] { color:var(--fg); width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--bg); }
   .row { display:flex; align-items:center; gap:8px; margin:5px 0; }
   .row input[type=range] { flex:1; }
   .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-  .seg button { flex:1; border:0; padding:7px 4px; background:#fff; cursor:pointer; font:inherit; }
-  .seg button.on { background:var(--accent); color:#fff; }
-  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:7px 12px; border-radius:8px; cursor:pointer; font:inherit; }
-  .btn.ghost { background:#fff; color:var(--accent); }
+  .seg button { flex:1; border:0; color:var(--fg); padding:7px 4px; background:var(--bg); cursor:pointer; font:inherit; }
+  .seg button.on { background:var(--accent); color:var(--on); }
+  .btn { border:1px solid var(--accent); background:var(--accent); color:var(--on); padding:7px 12px; border-radius:8px; cursor:pointer; font:inherit; }
+  .btn.ghost { background:var(--bg); color:var(--accent); }
   .legend { display:grid; grid-template-columns:18px 1fr; gap:3px 8px; font-size:12px; align-items:center; }
   .sw { width:18px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.15); }
   .hypso { height:12px; border-radius:3px; margin:4px 0 2px; }
@@ -121,20 +127,20 @@
   .tn b { flex:1; min-width:0; font-size:17px; overflow-wrap:anywhere; }
   .dot { width:12px; height:12px; border-radius:50%; flex:none; border:1px solid rgba(0,0,0,.2); }
   .cov { font-size:13px; }
-  .badge { font-size:11px; background:#e3efe8; color:var(--accent); border-radius:9px; padding:0 6px; }
+  .badge { font-size:11px; background:var(--tint); color:var(--accent); border-radius:9px; padding:0 6px; }
   .badge:empty { display:none; }
   .tab > .sec:first-child { border-top:0; margin-top:4px; }
   #toast { position:absolute; left:50%; top:calc(66px + var(--top)); transform:translateX(-50%); z-index:7; background:#1d2621; color:#fff; padding:9px 14px;
            border-radius:10px; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.3); display:none; max-width:calc(100% - 40px); text-align:center; }
-  .cov.ok { color:#2f6b4f; } .cov.part { color:#b26b00; } .cov.no { color:#c40000; }
+  .cov.ok { color:var(--accent); } .cov.part { color:var(--amber); } .cov.no { color:var(--red); }
   #drop { position:absolute; inset:0; background:rgba(47,107,79,.25); border:4px dashed var(--accent); display:none;
           align-items:center; justify-content:center; font-size:22px; color:#fff; text-shadow:0 1px 4px #000; z-index:5; pointer-events:none; }
   @media (max-width:600px) { #search { max-width:none; } }
   /* Bouton 2D/3D, dans le style des boutons de la carte */
-  .maplibregl-ctrl-group button.dim { font:700 13px/29px system-ui, -apple-system, sans-serif; color:#333; }
+  .maplibregl-ctrl-group button.dim { font:700 13px/29px system-ui, -apple-system, sans-serif; color:var(--fg); }
   /* Rappel affiché sur la carte pendant le cadrage d'une zone à télécharger */
   #zoneBar { position:absolute; left:10px; right:10px; max-width:460px; margin:0 auto; bottom:calc(var(--tabbar) + var(--bot) + var(--sheet, 0px) + 40px); z-index:3;
-             background:#fff; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.25); padding:10px 12px; font-size:13px; }
+             background:var(--bg); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.25); padding:10px 12px; font-size:13px; }
   #zoneBar[hidden] { display:none; }
   #zoneBar .row { margin:8px 0 0; }
   #zoneBar .btn { flex:1; }
@@ -143,18 +149,18 @@
   #banner button { border:0; border-radius:7px; padding:6px 10px; font:inherit; cursor:pointer; }
   #banner .go { background:#9ccf5e; color:#1d2621; font-weight:600; } #banner .no { background:transparent; color:#cfd8d3; }
   /* Panneaux posés en bas de la carte : calques, et profil / suivi d'un tracé */
-  .sheet { position:absolute; left:0; right:0; bottom:calc(var(--tabbar) + var(--bot)); max-width:640px; margin:0 auto; background:#fff;
+  .sheet { position:absolute; left:0; right:0; bottom:calc(var(--tabbar) + var(--bot)); max-width:640px; margin:0 auto; background:var(--bg);
            border-radius:16px 16px 0 0; box-shadow:0 -4px 18px rgba(0,0,0,.22); display:flex; flex-direction:column; }
   .sheet[hidden] { display:none; }
   .sheet .sh { display:flex; align-items:center; gap:8px; padding:8px 8px 4px 16px; }
   .sheet .sh b { flex:1; min-width:0; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sheet .x { flex:none; width:40px; height:40px; border:0; border-radius:20px; background:#f0f3f1; color:var(--fg); font-size:20px; line-height:1; cursor:pointer; }
+  .sheet .x { flex:none; width:40px; height:40px; border:0; border-radius:20px; background:var(--bg2); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; }
   #layers { z-index:5; max-height:min(58%, 480px); }
   #layers .in { overflow:auto; overscroll-behavior:contain; padding:0 16px 16px; }
   #layers .sec:first-child { border-top:0; margin-top:0; padding-top:4px; }
   #miniMap .maplibregl-ctrl-bottom-right { bottom:0; }
   /* Légende des couleurs du terrain, sous l'échelle ; elle laisse passer les gestes vers la carte */
-  #legend { position:absolute; left:10px; top:calc(108px + var(--top)); z-index:2; background:rgba(255,255,255,.92); border-radius:8px; box-shadow:0 0 0 2px rgba(0,0,0,.1);
+  #legend { position:absolute; left:10px; top:calc(108px + var(--top)); z-index:2; background:var(--glass); border-radius:8px; box-shadow:0 0 0 2px rgba(0,0,0,.1);
             padding:7px 8px; font-size:12px; line-height:1; font-variant-numeric:tabular-nums; pointer-events:none; }
   #legend[hidden] { display:none; }
   #legend .lg { display:flex; gap:6px; }
@@ -164,9 +170,9 @@
   #legend .ls i { height:20px; } #legend .ls i:first-child { border-radius:3px 3px 0 0; } #legend .ls i:nth-last-child(2) { border-radius:0 0 3px 3px; }
   #lockH { pointer-events:auto; display:flex; align-items:center; justify-content:center; width:calc(100% + 16px); height:40px; margin:7px -8px -7px; border:0; border-top:1px solid var(--line);
            border-radius:0 0 8px 8px; background:none; color:var(--muted); cursor:pointer; padding:0; }
-  #lockH[aria-pressed=true] { background:var(--accent); color:#fff; }
-  .maplibregl-ctrl-group button.lay { display:flex; align-items:center; justify-content:center; color:#333; }
-  .maplibregl-ctrl-group button.lay[aria-expanded=true] { color:var(--accent); background:#e3efe8; }
+  #lockH[aria-pressed=true] { background:var(--accent); color:var(--on); }
+  .maplibregl-ctrl-group button.lay { display:flex; align-items:center; justify-content:center; color:var(--fg); }
+  .maplibregl-ctrl-group button.lay[aria-expanded=true] { color:var(--accent); background:var(--tint); }
   #prof { z-index:3; max-height:56%; }
   #prof .in { overflow:auto; overscroll-behavior:contain; padding:0 16px 12px; }
   .tiles { display:flex; justify-content:space-between; gap:10px; }
@@ -181,7 +187,7 @@
   #prof .acts { display:flex; gap:8px; margin-top:8px; }
   #prof .acts .btn { flex:1; }
   #prof.mini #chart, #prof.mini .acts, #prof.mini #poiList { display:none; }
-  .poi { display:flex; align-items:center; gap:10px; width:100%; border:0; border-top:1px solid #f0f2f1; background:none; padding:8px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  .poi { display:flex; align-items:center; gap:10px; width:100%; border:0; border-top:1px solid var(--line); background:none; padding:8px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
   .poi span { flex:1; min-width:0; } .poi small { display:block; color:var(--muted); font-size:12px; }
   .poi em { font-style:normal; font-variant-numeric:tabular-nums; }
   .pic { flex:none; width:24px; height:24px; border-radius:50%; }
@@ -195,6 +201,31 @@
   #page:not([hidden]) ~ #toast { top:auto; bottom:calc(var(--tabbar) + var(--bot) + 16px); }
   /* Sous 16px, Safari sur iPhone zoome tout seul sur le champ touché */
   @media (pointer:coarse) { #search input, input[type=text], input[type=number], select { font-size:16px; } }
+  /* Mode sombre : éléments de MapLibre */
+  .maplibregl-ctrl-group { background:var(--bg); }
+  .maplibregl-ctrl-group button + button { border-top-color:var(--line); }
+  :root[data-theme=dark] .maplibregl-ctrl-compass .maplibregl-ctrl-icon, :root[data-theme=dark] .maplibregl-ctrl-geolocate:not(.maplibregl-ctrl-geolocate-active):not(.maplibregl-ctrl-geolocate-background) .maplibregl-ctrl-icon { filter:invert(1); }
+  :root[data-theme=dark] .maplibregl-ctrl-group button:not(:disabled):hover { background-color:var(--bg2); }
+  .bub .maplibregl-popup-content { background:var(--bg); }
+  .bub.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .bub.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .bub.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color:var(--bg); }
+  .bub.maplibregl-popup-anchor-top .maplibregl-popup-tip, .bub.maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .bub.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color:var(--bg); }
+  .bub.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color:var(--bg); } .bub.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:var(--bg); }
+  :root { accent-color:var(--accent); } .muted a { color:var(--accent); }
+  .gl { stroke:var(--line); } .gc { stroke:var(--muted); }
+  /* Couleurs du tracé selon la pente */
+  .grades { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .grades[hidden] { display:none; }
+  .grades i { display:inline-block; width:14px; height:6px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+  /* Météo */
+  .day { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
+  .day:first-child { border-top:0; padding-top:0; }
+  .day .dh { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+  .day .dh b { white-space:nowrap; } .day .dh span { text-align:right; }
+  .day div + div { margin-top:2px; } .day .sun { color:var(--muted); }
+  .pace output { font-weight:600; font-variant-numeric:tabular-nums; }
+  .pace label { display:flex; justify-content:space-between; gap:8px; margin-top:18px; }
+  .pace input { width:100%; margin:10px 0 0; accent-color:var(--accent); }
+  #trkMenu { max-height:calc(100vh - 170px); overflow:auto; }
 </style>
 </head>
 <body>
@@ -226,6 +257,7 @@
     <div class="tiles" id="profTiles"></div>
     <div id="profMsg" role="status"></div>
     <div id="chart" tabindex="0" role="slider" aria-label="Profil altimétrique : position sur le tracé" aria-valuemin="0"></div>
+    <div class="grades" id="profGrades" hidden></div>
     <div class="acts"><button class="btn" id="followBtn"></button><button class="btn ghost" id="poiBtn"></button></div>
     <div id="poiList" hidden></div>
   </div>
@@ -252,6 +284,7 @@
         <button data-v="none" class="on">Aucune</button>
         <button data-v="slope">Pentes</button>
         <button data-v="hypso">Altitude</button>
+        <button data-v="pentes">Avalanche</button>
       </div>
       <div class="row"><span class="muted">Opacité</span><input type="range" id="op" min="0.1" max="1" step="0.05" value="0.6"></div>
       <div id="legSlope" class="legend" style="margin-top:6px; display:none">
@@ -263,6 +296,7 @@
         <span class="sw" style="background:#3f1752"></span><span>&gt; 45° · barres, falaises</span>
         <span></span><span class="muted">Sous 15° : pas de couleur</span>
       </div>
+      <div id="legPentes" class="muted" style="margin-top:6px; display:none">Carte des pentes officielle de l'IGN, calculée sur un relief à 5 m : seules les pentes de plus de 30° sont colorées. Elle ne dit rien de l'état de la neige : consulte aussi le bulletin d'avalanche. Hors ligne, elle s'affiche dans les zones où tu l'as téléchargée.</div>
       <div id="legHypso" style="display:none; margin-top:6px">
         <div class="hypso" id="hypsoBar"></div>
         <div class="ticks" id="ticks"></div>
@@ -277,6 +311,12 @@
     </div>
 
     <div class="sec">
+      <label class="t">Tracés</label>
+      <div class="row"><input type="checkbox" id="gradeOn"><label for="gradeOn">Colorer les tracés selon la pente du sentier</label></div>
+      <div class="grades" id="gradeLeg"></div>
+    </div>
+
+    <div class="sec">
       <label class="t">Points d'intérêt autour des tracés</label>
       <div id="poiCats"></div>
       <div class="muted">Données OpenStreetMap, plus ou moins complètes selon les secteurs. Elles sont chargées une fois par tracé, puis restent disponibles hors ligne.</div>
@@ -287,7 +327,16 @@
       <div class="row"><span class="muted">Relief ×</span><input type="range" id="exa" min="1" max="2.5" step="0.1" value="1.3"><span id="exav" class="muted">1.3</span></div>
       <div class="muted">Le bouton 2D/3D et la boussole sont sur la carte. En 3D, glisse deux doigts vers le haut ou le bas pour incliner la vue (clic droit + glisser sur ordinateur).</div>
     </div>
-    
+
+    <div class="sec">
+      <label class="t">Apparence</label>
+      <div class="seg" id="theme">
+        <button data-v="auto">Automatique</button>
+        <button data-v="light">Clair</button>
+        <button data-v="dark">Sombre</button>
+      </div>
+      <div class="muted" style="margin-top:6px">Automatique suit le réglage du téléphone. En mode sombre, le fond de carte est aussi assombri.</div>
+    </div>
   </div>
 </div>
 
@@ -296,8 +345,8 @@
     <button class="hb" id="pageBack" aria-label="Retour à la liste"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1 id="pageTitle"></h1>
     <button class="hb" id="trkMore" aria-label="Tri et actions sur les tracés" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-    <button class="hb add" id="gpxAdd" aria-label="Importer un GPX"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <input type="file" id="gpx" accept=".gpx,application/gpx+xml" multiple hidden>
+    <button class="hb add" id="gpxAdd" aria-label="Importer un GPX ou une sauvegarde"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <input type="file" id="gpx" accept=".gpx,application/gpx+xml,.json,application/json" multiple hidden>
     <div id="trkMenu" hidden>
       <div class="grp">Trier les tracés</div>
       <div id="trkSort">
@@ -310,6 +359,8 @@
       <div class="grp">Tous les tracés</div>
       <button id="trkAllOn">Tout afficher</button>
       <button id="trkAllOff">Tout masquer</button>
+      <button id="backup">Sauvegarder mes tracés</button>
+      <button id="paceBtn">Mon rythme de marche</button>
       <button id="clearGpx" class="danger">Tout effacer</button>
     </div>
   </div></div>
@@ -322,6 +373,7 @@
         <div id="gpxhint" class="muted"></div>
       </div>
       <div id="trkDetail" hidden></div>
+      <div id="paceView" class="pace" hidden></div>
     </div>
     <div class="tab" id="tab-zones" hidden>
     <div id="offProg" style="display:none; margin:12px 0">
@@ -338,6 +390,7 @@
         <div class="row"><span class="muted" style="width:44px">Nom</span><input type="text" id="offName"></div>
         <div class="row"><input type="checkbox" id="offPlan" checked><label for="offPlan">Plan IGN</label></div>
         <div class="row"><input type="checkbox" id="offOrtho"><label for="offOrtho">Photos aériennes IGN</label></div>
+        <div class="row"><input type="checkbox" id="offPentes"><label for="offPentes">Carte des pentes de l'IGN (avalanche)</label></div>
         <div class="row"><input type="checkbox" checked disabled><label>Relief (3D, ombrage, pentes, altitude)</label></div>
         <div class="row"><span class="muted">Détail</span>
           <select id="offZ" style="flex:1">
@@ -436,14 +489,16 @@ const ign = (layer, fmt) =>
   `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=${fmt}`;
 const ATTR_IGN = '© <a href="https://www.ign.fr/">IGN</a>';
 const ATTR_OSM = '© <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>';
-const ATTR_DEM = 'Relief : <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles (Mapzen/AWS)</a>';
+const ATTR_DEM = 'Relief : <a href="https://www.ign.fr/">IGN</a>, <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles (Mapzen/AWS)</a>';
 
 /* ---------- Stockage hors ligne (IndexedDB) ---------- */
 // Seules ces sources peuvent être téléchargées : leurs conditions d'usage le permettent.
 const OFFLINE_SRC = {
   plan:  { url: ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), est: 18000, label: 'Plan IGN' },
   ortho: { url: ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), est: 25000, label: 'Photos aériennes IGN' },
-  dem:   { url: DEM, est: 70000, maxz: 15, label: 'Relief (3D, ombrage, pentes, altitude)' }
+  pentes: { url: ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN', 'image/png'), est: 60000, maxz: 16, label: 'Carte des pentes IGN' },
+  dem:   { url: DEM, est: 70000, maxz: 15, label: 'Relief (3D, ombrage, pentes, altitude)' },
+  rel:   { est: 35000, maxz: 15 }        // relief de l'IGN, voir relTile : remplace « dem » en France pour les zooms détaillés
 };
 let dbPromise = null;
 function openDb() {
@@ -501,7 +556,90 @@ maplibregl.addProtocol('off', async params => {
 const decCanvas = new OffscreenCanvas(256, 256);
 const decCtx = decCanvas.getContext('2d', { willReadFrequently: true });
 const demCache = new Map();
-const demFixed = new Set();        // tuiles réparées, voir repairDem
+const demFixed = new Set();        // tuiles dont les altitudes ne sont pas celles de Terrarium : relief IGN, ou réparées (voir repairDem)
+/* Relief de l'IGN (RGE ALTI) : plus précis que Terrarium, mais limité à la France et à ses abords.
+   Il est servi en latitude/longitude ; à largeur égale, une tuile de la carte (zoom z) tient dans une colonne
+   du niveau z-1, et une ou deux rangées. Il ne reste qu'à rééchantillonner dans le sens de la hauteur. */
+const IGN_DEM = (k, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLE=normal&TILEMATRIXSET=WGS84G_6_14&TILEMATRIX=${k}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/x-bil;bits=32`;
+const REL_MINZ = 11, REL_MAXZ = 15;
+// Métropole et Corse, Guadeloupe et Martinique, Guyane, La Réunion, Mayotte, Saint-Pierre-et-Miquelon
+const FRANCE = [[-5.3, 41.3, 9.7, 51.2], [-61.9, 14.3, -60.7, 16.6], [-54.7, 2, -51.5, 5.9], [55.1, -21.5, 55.9, -20.8], [44.9, -13.1, 45.4, -12.5], [-56.5, 46.7, -56.1, 47.2]];
+function hasRel(z, x, y) {
+  if (z < REL_MINZ || z > REL_MAXZ) return false;
+  const lng = (x + .5) / (1 << z) * 360 - 180, lat = tile2lat(y + .5, z);
+  return FRANCE.some(([w, s, e, n]) => lng >= w && lng <= e && lat >= s && lat <= n);
+}
+const ignRows = new Map();
+// Une tuile d'altitudes de l'IGN ; null si l'IGN n'a rien à cet endroit, erreur si le réseau fait défaut
+function ignRow(k, x, y, wait) {
+  const key = `${k}/${x}/${y}`;
+  if (!ignRows.has(key)) {
+    const ab = new AbortController(), timer = setTimeout(() => ab.abort(), wait);
+    ignRows.set(key, fetch(IGN_DEM(k, x, y), { signal: ab.signal }).then(async r => {
+      if (r.status === 404) return null;
+      const b = r.ok ? await r.arrayBuffer() : null;
+      if (!b || b.byteLength !== 262144) throw new Error('relief IGN indisponible');
+      return new Float32Array(b);
+    }).finally(() => clearTimeout(timer)).catch(e => { ignRows.delete(key); throw e; }));
+    if (ignRows.size > 40) ignRows.delete(ignRows.keys().next().value);
+  }
+  return ignRows.get(key);
+}
+// Tuile de la carte tirée du relief IGN ; les points sans donnée (étranger, mer) viennent de Terrarium
+async function buildRel(z, x, y, wait = 8000) {
+  const rowOf = j => (90 - tile2lat(y + (j + .5) / 256, z)) / 360 * (1 << z) * 256 - .5;      // rangée de pixels, depuis le pôle
+  const r0 = Math.floor(rowOf(0) / 256), r1 = Math.floor((rowOf(255) + 1) / 256), rows = [];
+  for (let r = r0; r <= r1; r++) rows.push(ignRow(z - 1, x, r, wait));
+  const src = await Promise.all(rows);
+  if (src.every(r => !r)) return null;
+  const e = new Float32Array(65536), at = (r, i) => { const t = src[(r >> 8) - r0]; return t ? t[(r & 255) * 256 + i] : -99999; };
+  let holes = 0;
+  for (let j = 0; j < 256; j++) {
+    const f = rowOf(j), a = Math.floor(f), t = f - a;
+    for (let i = 0; i < 256; i++) {
+      const u = at(a, i), v = at(a + 1, i);
+      if (u > -1000 && v > -1000) e[j * 256 + i] = u + (v - u) * t; else { e[j * 256 + i] = NaN; holes++; }
+    }
+  }
+  if (holes) {
+    const o = await terrTile(z, x, y);
+    if (o) for (let p = 0; p < 65536; p++) if (isNaN(e[p])) e[p] = o[p];
+  }
+  return e;
+}
+// Stockage compact : pas de 12,5 cm, écart avec les voisins, puis compression
+async function packRel(e) {
+  const q = new Uint16Array(65536), b = new Uint8Array(131072);
+  for (let p = 0; p < 65536; p++) q[p] = Math.max(0, Math.min(65535, Math.round(((e[p] || 0) + 500) * 8)));
+  for (let p = 0; p < 65536; p++) {
+    const l = p & 255 ? q[p - 1] : 0, u = p > 255 ? q[p - 256] : 0, ul = p & 255 && p > 255 ? q[p - 257] : 0;
+    const d = (q[p] - l - u + ul) & 65535, v = d > 32767 ? (65535 - d) * 2 + 1 : d * 2;
+    b[p] = v & 255; b[65536 + p] = v >> 8;
+  }
+  return new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).blob();
+}
+async function unpackRel(blob) {
+  const b = new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const q = new Uint16Array(65536), e = new Float32Array(65536);
+  for (let p = 0; p < 65536; p++) {
+    const l = p & 255 ? q[p - 1] : 0, u = p > 255 ? q[p - 256] : 0, ul = p & 255 && p > 255 ? q[p - 257] : 0, v = b[p] | b[65536 + p] << 8;
+    q[p] = (v & 1 ? -(v >> 1) - 1 : v >> 1) + l + u - ul;
+    e[p] = q[p] / 8 - 500;
+  }
+  return e;
+}
+// null : pas de relief IGN ici, ou pas de réseau ; on se rabat alors sur Terrarium
+async function relTile(z, x, y) {
+  if (!hasRel(z, x, y)) return null;
+  const key = `${z}/${x}/${y}`, hit = await tileGet('rel/' + key);
+  let e = null;
+  if (hit) e = await unpackRel(hit).catch(() => null);
+  if (!e && navigator.onLine !== false) {
+    e = await buildRel(z, x, y).catch(() => { setTimeout(() => demCache.delete(key), 0); return null; });     // réessaiera plus tard
+  }
+  if (e) demFixed.add(key);         // la 3D doit utiliser ces altitudes, pas la tuile Terrarium
+  return e;
+}
 // Tuile brute, gardée un moment : la 3D et le calcul des altitudes demandent la même
 const demRawCache = new Map();
 function demRaw(z, x, y) {
@@ -534,7 +672,15 @@ function demTile(z, x, y) {
   if (y < 0 || y >= n) return Promise.resolve(null);
   const key = `${z}/${x}/${y}`;
   if (demCache.has(key)) return demCache.get(key);
-  const p = demRaw(z, x, y)
+  const p = relTile(z, x, y).then(e => e || terrTile(z, x, y))
+    .then(e => { if (!e) demCache.delete(key); return e; })
+    .catch(() => { demCache.delete(key); return null; });   // réessaiera plus tard
+  demCache.set(key, p);
+  if (demCache.size > 800) demCache.delete(demCache.keys().next().value);
+  return p;
+}
+function terrTile(z, x, y) {
+  return demRaw(z, x, y)
     .then(buf => buf ? createImageBitmap(new Blob([buf])).then(bmp => {
       decCtx.clearRect(0, 0, 256, 256);
       decCtx.drawImage(bmp, 0, 0);
@@ -542,12 +688,7 @@ function demTile(z, x, y) {
       const e = new Float32Array(65536);
       for (let i = 0; i < 65536; i++) e[i] = d[i*4] * 256 + d[i*4+1] + d[i*4+2] / 256 - 32768;
       return repairDem(e, z, x, y);
-    }) : upsampleParent(z, x, y))     // tuile absente (hors ligne, au-delà du détail téléchargé)
-    .then(e => { if (!e) demCache.delete(key); return e; })
-    .catch(() => { demCache.delete(key); return null; });   // réessaiera plus tard
-  demCache.set(key, p);
-  if (demCache.size > 800) demCache.delete(demCache.keys().next().value);
-  return p;
+    }) : upsampleParent(z, x, y));     // tuile absente (hors ligne, au-delà du détail téléchargé)
 }
 
 // Agrandit (interpolation bilinéaire) le quart de la tuile parente qui correspond à (z,x,y)
@@ -636,6 +777,7 @@ function drawTicks() {
 /* Légende verticale sur la carte : le plus haut ou le plus raide en haut */
 let colorMode = 'none';
 const SLOPES = [[45, '&gt; 45°'], [40, '40–45°'], [35, '35–40°'], [30, '30–35°'], [25, '25–30°'], [15, '15–25°']];
+const IGN_SLOPES = [['#c987bd', '&gt; 45°'], ['#e2005c', '40–45°'], ['#ff7424', '35–40°'], ['#f4e60b', '30–35°']];
 const LOCK = open => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="${open ? 'M8 11V7a4 4 0 0 1 7.7-1.5' : 'M8 11V7a4 4 0 0 1 8 0v4'}"/></svg>`;
 function drawLegend(ticks) {
   const $ = id => document.getElementById(id), locked = !$('autoH').checked;
@@ -646,6 +788,7 @@ function drawLegend(ticks) {
   $('lockH').title = locked ? "Déverrouiller l'échelle d'altitude" : "Verrouiller l'échelle d'altitude";
   $('lockH').setAttribute('aria-label', "Verrouiller l'échelle d'altitude");
   if (colorMode === 'slope') $('legendIn').innerHTML = `<div class="ls">${SLOPES.map(([s, l]) => `<i style="background:rgb(${slopeColor(s).slice(0, 3)})"></i><span>${l}</span>`).join('')}</div>`;
+  if (colorMode === 'pentes') $('legendIn').innerHTML = `<div class="ls">${IGN_SLOPES.map(([c, l]) => `<i style="background:${c}"></i><span>${l}</span>`).join('')}</div>`;
   if (colorMode === 'hypso') $('legendIn').innerHTML = `<div class="lg"><div class="bar" style="background:linear-gradient(to top,${HYPSO.map(([f, c]) => `rgb(${c}) ${f * 100}%`).join(',')})"></div><div class="lt">${[...ticks].reverse().join('')}</div></div>`;
 }
 drawTicks();
@@ -743,6 +886,7 @@ const map = new maplibregl.Map({
       demT:  { type: 'raster-dem', tiles: ['off://dem/{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: ATTR_DEM },
       demH:  { type: 'raster-dem', tiles: ['off://dem/{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 15 },
       slope: { type: 'raster', tiles: ['slope://{z}/{x}/{y}'], tileSize: 256, maxzoom: 15, minzoom: 8 },
+      pentes: raster('off://pentes/{z}/{x}/{y}', ATTR_IGN, 16),
       hypso: { type: 'raster', tiles: ['hypso://{z}/{x}/{y}'], tileSize: 256, maxzoom: 14 }
     },
     layers: [
@@ -756,6 +900,8 @@ const map = new maplibregl.Map({
         paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#2b3a33', 'hillshade-highlight-color': '#ffffff' } },
       { id: 'slope', type: 'raster', source: 'slope', layout: { visibility: 'none' },
         paint: { 'raster-opacity': 0.6, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
+      { id: 'pentes', type: 'raster', source: 'pentes', layout: { visibility: 'none' },
+        paint: { 'raster-opacity': 0.6, 'raster-opacity-transition': { duration: 0 } } },
       { id: 'trails', type: 'raster', source: 'trails', layout: { visibility: 'none' } }
     ]
   },
@@ -801,12 +947,6 @@ function initData() {
   renderZones().then(restoreTracks);
 }
 if (map.isStyleLoaded()) initData(); else map.once('style.load', initData);
-map.on('load', () => {
-  try {
-    map.setSky({ 'sky-color': '#8db8e8', 'horizon-color': '#e4eef7', 'fog-color': '#f2f5f7',
-                 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0.6 });
-  } catch (e) {}
-});
 
 /* ---------- Commandes ---------- */
 const $ = id => document.getElementById(id);
@@ -843,24 +983,24 @@ let listScroll = 0;
 function openDetail(kind, id) {
   if (!detail) listScroll = $('page').scrollTop;
   detail = { kind, id, at: null };
-  const tab = kind === 'track' ? 'tracks' : 'zones';
+  const tab = kind === 'zone' ? 'zones' : 'tracks';
   if (currentTab !== tab) { const d = detail; showTab(tab); detail = d; listScroll = 0; }
   drawPage(); $('page').scrollTop = 0;
 }
 function closeDetail() { detail = null; drawPage(); $('page').scrollTop = listScroll; }
-$('pageBack').onclick = closeDetail;
+$('pageBack').onclick = () => { if (detail?.from) openDetail('track', detail.from); else closeDetail(); };
 function drawPage() {
   if (currentTab === 'map') { dropMiniMap(); return; }
   const onTracks = currentTab === 'tracks';
-  $('pageTitle').textContent = detail ? (onTracks ? 'Tracé' : 'Zone') : PAGE_TITLES[currentTab];
+  $('pageTitle').textContent = detail ? ({ track: 'Tracé', zone: 'Zone', pace: 'Mon rythme' })[detail.kind] : PAGE_TITLES[currentTab];
   $('pageBack').hidden = !detail;
   $('trkMore').hidden = $('gpxAdd').hidden = !onTracks || !!detail;
   if (onTracks && !detail && !tracks.length) $('trkMore').hidden = true;
   showMenu(false);
   $('trkListView').hidden = $('zoneListView').hidden = !!detail;
-  $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
+  $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('paceView').hidden = !detail || detail.kind !== 'pace'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
   if (!detail || detail.kind !== 'zone') dropMiniMap();
-  if (detail) (detail.kind === 'track' ? drawTrackDetail : drawZoneDetail)();
+  if (detail) ({ track: drawTrackDetail, zone: drawZoneDetail, pace: drawPace })[detail.kind]();
 }
 function showMenu(on) { $('trkMenu').hidden = !on; $('trkMore').setAttribute('aria-expanded', on); }
 $('trkMore').onclick = () => showMenu($('trkMenu').hidden);
@@ -899,11 +1039,36 @@ $('trails').onchange = e => vis('trails', e.target.checked);
 document.querySelectorAll('#colors button').forEach(btn => btn.onclick = () => {
   colorMode = btn.dataset.v;
   document.querySelectorAll('#colors button').forEach(b => b.classList.toggle('on', b === btn));
-  vis('slope', colorMode === 'slope'); vis('hypso', colorMode === 'hypso');
+  vis('slope', colorMode === 'slope'); vis('hypso', colorMode === 'hypso'); vis('pentes', colorMode === 'pentes');
+  $('legPentes').style.display = colorMode === 'pentes' ? 'block' : 'none';
   $('legSlope').style.display = colorMode === 'slope' ? 'grid' : 'none';
   $('legHypso').style.display = colorMode === 'hypso' ? 'block' : 'none';
   drawTicks(); updateRange();
 });
+
+/* Apparence : claire, sombre, ou celle du téléphone */
+const BASES = ['plan', 'ortho', 'otm', 'osm'];
+function applyTheme() {
+  const dark = isDark();
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#18201c' : '#2f6b4f';
+  document.querySelectorAll('#theme button').forEach(b => { b.classList.toggle('on', b.dataset.v === themePref); b.setAttribute('aria-pressed', b.dataset.v === themePref); });
+  const onMap = () => {
+    BASES.forEach(b => map.setPaintProperty('base-' + b, 'raster-brightness-max', dark ? 0.6 : 1));
+    try {
+      map.setSky(dark ? { 'sky-color': '#10202e', 'horizon-color': '#2b3b46', 'fog-color': '#1f2a30', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0.3 }
+        : { 'sky-color': '#8db8e8', 'horizon-color': '#e4eef7', 'fog-color': '#f2f5f7', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0.6 });
+    } catch (e) {}
+    refreshTerrain();
+  };
+  if (map.style?._loaded) onMap(); else map.once('style.load', onMap);
+}
+document.querySelectorAll('#theme button').forEach(b => b.onclick = () => {
+  themePref = b.dataset.v; try { localStorage.setItem('theme', themePref); } catch (e) {}
+  applyTheme();
+});
+darkMq.addEventListener('change', applyTheme);
+applyTheme();
 
 /* Échelle d'altitude automatique : min/max de la zone visible */
 let hypsoVersion = 0, rangeJob = 0;
@@ -947,6 +1112,7 @@ function setOpacity() {
   const v = +$('op').value;
   map.setPaintProperty('slope', 'raster-opacity', v);
   map.setPaintProperty('hypso', 'raster-opacity', v);
+  map.setPaintProperty('pentes', 'raster-opacity', v);
   refreshTerrain();
 }
 $('op').addEventListener('input', setOpacity);
@@ -1061,11 +1227,26 @@ function haversine(a, b) {
   const x = Math.sin(dLat/2)**2 + Math.cos(a[1]*r) * Math.cos(b[1]*r) * Math.sin(dLng/2)**2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
+const bboxOf = coords => coords.reduce(([w, s, e, n], [x, y]) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)], [180, 90, -180, -90]);
+// Repères enregistrés dans le GPX (bivouac, parking, source…) : gardés avec le tracé
+async function readWpts(xml, t) {
+  const text = (w, k) => ([...w.children].find(c => c.localName === k)?.textContent || '').trim();
+  const list = [...xml.getElementsByTagName('wpt')].slice(0, 500).map(w => ({
+    c: [+(+w.getAttribute('lon')).toFixed(6), +(+w.getAttribute('lat')).toFixed(6)], name: text(w, 'name').slice(0, 120) || 'Repère',
+    note: (text(w, 'desc') || text(w, 'cmt')).slice(0, 400), ele: parseFloat(text(w, 'ele')) })).filter(w => w.c.every(isFinite));
+  await Promise.all(list.map(async w => { if (isNaN(w.ele)) w.ele = await elevAt(w.c[0], w.c[1]); }));
+  return placeWpts(list, t);
+}
+const placeWpts = (list, t) => list.map((w, i) => {
+  const near = passes(t, w.c, 40);
+  return { id: `${t.id}-w${i}`, kind: 'wpt', type: 'Repère du GPX', name: w.name, c: w.c, ele: w.ele == null ? null : Math.round(w.ele), hours: '', note: w.note,
+           off: Math.round(near.off), at: near.at.map(Math.round).filter((d, i, a) => !i || d - a[i - 1] > 300) };
+}).filter(w => w.at.length);
 async function loadGpx(file) {
   const xml = new DOMParser().parseFromString(await file.text(), 'application/xml');
   let pts = [...xml.getElementsByTagName('trkpt')];
   if (!pts.length) pts = [...xml.getElementsByTagName('rtept')];
-  if (!pts.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = `${file.name} : aucun point trouvé.`; $('gpxerr').appendChild(p); return null; }
+  if (!pts.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = `${file.name} : aucun tracé trouvé dans ce fichier.`; $('gpxerr').appendChild(p); return null; }
   const coords = pts.map(p => [+p.getAttribute('lon'), +p.getAttribute('lat')]);
   let eles = pts.map(p => { const el = p.getElementsByTagName('ele')[0]; return el ? +el.textContent : null; });
   if (eles.some(v => v == null || isNaN(v))) eles = await Promise.all(coords.map(c => elevAt(c[0], c[1])));
@@ -1073,13 +1254,15 @@ async function loadGpx(file) {
   let dist = 0;
   for (let i = 1; i < coords.length; i++) dist += haversine(coords[i-1], coords[i]);
   const { up, down } = climb(eles);
-  const name = (xml.getElementsByTagName('name')[0]?.textContent || file.name).trim();
+  // le nom du tracé, et non celui du premier repère du fichier
+  const named = ['trk', 'rte', 'metadata'].map(k => [...(xml.getElementsByTagName(k)[0]?.children || [])].find(c => c.localName === 'name')?.textContent.trim()).find(Boolean);
+  const name = named || file.name.replace(/\.gpx$/i, '');
   const n = trackSeq++;
-  const lngs = coords.map(c => c[0]), lats = coords.map(c => c[1]);
   const t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name, visible: true,
     dist, up, down, date: Date.now(), eles: eles && eles.map(v => +v.toFixed(1)),
     coords: coords.map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]),
-    bbox: [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)] };
+    bbox: bboxOf(coords) };
+  t.wpts = await readWpts(xml, t);
   addTrackLayers(t);
   tracks.unshift(t);
   applyTrackOrder(); renderTracks(); saveTracks();
@@ -1090,7 +1273,10 @@ async function importGpx(files) {
   $('gpxerr').innerHTML = '';
   const added = [];
   for (const f of files) {
-    try { const t = await loadGpx(f); if (t) added.push(t); }
+    try {
+      if (/\.json$/i.test(f.name) || f.type === 'application/json') { await restoreBackup(f); if (files.length === 1) return; continue; }
+      const t = await loadGpx(f); if (t) added.push(t);
+    }
     catch (e) { $('gpxerr').appendChild(Object.assign(document.createElement('p'), { className: 'muted', textContent: `${f.name} : fichier illisible.` })); }
   }
   if (!added.length) { toast('Aucun tracé importé.', 4000); return; }
@@ -1103,17 +1289,184 @@ async function importGpx(files) {
   added.forEach(loadPois);
 }
 let newIds = [];
+
+/* Couleurs du tracé selon la pente du sentier, à la montée comme à la descente */
+const GRADES = [[8, '#3fa34d', '< 8 %'], [15, '#e0c200', '8–15 %'], [25, '#f07f13', '15–25 %'], [35, '#d7263d', '25–35 %'], [Infinity, '#a349c4', '> 35 %']];
+let gradeOn = false; try { gradeOn = localStorage.getItem('tracé-pente') === '1'; } catch (e) {}
+$('gradeLeg').innerHTML = $('profGrades').innerHTML = GRADES.map(([, c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('');
+const lineColor = t => ['coalesce', ['get', 'g'], t.color];
+const gradeCache = new WeakMap();
+// Tronçons [début, fin, couleur] le long du tracé
+function gradeParts(t) {
+  const g = geom(t); let parts = gradeCache.get(g);
+  if (parts) return parts;
+  parts = []; const n = Math.max(1, Math.min(1500, Math.round(g.total / 40)));
+  for (let i = 0; i < n; i++) {
+    const a = g.total * i / n, b = g.total * (i + 1) / n, s = Math.abs(gradeAt(t, (a + b) / 2)), c = GRADES.find(([max]) => s < max)[1], last = parts[parts.length - 1];
+    if (last && last[2] === c) last[1] = b; else parts.push([a, b, c]);
+  }
+  gradeCache.set(g, parts); return parts;
+}
+function trackData(t) {
+  const line = (coordinates, properties) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+  if (!gradeOn || !t.eles || !geom(t).total) return line(t.coords, {});
+  const cum = geom(t).cum; let i = 0;
+  return { type: 'FeatureCollection', features: gradeParts(t).map(([a, b, g]) => {
+    const pts = [coordAt(t, a)];
+    while (i < cum.length && cum[i] <= a) i++;
+    for (; i < cum.length && cum[i] < b; i++) pts.push(t.coords[i]);
+    pts.push(coordAt(t, b)); return line(pts, { g });
+  }) };
+}
+const redrawLine = t => { map.getSource(t.id)?.setData(trackData(t)); refreshTerrain(); };
+$('gradeOn').checked = gradeOn;
+$('gradeOn').onchange = () => {
+  gradeOn = $('gradeOn').checked; try { localStorage.setItem('tracé-pente', gradeOn ? '1' : '0'); } catch (e) {}
+  tracks.forEach(t => { redrawLine(t); if (gradeOn && t.visible && !t.eles) ensureEles(t); });
+  if (prof) drawProfile();
+};
+
+/* Sauvegarde et partage. Sur téléphone, le menu de partage permet d'enregistrer dans Fichiers ou iCloud */
+async function shareFile(text, name, type) {
+  const file = new File([text], name, { type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+const fileName = n => n.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'tracé';
+function gpxText(t) {
+  const x = v => esc(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const w = (t.wpts || []).map(p => `  <wpt lat="${p.c[1]}" lon="${p.c[0]}">${p.ele == null ? '' : `<ele>${p.ele}</ele>`}<name>${x(p.name)}</name>${p.note ? `<desc>${x(p.note)}</desc>` : ''}</wpt>\n`).join('');
+  const pts = t.coords.map(([lon, lat], i) => `      <trkpt lat="${lat}" lon="${lon}">${t.eles ? `<ele>${t.eles[i]}</ele>` : ''}</trkpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carte relief" xmlns="http://www.topografix.com/GPX/1/1">\n${w}  <trk>\n    <name>${x(t.name)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>\n</gpx>\n`;
+}
+async function saveBackup() {
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts }) => ({ name, color, visible, coords, eles, dist, up, down, date, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+  if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
+}
+// Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
+async function restoreBackup(file) {
+  const data = JSON.parse(await file.text());
+  if (data?.app !== 'carte-relief' || !Array.isArray(data.tracks)) throw new Error('format');
+  const same = r => tracks.some(t => t.name === r.name && t.coords.length === r.coords.length && String(t.coords[0]) === String(r.coords[0]));
+  const isPt = c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite), num = v => Number.isFinite(v) ? v : 0;
+  const good = data.tracks.filter(r => r && Array.isArray(r.coords) && r.coords.length && r.coords.every(isPt)), fresh = good.filter(r => !same(r));
+  fresh.forEach(r => {
+    const n = trackSeq++;
+    const t = { id: 'gpx' + n, seq: n, color: palette.includes(r.color) ? r.color : palette[n % palette.length], name: String(r.name || 'Tracé'), visible: r.visible !== false,
+      dist: num(r.dist), up: num(r.up), down: num(r.down), date: num(r.date) || Date.now(), coords: r.coords, bbox: bboxOf(r.coords),
+      eles: Array.isArray(r.eles) && r.eles.length === r.coords.length && r.eles.every(Number.isFinite) ? r.eles : null };
+    t.wpts = placeWpts((Array.isArray(r.wpts) ? r.wpts : []).filter(w => w && isPt(w.c)).map(w => ({ c: w.c, name: String(w.name || 'Repère'), note: String(w.note || ''), ele: Number.isFinite(w.ele) ? w.ele : null })), t);
+    addTrackLayers(t); tracks.push(t);
+  });
+  if (data.pace) setPace(data.pace);
+  applyTrackOrder(); newIds = tracks.slice(tracks.length - fresh.length).map(t => t.id); renderTracks(); newIds = [];
+  if (currentTab === 'tracks') drawPage();
+  await saveTracks();
+  const old = good.length - fresh.length;
+  toast(`${fresh.length} tracé${fresh.length > 1 ? 's' : ''} restauré${fresh.length > 1 ? 's' : ''}${old ? `, ${old} déjà présent${old > 1 ? 's' : ''}` : ''}.`);
+}
+
+/* Rythme de marche : sert à toutes les durées */
+const PACE0 = { flat: 4, up: 300 };
+let pace = { ...PACE0 };
+function setPace(p) {
+  const lim = (v, a, b, d) => Number.isFinite(+v) && +v > 0 ? Math.max(a, Math.min(b, +v)) : d;
+  pace = { flat: lim(p.flat, 2, 8, PACE0.flat), up: lim(p.up, 100, 1200, PACE0.up) };
+}
+try { setPace(JSON.parse(localStorage.getItem('rythme')) || PACE0); } catch (e) {}
+const paceText = () => `${fmtN(pace.flat, pace.flat % 1 ? 1 : 0)} km/h à plat et ${fmtN(pace.up)} m de montée par heure`;
+function drawPace() {
+  const t = tracks.find(t => t.id === detail.from), ex = t || { name: 'Exemple : 12 km et 800 m de montée', dist: 12000, up: 800 };
+  $('paceView').innerHTML = `<p class="muted">La durée additionne le temps à plat et le temps de montée, sans les pauses. Pour te régler, compare avec une rando que tu as déjà faite.</p>
+    <label for="pFlat"><span>Vitesse à plat</span><output id="pFlatV"></output></label><input type="range" id="pFlat" min="2" max="8" step="0.1" value="${pace.flat}">
+    <label for="pUp"><span>Montée</span><output id="pUpV"></output></label><input type="range" id="pUp" min="100" max="1200" step="25" value="${pace.up}">
+    <div class="sec"><span id="pEx"></span><br><b id="pTime" style="font-size:20px"></b></div>
+    <button class="btn ghost big" id="pReset">Revenir à 4 km/h et 300 m/h</button>`;
+  $('pEx').textContent = ex.name;
+  const show = () => { $('pFlatV').textContent = `${fmtN(pace.flat, 1)} km/h`; $('pUpV').textContent = `${fmtN(pace.up)} m par heure`; $('pTime').textContent = `≈ ${fmtTime(ex.dist, ex.up)}`; };
+  const change = () => {
+    setPace({ flat: $('pFlat').value, up: $('pUp').value }); show();
+    try { localStorage.setItem('rythme', JSON.stringify(pace)); } catch (e) {}
+    renderTracks(); if (prof) drawTiles();
+  };
+  $('pFlat').oninput = $('pUp').oninput = change;
+  $('pReset').onclick = () => { $('pFlat').value = PACE0.flat; $('pUp').value = PACE0.up; change(); };
+  show();
+}
+
+/* Lever et coucher du soleil, calculés sur l'appareil (horizon dégagé) */
+function sunTimes(day, [lng, lat]) {
+  const r = Math.PI / 180, noon = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 12) - lng / 360 * 864e5;
+  const n = noon / 864e5 + 2440587.5 - 2451545, M = (357.5291 + .98560028 * n) % 360;
+  const L = M + 1.9148 * Math.sin(M * r) + .02 * Math.sin(2 * M * r) + 282.9372;
+  const transit = noon + (.0053 * Math.sin(M * r) - .0069 * Math.sin(2 * L * r)) * 864e5, dec = Math.asin(Math.sin(L * r) * Math.sin(23.4397 * r));
+  const c = (Math.sin(-.833 * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec));
+  if (Math.abs(c) > 1) return null;
+  const h = Math.acos(c) / r / 360 * 864e5;
+  return { rise: transit - h, set: transit + h };
+}
+const fmtClock = ms => { const d = new Date(ms); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`; };
+
+/* Météo au départ et au point haut : Open-Meteo, modèles de Météo-France */
+const SKY = c => c == null ? '' : c === 0 ? 'Ciel dégagé' : c <= 2 ? 'Peu nuageux' : c === 3 ? 'Couvert' : c <= 48 ? 'Brouillard' : c <= 57 ? 'Bruine' : c <= 67 ? 'Pluie' : c <= 77 ? 'Neige' : c <= 82 ? 'Averses' : c <= 86 ? 'Averses de neige' : 'Orages';
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function weatherSpots(t) {
+  const hi = t.eles ? t.eles.reduce((b, v, i) => v > t.eles[b] ? i : b, 0) : 0;
+  return [0, hi].map(i => ({ c: t.coords[i], ele: t.eles ? Math.round(t.eles[i]) : null }));
+}
+async function loadWeather(t) {
+  if (t.meteo && Date.now() - t.meteo.date < 3600e3) return;
+  const s = weatherSpots(t), ab = new AbortController(), timer = setTimeout(() => ab.abort(), 15000);
+  try {
+    const q = new URLSearchParams({ latitude: s.map(p => p.c[1].toFixed(3)).join(), longitude: s.map(p => p.c[0].toFixed(3)).join(), models: 'meteofrance_seamless',
+      daily: 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,snowfall_sum,wind_gusts_10m_max', timezone: 'auto', forecast_days: '4' });
+    if (s.every(p => p.ele != null)) q.set('elevation', s.map(p => p.ele).join());
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ab.signal }), j = r.ok ? await r.json() : null;
+    if (!Array.isArray(j) || !j[0]?.daily || !j[1]?.daily) throw new Error('météo');
+    t.meteo = { date: Date.now(), low: j[0].daily, high: j[1].daily };
+    if (tracks.includes(t)) saveTracks();
+  } finally { clearTimeout(timer); }
+}
+function weatherHtml(t, state) {
+  const [lo, hi] = weatherSpots(t), m = t.meteo, n0 = v => fmtN(Math.round(v)).replace('-', '−'), single = hi.c === lo.c;
+  const span = (d, i) => d.temperature_2m_min[i] == null || d.temperature_2m_max[i] == null ? null : `${n0(d.temperature_2m_min[i])} à ${n0(d.temperature_2m_max[i])} °C`;
+  const days = Array.from({ length: 4 }, (_, k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return d; });
+  let known = 0;
+  const html = days.map((d, k) => {
+    const sun = sunTimes(d, lo.c), i = m ? m.high.time.indexOf(dayKey(d)) : -1, a = i >= 0 && span(m.low, i), b = i >= 0 && span(m.high, i);
+    const out = [`<div class="dh"><b>${k === 0 ? "Aujourd'hui" : k === 1 ? 'Demain' : esc(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }))}</b><span>${b ? SKY(m.high.weather_code[i]) : ''}</span></div>`];
+    if (b) {
+      known++;
+      const wet = m.high.precipitation_sum[i], snow = m.high.snowfall_sum[i], gust = m.high.wind_gusts_10m_max[i];
+      if (a && !single) out.push(`<div>Départ${lo.ele == null ? '' : ` (${fmtN(lo.ele)} m)`} : ${a}</div>`);
+      out.push(`<div>Point haut${hi.ele == null ? '' : ` (${fmtN(hi.ele)} m)`} : ${b}${gust == null ? '' : `, rafales ${fmtN(Math.round(gust))} km/h`}</div>`);
+      if (wet > 0 || snow > 0) out.push(`<div>Précipitations : ${fmtN(wet || 0, 1)} mm${snow > 0 ? `, dont neige ${fmtN(snow, 1)} cm` : ''}</div>`);
+    }
+    if (sun) out.push(`<div class="sun">Soleil : ${fmtClock(sun.rise)} à ${fmtClock(sun.set)}</div>`);
+    return `<div class="day">${out.join('')}</div>`;
+  }).join('');
+  const note = state === 'load' ? 'Chargement de la météo…' : known ? `Prévisions du ${new Date(m.date).toLocaleDateString('fr-FR')} à ${fmtClock(m.date)} : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, modèles Météo-France. Les montagnes peuvent cacher le soleil plus tôt.`
+    : 'Prévisions indisponibles sans connexion.';
+  return html + `<div class="muted" style="margin-top:6px">${state === 'error' && navigator.onLine !== false && !known ? 'La météo n\'a pas pu être chargée. Rouvre cette fiche pour réessayer.' : note}</div>`;
+}
 function addTrackLayers(t) {
-  map.addSource(t.id, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: t.coords } } });
+  map.addSource(t.id, { type: 'geojson', data: trackData(t) });
   const v = t.visible ? 'visible' : 'none';
   map.addLayer({ id: t.id + '-casing', type: 'line', source: t.id, paint: { 'line-color': '#fff', 'line-width': 7 }, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: v } });
-  map.addLayer({ id: t.id, type: 'line', source: t.id, paint: { 'line-color': t.color, 'line-width': 4 }, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: v } });
+  map.addLayer({ id: t.id, type: 'line', source: t.id, paint: { 'line-color': lineColor(t), 'line-width': 4 }, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: v } });
 }
 
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2 });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -1247,24 +1600,33 @@ function drawTrackDetail() {
   const loop = haversine(t.coords[0], t.coords[t.coords.length - 1]) < 300;
   box.innerHTML = `<div class="tn" style="margin-top:14px"><span class="dot"></span><b></b><button class="ren">Renommer</button></div>
     <div class="tiles" style="margin-top:12px"></div>
+    <button class="link pc" style="font-size:13px"></button>
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
+    <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div>
     <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
       <dt>Importé le</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd><dt>Hors ligne</dt><dd>${coverageHtml(t)}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big dl">Télécharger la carte</button>
+    <button class="btn ghost big gpx">Partager en GPX</button>
+    <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
     <div class="sec"><label class="t">Couleur</label><div class="swatches"></div></div>
     <div class="sec"><button class="btn del big"></button></div>`;
   const q = c => box.querySelector(c);
   q('.dot').style.background = t.color; q('.tn b').textContent = t.name;
   q('.ren').onclick = () => renameRow(q('.tn'), t.name, async name => { t.name = name; await saveTracks(); }, () => { renderTracks(); if (prof) drawProfileName(); if (detail === d) drawTrackDetail(); });
   q('.see').onclick = () => { showTab('map'); focusTrack(t); };
+  q('.pc').textContent = `Durée calculée à ${paceText()}. Modifier`;
+  q('.pc').onclick = () => { openDetail('pace'); detail.from = t.id; drawPage(); };
+  q('.gpx').onclick = () => shareFile(gpxText(t), fileName(t.name) + '.gpx', 'application/gpx+xml');
+  const met = state => { const el = box.querySelector('.met'); if (detail === d && el) el.innerHTML = weatherHtml(t, state); };
+  met('load'); ensureEles(t).then(() => loadWeather(t)).then(() => met(), () => met('error'));
   q('.dl').onclick = () => prepareZone(trackZoneBox(t), t.name); q('.dl').disabled = !!downloading;
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
     const b = document.createElement('button'); b.style.background = c; b.className = c === t.color ? 'on' : '';
     b.setAttribute('aria-label', 'Couleur ' + ['rose', 'bleu', 'orange', 'violet', 'vert', 'rouge', 'bleu canard'][k]); b.setAttribute('aria-pressed', c === t.color);
     b.onclick = () => {
-      t.color = c; map.setPaintProperty(t.id, 'line-color', c); refreshTerrain(); renderTracks(); saveTracks();
+      t.color = c; map.setPaintProperty(t.id, 'line-color', lineColor(t)); refreshTerrain(); renderTracks(); saveTracks();
       if (prof) { drawProfileName(); drawProfile(); }
       const y = $('page').scrollTop; drawTrackDetail(); $('page').scrollTop = y;
     };
@@ -1315,6 +1677,8 @@ document.querySelectorAll('#trkSort button').forEach(b => b.onclick = () => {
 $('trkAllOn').onclick = () => { showMenu(false); tracks.forEach(t => setTrackVisible(t, true)); renderTracks(); saveTracks(); };
 $('trkAllOff').onclick = () => { showMenu(false); tracks.forEach(t => setTrackVisible(t, false)); renderTracks(); saveTracks(); };
 $('gpx').onchange = e => { importGpx([...e.target.files]); e.target.value = ''; };
+$('backup').onclick = () => { showMenu(false); saveBackup(); };
+$('paceBtn').onclick = () => openDetail('pace');
 confirmBtn($('clearGpx'), 'Tout effacer', () => { while (tracks.length) removeTrack(0); $('gpxerr').innerHTML = ''; drawPage(); });
 
 /* ---------- Géométrie d'un tracé : distances cumulées, altitudes, position la plus proche ---------- */
@@ -1388,6 +1752,7 @@ async function ensureEles(t) {
   const eles = fillGaps(await Promise.all(t.coords.map(c => elevAt(c[0], c[1]))));
   if (!eles) return false;
   t.eles = eles.map(v => +v.toFixed(1));
+  if (gradeOn) redrawLine(t);
   if (t.fix) { const c = climb(t.eles); t.up = c.up; t.down = c.down; delete t.fix; }
   if (navigator.onLine !== false) saveTracks();
   if (prof && prof.t === t) drawProfile();
@@ -1396,8 +1761,9 @@ async function ensureEles(t) {
 
 const fmtN = (v, d = 0) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtDist = m => m < 1000 ? `${fmtN(Math.round(m / 10) * 10)} m` : `${fmtN(m / 1000, 1)} km`;
-function fmtTime(dist, up) {           // même règle que le résumé des tracés : 4 km/h + 300 m D+/h
-  const min = Math.round((dist / 4000 + up / 300) * 60);
+const walkMs = (dist, up) => (dist / 1000 / pace.flat + up / pace.up) * 3600e3;      // au rythme choisi, voir drawPace
+function fmtTime(dist, up) {
+  const min = Math.round(walkMs(dist, up) / 60e3);
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
 }
 
@@ -1463,6 +1829,7 @@ function drawProfile() {
   $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : 'Fermer');
   $('followBtn').textContent = fol ? 'Arrêter le suivi' : 'Suivre ce tracé';
   $('followBtn').classList.toggle('ghost', fol); $('poiBtn').classList.add('ghost');
+  $('profGrades').hidden = !gradeOn || mini;
   drawTiles(); drawChart(); drawCursor(); drawPoiList();
 }
 const tilesHtml = tiles => tiles.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1477,7 +1844,7 @@ function drawTiles() {
   if (at != null && t.eles) tiles = pointTiles(t, at);
   else if (isFollowed() && follow.along != null) {
     const r = remaining();
-    tiles = [[fmtDist(r.dist), 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, 'de marche']];
+    tiles = [[fmtDist(r.dist), 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]];
   } else tiles = trackTiles(t);
   $('profTiles').innerHTML = tilesHtml(tiles);
   drawFollowMsg();
@@ -1495,14 +1862,20 @@ function chartSvg(t, W, H, dots) {
   let out = '';
   const sy = niceStep(hi - lo, 3), sx = niceStep(g.total / 1000, 5);
   for (let v = Math.ceil(lo / sy) * sy; v <= hi; v += sy)
-    out += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e9e6"/><text x="${PAD.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`;
+    out += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${PAD.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`;
   for (let k = 0; k * sx * 1000 <= g.total; k++) {
     const x = X(k * sx * 1000);
     if (x < W - 24) out += `<text x="${x}" y="${H - 4}" text-anchor="${k ? 'middle' : 'start'}">${fmtN(k * sx, sx < 1 ? 1 : 0)}${k ? '' : ' km'}</text>`;
   }
   const base = H - PAD.b;
-  out += `<path d="${line}L${X(g.total)} ${base}L${PAD.l} ${base}Z" fill="${t.color}" fill-opacity=".12"/><path d="${line}" fill="none" stroke="${t.color}" stroke-width="2" stroke-linejoin="round"/>`;
-  dots.forEach(([d, color]) => { out += `<line x1="${X(d)}" x2="${X(d)}" y1="${PAD.t}" y2="${base}" stroke="#5d6b63"/><circle cx="${X(d)}" cy="${Y(valueAt(g, t.eles, d))}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>`; });
+  if (gradeOn) {
+    const at = d => `${X(d).toFixed(1)} ${Y(Math.max(lo, Math.min(hi, valueAt(g, t.eles, d)))).toFixed(1)}`;
+    gradeParts(t).forEach(([a, b, c]) => {
+      const n = Math.max(1, Math.ceil((b - a) / g.total * N)), pts = Array.from({ length: n + 1 }, (_, i) => at(a + (b - a) * i / n)).join('L');
+      out += `<path d="M${pts}L${X(b).toFixed(1)} ${base}L${X(a).toFixed(1)} ${base}Z" fill="${c}" fill-opacity=".3"/><path d="M${pts}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+  } else out += `<path d="${line}L${X(g.total)} ${base}L${PAD.l} ${base}Z" fill="${t.color}" fill-opacity=".12"/><path d="${line}" fill="none" stroke="${t.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  dots.forEach(([d, color]) => { out += `<line x1="${X(d)}" x2="${X(d)}" y1="${PAD.t}" y2="${base}" class="gc"/><circle cx="${X(d)}" cy="${Y(valueAt(g, t.eles, d))}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>`; });
   return `<svg aria-hidden="true" width="100%" height="100%">${out}</svg>`;
 }
 function drawChart() {
@@ -1576,12 +1949,13 @@ map.on('click', async e => {
     return;
   }
   const b = openBubble(e.lngLat, '<b>…</b>');
-  const h = await elevAt(e.lngLat.lng, e.lngLat.lat);
+  const h = await elevAt(e.lngLat.lng, e.lngLat.lat, 15);
   if (bubble === b) openBubble(e.lngLat, h == null ? 'Altitude indisponible' : `<b>${fmtN(Math.round(h))} m</b>`);
 });
 
 /* ---------- Points d'intérêt autour des tracés (OpenStreetMap, via Overpass) ---------- */
 const POI = {
+  wpt:     { label: 'Repères de tes GPX', color: '#b3261e', path: 'M7 4h1.8v1H18l-2.4 3.7L18 12.4H8.8V20H7z' },
   hut:     { label: 'Refuges et abris', color: '#8a4b1f', path: 'M12 5 4 12h2.5v7h11v-7H20z' },
   water:   { label: 'Sources et eau potable', color: '#1769c2', path: 'M12 4c3 4.2 5 6.8 5 9.5a5 5 0 0 1-10 0C7 10.8 9 8.2 12 4z' },
   peak:    { label: 'Sommets et cols', color: '#4d5a53', path: 'M12 6 4.5 18h15z' },
@@ -1593,7 +1967,8 @@ const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://ov
 const poiState = new Map();        // identifiant du tracé -> 'loading' | 'error'
 let poiOff = [];                   // catégories masquées
 try { poiOff = JSON.parse(localStorage.getItem('poi-masques')) || []; } catch (e) {}
-const allPois = () => { const m = new Map(); tracks.forEach(t => { if (t.visible) (t.pois || []).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
+const ptsOf = t => [...(t.wpts || []), ...(t.pois || [])];
+const allPois = () => { const m = new Map(); tracks.forEach(t => { if (t.visible) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
 
 function addPoiLayer() {
   map.addSource('pois', { type: 'geojson', attribution: ATTR_OSM, data: { type: 'FeatureCollection', features: [] } });
@@ -1603,7 +1978,7 @@ function addPoiLayer() {
     img.src = 'data:image/svg+xml,' + encodeURIComponent(poiSvg(k, 52));
   }))).then(() => {
     map.addLayer({ id: 'pois', type: 'symbol', source: 'pois', layout: { 'icon-image': ['concat', 'poi-', ['get', 'kind']], 'icon-padding': 1,
-      'symbol-sort-key': ['match', ['get', 'kind'], 'hut', 0, 'water', 1, 'peak', 2, 3] } });
+      'symbol-sort-key': ['match', ['get', 'kind'], 'wpt', -1, 'hut', 0, 'water', 1, 'peak', 2, 3] } });
     renderPois();
   });
 }
@@ -1670,7 +2045,7 @@ function loadPois(t) {
   poiQueue = poiQueue.then(async () => {
     let list = null;
     for (const url of tracks.includes(t) && navigator.onLine !== false ? OVERPASS : []) {
-      const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 30000);
+      const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 60000);      // ce service gratuit peut mettre plus de 30 s à répondre
       try {
         const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: poiQuery(t) }), signal: ab.signal });
         const j = r.ok ? await r.json() : null;
@@ -1688,16 +2063,16 @@ function loadPois(t) {
 // Points encore devant, du plus proche au plus lointain ; hors suivi, tous depuis le départ
 function poisAhead(t) {
   const from = isFollowed() && follow.along != null ? follow.along : null;
-  return (t.pois || []).filter(p => !poiOff.includes(p.kind))
+  return ptsOf(t).filter(p => !poiOff.includes(p.kind))
     .map(p => ({ p, d: from == null ? p.at[0] : p.at.find(a => a > from + 20) - from }))
     .filter(x => !isNaN(x.d)).sort((a, b) => a.d - b.d);
 }
 function drawPoiList() {
-  const { t, poi } = prof, st = poiState.get(t.id), list = t.pois ? poisAhead(t) : [], ahead = isFollowed() && follow.along != null;
+  const { t, poi } = prof, st = poiState.get(t.id), list = poisAhead(t), open = poi || st === 'error', ahead = isFollowed() && follow.along != null;
   $('poiBtn').disabled = st === 'loading' || (!!t.pois && !list.length);
   $('poiBtn').textContent = st === 'loading' ? 'Points d\'intérêt…' : st === 'error' ? 'Réessayer les points d\'intérêt'
     : !list.length ? 'Aucun point d\'intérêt' : poi ? 'Masquer la liste' : `Points d'intérêt (${list.length})`;
-  $('poiList').hidden = !poi || !list.length;
+  $('poiList').hidden = !open || !list.length;
   const top = $('poiList').scrollTop; $('poiList').innerHTML = '';
   if ($('poiList').hidden) return;
   list.forEach(({ p, d }) => {
@@ -1763,7 +2138,10 @@ function drawFollowMsg() {
   else if (f.joined && f.away >= 2) { el.className = 'warn'; el.textContent = `Tu t'écartes du tracé : il est à ${fmtDist(f.off)}.`; }
   else if (!f.joined) el.textContent = `Tu es à ${fmtDist(f.off)} du tracé. Le suivi commencera quand tu le rejoindras.`;
   else if (geom(f.t).total - f.along < 30) el.textContent = 'Tu es arrivé au bout du tracé.';
-  else el.textContent = next ? `Prochain point : ${next.p.name} dans ${fmtDist(next.d)}` : '';
+  else {
+    const r = remaining(), sun = sunTimes(new Date(), f.t.coords[f.t.coords.length - 1]), late = sun && Date.now() < sun.set && Date.now() + walkMs(r.dist, r.up) > sun.set;
+    el.textContent = [next ? `Prochain point : ${next.p.name} dans ${fmtDist(next.d)}` : '', late ? `Arrivée prévue après le coucher du soleil (${fmtClock(sun.set)}).` : ''].filter(Boolean).join(' · ');
+  }
 }
 function beep() {
   try {
@@ -1791,7 +2169,8 @@ function startFollow(t, saved) {
   if (follow) stopFollow();
   follow = { t, along: null, peak: 0, joined: false, ...saved, off: null, away: 0, err: '', watch: null };
   watchPos(); keepAwake();
-  if (['OFF', 'BACKGROUND'].includes(geo._watchState)) geo.trigger();      // point bleu, carte centrée sur moi
+  map.stop();      // un déplacement en cours ferait échouer le recentrage
+  try { if (['OFF', 'BACKGROUND'].includes(geo._watchState)) geo.trigger(); } catch (e) {}      // point bleu, carte centrée sur moi
   openProfile(t, null, !!saved);
 }
 function stopFollow() {
@@ -1810,6 +2189,7 @@ function resumeFollow() {
   startFollow(t, { along: s.along, peak: s.peak, joined: s.joined });
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 }
+setInterval(() => { if (follow && !document.hidden) drawFollow(); }, 60000);      // l'heure d'arrivée avance aussi pendant une pause
 document.addEventListener('visibilitychange', () => { if (follow && document.visibilityState === 'visible') { keepAwake(); watchPos(); } });
 
 /* ---------- Téléchargement de zones ---------- */
@@ -1832,27 +2212,31 @@ function tileRange([w, s, e, n], z) {
 }
 const zoneMinZ = 6;
 function srcMaxZ(zone, src) { return Math.min(zone.maxZ, OFFLINE_SRC[src].maxz || 19); }
+// zone.rel = 2 : relief de l'IGN ; les zones plus anciennes ont le relief Terrarium partout
 function* zoneTiles(zone) {
   for (const src of zone.layers) for (let z = zoneMinZ; z <= srcMaxZ(zone, src); z++) {
     const r = tileRange(zone.bbox, z);
-    for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) yield [src, z, x, y];
+    for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) yield [src === 'dem' && zone.rel === 2 && hasRel(z, x, y) ? 'rel' : src, z, x, y];
   }
 }
 function zoneEstimate(zone) {
   let n = 0, bytes = 0;
   for (const src of zone.layers) for (let z = zoneMinZ; z <= srcMaxZ(zone, src); z++) {
     const r = tileRange(zone.bbox, z), k = (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1);
-    n += k; bytes += k * OFFLINE_SRC[src].est;
+    n += k; bytes += k * OFFLINE_SRC[src === 'dem' && zone.rel === 2 && hasRel(z, r.x0 + r.x1 >> 1, r.y0 + r.y1 >> 1) ? 'rel' : src].est;
   }
   return { n, bytes };
 }
+const oldRelief = zone => { const r = tileRange(zone.bbox, REL_MINZ); return zone.rel !== 2 && zone.layers.includes('dem') && zone.maxZ >= REL_MINZ && hasRel(REL_MINZ, r.x0 + r.x1 >> 1, r.y0 + r.y1 >> 1); };
 function zoneContains(zone, src, z, x, y) {
+  if (src === 'dem' && zone.rel === 2 && hasRel(z, x, y)) return false;
+  if (src === 'rel') src = 'dem';
   if (!zone.layers.includes(src) || z < zoneMinZ || z > srcMaxZ(zone, src)) return false;
   const r = tileRange(zone.bbox, z);
   return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
 }
 const fmtMB = b => b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} ko` : b < 1e9 ? `${fmtN(b / 1e6, b < 1e7 ? 1 : 0)} Mo` : `${fmtN(b / 1e9, 1)} Go`;
-const formLayers = () => ['plan', 'ortho'].filter(l => $(l === 'plan' ? 'offPlan' : 'offOrtho').checked).concat('dem');
+const formLayers = () => ['plan', 'ortho', 'pentes'].filter(l => $({ plan: 'offPlan', ortho: 'offOrtho', pentes: 'offPentes' }[l]).checked).concat('dem');
 
 function bboxFeature(b, props) {
   const [w, s, e, n] = b;
@@ -1881,7 +2265,7 @@ async function renderZones() {
   // la fiche ouverte suit les changements, sauf pendant la saisie d'un nom
   if (detail && detail.kind === 'zone' && !$('zoneDetail').querySelector('input')) drawZoneDetail();
 }
-const zoneLayers = zone => zone.layers.filter(l => l !== 'dem').map(l => l === 'plan' ? 'Plan' : 'Photos').join(' + ') || 'Relief seul';
+const zoneLayers = zone => zone.layers.filter(l => l !== 'dem').map(l => ({ plan: 'Plan', ortho: 'Photos', pentes: 'Pentes' })[l]).join(' + ') || 'Relief seul';
 const DETAIL_NAMES = { 13: 'Vue d\'ensemble', 14: 'Normal', 15: 'Randonnée', 16: 'Très détaillé', 17: 'Maximum' };
 
 /* Fiche d'une zone : contour, contenu, tracés couverts, mise à jour */
@@ -1894,7 +2278,7 @@ function drawMiniMap(zone, el) {
   miniMap = { id: zone.id, map: new maplibregl.Map({
     container: el, interactive: false, attributionControl: { compact: true }, bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 24 },
     style: { version: 8, sources: { base: raster(`off://${base}/{z}/{x}/{y}`, ATTR_IGN), zone: { type: 'geojson', data: bboxFeature(zone.bbox, {}) } },
-      layers: [{ id: 'base', type: 'raster', source: 'base' },
+      layers: [{ id: 'base', type: 'raster', source: 'base', paint: { 'raster-brightness-max': isDark() ? 0.6 : 1 } },
                { id: 'fill', type: 'fill', source: 'zone', paint: { 'fill-color': '#2f6b4f', 'fill-opacity': 0.12 } },
                { id: 'line', type: 'line', source: 'zone', paint: { 'line-color': '#2f6b4f', 'line-width': 2.5 } }] } }) };
   miniMap.map.on('error', () => {});      // tuile absente hors ligne : le contour reste visible
@@ -1906,7 +2290,7 @@ function drawZoneDetail() {
   box.innerHTML = `<div class="tn" style="margin-top:14px"><b></b><button class="ren">Renommer</button></div>
     <div id="miniMap"></div>
     <dl class="facts"><dt>Étendue</dt><dd>${fmtN(kmW, kmW < 10 ? 1 : 0)} × ${fmtN(kmH, kmH < 10 ? 1 : 0)} km</dd><dt>Taille</dt><dd>${fmtMB(zone.bytes)}</dd>
-      <dt>Fonds</dt><dd>${zoneLayers(zone)}, relief compris</dd><dt>Détail</dt><dd>${DETAIL_NAMES[zone.maxZ] || zone.maxZ}</dd>
+      <dt>Fonds</dt><dd>${zoneLayers(zone)}, ${oldRelief(zone) ? 'ancien relief' : 'relief compris'}</dd><dt>Détail</dt><dd>${DETAIL_NAMES[zone.maxZ] || zone.maxZ}</dd>
       <dt>Téléchargée le</dt><dd>${new Date(zone.date).toLocaleDateString('fr-FR')}</dd>
       ${zone.missing ? `<dt>État</dt><dd class="cov no">${fmtN(zone.missing)} tuiles manquantes</dd>` : ''}</dl>
     <button class="btn big see">Voir sur la carte</button>
@@ -1920,9 +2304,15 @@ function drawZoneDetail() {
   drawMiniMap(zone, q('#miniMap'));
   q('.see').onclick = () => { showTab('map'); map.fitBounds([[w, s], [e, n]], { padding: 20, ...keepView(), duration: 1500 }); };
   q('.upd').onclick = () => downloadZone(zone, zone.layers, !zone.missing);
-  ['plan', 'ortho'].filter(l => !zone.layers.includes(l)).forEach(l => {
+  if (oldRelief(zone)) {
+    const b = document.createElement('button'); b.className = 'btn ghost big';
+    b.textContent = `Passer au relief précis de l'IGN (≈ ${fmtMB(zoneEstimate({ ...zone, layers: ['dem'], rel: 2 }).bytes)})`;
+    b.onclick = () => downloadZone(zone, ['dem'], false);
+    q('.adds').appendChild(b);
+  }
+  ['plan', 'ortho', 'pentes'].filter(l => !zone.layers.includes(l)).forEach(l => {
     const est = zoneEstimate({ ...zone, layers: [l] }), b = document.createElement('button');
-    b.className = 'btn ghost big'; b.textContent = `Ajouter ${l === 'plan' ? 'le Plan IGN' : 'les photos aériennes'} (≈ ${fmtMB(est.bytes)})`;
+    b.className = 'btn ghost big'; b.textContent = `Ajouter ${{ plan: 'le Plan IGN', ortho: 'les photos aériennes', pentes: 'la carte des pentes IGN' }[l]} (≈ ${fmtMB(est.bytes)})`;
     b.onclick = () => downloadZone(zone, [l], false);
     q('.adds').appendChild(b);
   });
@@ -1952,7 +2342,8 @@ async function showQuota() {
 }
 async function deleteZone(zone) {
   const others = zonesCache.filter(z => z.id !== zone.id), keys = [];
-  for (const [src, z, x, y] of zoneTiles(zone))
+  // une zone passée au relief IGN en plusieurs fois peut contenir les deux reliefs
+  for (const v of [{ ...zone, rel: 2 }, { ...zone, rel: 0, layers: zone.layers.filter(l => l === 'dem') }]) for (const [src, z, x, y] of zoneTiles(v))
     if (!others.some(o => zoneContains(o, src, z, x, y))) keys.push(`${src}/${z}/${x}/${y}`);   // tuiles partagées conservées
   for (let i = 0; i < keys.length; i += 2000)
     await idb('tiles', 'readwrite', s => { keys.slice(i, i + 2000).forEach(k => s.delete(k)); });
@@ -1963,17 +2354,17 @@ async function deleteZone(zone) {
 
 function updateEstimate() {
   if (!previewBox) return;
-  const zone = { bbox: previewBox, layers: formLayers(), maxZ: +$('offZ').value };
+  const zone = { bbox: previewBox, layers: formLayers(), maxZ: +$('offZ').value, rel: 2 };
   const { n, bytes } = zoneEstimate(zone);
   const kmW = (previewBox[2] - previewBox[0]) * 111.32 * Math.cos((previewBox[1] + previewBox[3]) / 2 * Math.PI / 180);
   const kmH = (previewBox[3] - previewBox[1]) * 111.32;
   const tooBig = n > MAX_TILES;
   $('offEst').innerHTML = `Zone d'environ ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ${n.toLocaleString('fr-FR')} tuiles · <b>≈ ${fmtMB(bytes)}</b>` +
-    (tooBig ? `<br><span style="color:#c40000">Trop grand : zoome sur une zone plus petite ou baisse le niveau de détail.</span>` : '');
+    (tooBig ? `<br><span style="color:var(--red)">Trop grand : zoome sur une zone plus petite ou baisse le niveau de détail.</span>` : '');
   $('offGo').disabled = tooBig;
   $('offAdjust').textContent = previewFixed ? 'Voir la zone sur la carte' : 'Ajuster la zone sur la carte';
   $('zoneBarTxt').innerHTML = `<b>Zone à télécharger</b> · ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ` +
-    (tooBig ? '<span style="color:#c40000">trop grande</span>' : `≈ ${fmtMB(bytes)}`) +
+    (tooBig ? '<span style="color:var(--red)">trop grande</span>' : `≈ ${fmtMB(bytes)}`) +
     (previewFixed ? '' : '<br><span class="muted">Déplace ou zoome la carte pour changer la zone.</span>');
 }
 // Visible seulement sur la carte, tant que la zone n'est ni téléchargée ni annulée
@@ -2002,20 +2393,38 @@ $('offAdjust').onclick = $('zoneBarGo').onclick = () => showTab(currentTab === '
 $('zoneBarNo').onclick = () => $('offCancel').onclick();
 // Si on bouge la carte pendant la préparation, la zone suit la vue (sauf zone calée sur un tracé)
 map.on('moveend', () => { if (previewBox && !previewFixed && !downloading && $('offForm').style.display === 'block') { previewBox = viewBBox(); updateEstimate(); renderZones(); } });
-['offPlan', 'offOrtho', 'offZ'].forEach(id => $(id).addEventListener('change', updateEstimate));
+['offPlan', 'offOrtho', 'offPentes', 'offZ'].forEach(id => $(id).addEventListener('change', updateEstimate));
 $('offCancel').onclick = () => { previewBox = null; previewFixed = false; $('offForm').style.display = 'none'; $('offPrep').style.display = 'block'; updateZoneBar(); renderZones(); };
 $('offShow').onchange = renderZones;
 
 $('offGo').onclick = () => {
-  const zone = { id: 'z' + Date.now(), name: $('offName').value.trim() || 'Zone', bbox: previewBox, layers: [], maxZ: +$('offZ').value, date: Date.now(), bytes: 0, missing: 0 };
+  const zone = { id: 'z' + Date.now(), name: $('offName').value.trim() || 'Zone', bbox: previewBox, layers: [], maxZ: +$('offZ').value, date: Date.now(), bytes: 0, missing: 0, rel: 2 };
   $('offForm').style.display = 'none';
   downloadZone(zone, formLayers(), false);
 };
 // Télécharge des fonds d'une zone, nouvelle ou déjà enregistrée. refresh : remplace aussi les tuiles déjà présentes.
+async function relBlob(z, x, y) {
+  const e = await buildRel(z, x, y, 30000) || await terrTile(z, x, y);
+  if (!e || e.some(isNaN)) throw new Error('relief indisponible');
+  return packRel(e);
+}
+// Le relief IGN est complet : on note le changement, puis on retire l'ancien relief devenu inutile
+async function dropOldRelief(zone) {
+  try {
+    await saveZone(zone.id, { rel: 2 });
+    const others = zonesCache.filter(z => z.id !== zone.id), keys = []; let freed = 0;
+    for (const [src, z, x, y] of zoneTiles({ ...zone, rel: 0, layers: ['dem'] }))
+      if (hasRel(z, x, y) && !others.some(o => zoneContains(o, src, z, x, y))) keys.push(`${src}/${z}/${x}/${y}`);
+    for (const k of keys) freed += (await tileGet(k))?.size || 0;
+    for (let i = 0; i < keys.length; i += 2000) await idb('tiles', 'readwrite', s => { keys.slice(i, i + 2000).forEach(k => s.delete(k)); });
+    const cur = (await zonesAll()).find(z => z.id === zone.id);
+    if (cur) await saveZone(zone.id, { bytes: Math.max(0, cur.bytes - freed) });
+  } catch (e) {}
+}
 async function downloadZone(zone, layers, refresh) {
   if (downloading) return;
   if (navigator.onLine === false) { toast('Pas de connexion : téléchargement impossible pour le moment.'); $('offPrep').style.display = 'block'; previewBox = null; renderZones(); return; }
-  const isNew = !zonesCache.some(z => z.id === zone.id), job = { ...zone, layers }, total = zoneEstimate(job).n;
+  const isNew = !zonesCache.some(z => z.id === zone.id), job = { ...zone, layers, rel: 2 }, total = zoneEstimate(job).n;
   const dl = downloading = { stop: false };
   $('offProg').style.display = 'block'; $('offStop').style.display = '';
   $('page').scrollTop = 0;
@@ -2034,12 +2443,16 @@ async function downloadZone(zone, layers, refresh) {
         const old = refresh ? await tileGet(key) : null;
         if (!refresh && await tileHas(key)) ok++;
         else {
-          let blob = null;
+          let blob = null, none = false;
           for (let attempt = 0; attempt < 3 && !blob; attempt++) {
-            try { const r = await fetch(tileUrl(src, z, x, y), refresh ? { cache: 'no-cache' } : {}); if (r.ok) blob = await r.blob(); else if (r.status === 404) break; }
+            try {
+              if (src === 'rel') { blob = await relBlob(z, x, y); continue; }
+              const r = await fetch(tileUrl(src, z, x, y), refresh ? { cache: 'no-cache' } : {}); if (r.ok) blob = await r.blob(); else if (r.status === 404) { none = src === 'pentes'; break; }      // hors de France : rien à colorer
+            }
             catch (e) { await new Promise(r => setTimeout(r, 800)); }
           }
           if (blob) { await tilePut(key, blob); bytes += blob.size - (old ? old.size : 0); ok++; }
+          else if (none) ok++;
           else { failed++; if (old) ok++; }              // l'ancienne tuile reste en place
         }
       } catch (e) { if (e && e.name === 'QuotaExceededError') quotaErr = true; else failed++; }
@@ -2055,10 +2468,11 @@ async function downloadZone(zone, layers, refresh) {
     // une mise à jour interrompue garde les anciennes tuiles : rien ne manque, mais la date ne change pas
     const missing = refresh ? zone.missing : total - ok + (layers.length === zone.layers.length ? 0 : zone.missing);
     try {
-      await saveZone(zone.id, { layers: ['plan', 'ortho', 'dem'].filter(l => zone.layers.includes(l) || layers.includes(l)),
+      await saveZone(zone.id, { layers: ['plan', 'ortho', 'pentes', 'dem'].filter(l => zone.layers.includes(l) || layers.includes(l)),
                                 bytes: Math.max(0, zone.bytes + bytes), missing, ...(refresh && complete ? { date: Date.now() } : {}) }, zone);
     } catch (e) { toast('La zone n\'a pas pu être enregistrée sur cet appareil.'); }
   }
+  if (complete && layers.includes('dem') && zone.rel !== 2) await dropOldRelief(zone);
   demCache.clear();
   $('offTxt').textContent = quotaErr ? 'Espace de stockage plein : téléchargement interrompu. Supprime une zone ou choisis moins de détail.'
     : dl.stop ? `Arrêté : ${fmtN(done)} tuiles sur ${fmtN(total)} traitées.`
@@ -2139,7 +2553,7 @@ window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => {
   if (!isFileDrag(e)) return;
   e.preventDefault(); dragDepth = 0; $('drop').style.display = 'none';
-  const files = [...e.dataTransfer.files].filter(f => /\.gpx$/i.test(f.name));
+  const files = [...e.dataTransfer.files].filter(f => /\.(gpx|json)$/i.test(f.name));
   if (files.length) importGpx(files);
 });
 </script>
