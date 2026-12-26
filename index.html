@@ -1041,7 +1041,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, pois: t.pois });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, pois: t.pois, poisV: 2 });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -1058,6 +1058,7 @@ async function restoreTracks() {
     // tracés enregistrés par une version précédente : on retrouve distance et dénivelé dans le résumé
     if (r.dist == null) { const k = /([\d.]+) km/.exec(r.stats); r.dist = k ? parseFloat(k[1]) * 1000 : 0; }
     if (r.up == null) { const u = /\+(\d+) m/.exec(r.stats); r.up = u ? +u[1] : 0; }
+    if (r.poisV !== 2) delete r.pois;       // la première version oubliait les points isolés (sources, sommets) : on les recharge
     if (r.down == null) { const d = /−(\d+) m/.exec(r.stats); r.down = d ? +d[1] : 0; }
     if (r.date == null) r.date = r.seq;
     addTrackLayers(r); tracks.push(r);
@@ -1568,11 +1569,11 @@ function poiQuery(t) {
     `node["natural"="spring"]${near(300)};node["amenity"="drinking_water"]${near(300)};` +
     `node["natural"~"^(peak|saddle)$"]["name"]${near(400)};node["mountain_pass"="yes"]["name"]${near(300)};` +
     `nwr["amenity"="parking"]["access"!~"^(private|no|customers|permit)$"]["parking"!~"^(street_side|lane)$"]${near(300)};` +
-    `);out center tags 400;`;
+    `);out center 400;`;
 }
 async function toPoi(t, el) {
-  const g = el.tags || {}, c = el.type === 'node' ? [el.lon, el.lat] : el.center && [el.center.lon, el.center.lat];
-  if (!c) return null;
+  const g = el.tags || {}, at = el.center || el, c = [at.lon, at.lat];
+  if (c.some(v => typeof v !== 'number')) return null;
   const kind = g.amenity === 'parking' ? 'parking' : g.natural === 'spring' || g.amenity === 'drinking_water' ? 'water'
     : g.natural === 'peak' || g.natural === 'saddle' || g.mountain_pass ? 'peak' : 'hut';
   const type = kind === 'parking' ? 'Parking' : g.natural === 'spring' ? 'Source' : kind === 'water' ? 'Eau potable'
