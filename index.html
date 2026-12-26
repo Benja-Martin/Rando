@@ -487,11 +487,12 @@ async function getTile(src, z, x, y) {
 }
 maplibregl.addProtocol('off', async params => {
   const [src, z, x, y] = params.url.split('://')[1].split('/');
-  let buf = await getTile(src, +z, +x, +y);
-  if (!buf) {
-    if (src === 'dem') { const e = await demTile(+z, +x, +y); buf = e ? await encodeTerrarium(e) : null; }
-    else buf = await cropAncestor(src, +z, +x, +y);
-  }
+  let buf;
+  if (src === 'dem') {       // relief 3D et ombrage : la tuile d'origine, sauf si elle manque ou a dû être réparée
+    const e = await demTile(+z, +x, +y);
+    buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y))?.slice(0);
+    if (!buf && e) buf = await encodeTerrarium(e);
+  } else buf = await getTile(src, +z, +x, +y) || await cropAncestor(src, +z, +x, +y);
   if (!buf) throw new Error('tuile indisponible');   // MapLibre réutilise alors la tuile parente
   return { data: buf };
 });
@@ -500,6 +501,32 @@ maplibregl.addProtocol('off', async params => {
 const decCanvas = new OffscreenCanvas(256, 256);
 const decCtx = decCanvas.getContext('2d', { willReadFrequently: true });
 const demCache = new Map();
+const demFixed = new Set();        // tuiles réparées, voir repairDem
+// Tuile brute, gardée un moment : la 3D et le calcul des altitudes demandent la même
+const demRawCache = new Map();
+function demRaw(z, x, y) {
+  const key = `${z}/${x}/${y}`;
+  if (!demRawCache.has(key)) {
+    demRawCache.set(key, getTile('dem', z, x, y).then(b => { if (!b) demRawCache.delete(key); return b; }));
+    if (demRawCache.size > 60) demRawCache.delete(demRawCache.keys().next().value);
+  }
+  return demRawCache.get(key);
+}
+// Le fournisseur a des trous dans ses tuiles détaillées : pixels à -32768 m, et bords mélangés à ce vide.
+// On les remplace par le relief du niveau de zoom précédent. Les vrais fonds marins, présents aux deux niveaux, sont gardés.
+async function repairDem(e, z, x, y) {
+  let lo = Infinity, hi = -Infinity;
+  for (let p = 0; p < 65536; p++) { if (e[p] < lo) lo = e[p]; if (e[p] > hi) hi = e[p]; }
+  if (lo > -450 || (lo > -12000 && hi < -450)) return e;
+  const par = await upsampleParent(z, x, y);
+  let n = 0;
+  for (let p = 0; p < 65536; p++) {
+    if (par ? par[p] - e[p] > 100 : e[p] < -12000) { e[p] = par ? par[p] : NaN; n++; }
+  }
+  if (n) demFixed.add(`${z}/${x}/${y}`);
+  if (n && !par) setTimeout(() => demCache.delete(`${z}/${x}/${y}`), 0);      // réessaiera quand le niveau précédent sera accessible
+  return n === 65536 && !par ? null : e;
+}
 
 function demTile(z, x, y) {
   const n = 1 << z;
@@ -507,14 +534,14 @@ function demTile(z, x, y) {
   if (y < 0 || y >= n) return Promise.resolve(null);
   const key = `${z}/${x}/${y}`;
   if (demCache.has(key)) return demCache.get(key);
-  const p = getTile('dem', z, x, y)
+  const p = demRaw(z, x, y)
     .then(buf => buf ? createImageBitmap(new Blob([buf])).then(bmp => {
       decCtx.clearRect(0, 0, 256, 256);
       decCtx.drawImage(bmp, 0, 0);
       const d = decCtx.getImageData(0, 0, 256, 256).data;
       const e = new Float32Array(65536);
       for (let i = 0; i < 65536; i++) e[i] = d[i*4] * 256 + d[i*4+1] + d[i*4+2] / 256 - 32768;
-      return e;
+      return repairDem(e, z, x, y);
     }) : upsampleParent(z, x, y))     // tuile absente (hors ligne, au-delà du détail téléchargé)
     .then(e => { if (!e) demCache.delete(key); return e; })
     .catch(() => { demCache.delete(key); return null; });   // réessaiera plus tard
@@ -543,7 +570,7 @@ async function upsampleParent(z, x, y) {
 async function encodeTerrarium(e) {
   const img = new ImageData(256, 256), d = img.data;
   for (let p = 0; p < 65536; p++) {
-    const v = e[p] + 32768, f = Math.floor(v);
+    const v = (e[p] || 0) + 32768, f = Math.floor(v);
     d[p*4] = f >> 8; d[p*4+1] = f & 255; d[p*4+2] = Math.floor((v - f) * 256); d[p*4+3] = 255;
   }
   const c = new OffscreenCanvas(256, 256); c.getContext('2d').putImageData(img, 0, 0);
@@ -569,7 +596,7 @@ const metersPerPx = (lat, z) => 40075016.686 * Math.cos(lat * Math.PI / 180) / (
 
 /* ---------- Palettes ---------- */
 function slopeColor(s) {
-  if (s < 15) return [0,0,0,0];
+  if (!(s >= 15)) return [0,0,0,0];
   if (s < 25) return [156,207,94,255];
   if (s < 30) return [242,223,42,255];
   if (s < 35) return [243,154,30,255];
@@ -586,7 +613,7 @@ const HYPSO = [
 const FIXED_RANGE = { min: 0, max: 4000 };
 let hRange = { ...FIXED_RANGE };
 function hypsoColor(h) {
-  if (h < -5) return [0,0,0,0];                       // mer
+  if (!(h >= -5)) return [0,0,0,0];                   // mer, ou altitude inconnue
   const f = (h - hRange.min) / (hRange.max - hRange.min);
   if (f <= 0) return [...HYPSO[0][1], 255];
   for (let i = 1; i < HYPSO.length; i++) {
@@ -695,7 +722,8 @@ async function elevAt(lng, lat, z = 14) {
   const t = await demTile(z, tx, ty);
   if (!t) return null;
   const i = Math.min(255, Math.floor(px - tx*256)), j = Math.min(255, Math.floor(py - ty*256));
-  return t[j*256 + i];
+  const h = t[j*256 + i];
+  return isNaN(h) ? null : h;
 }
 
 /* ---------- Carte ---------- */
@@ -1085,7 +1113,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, pois: t.pois, poisV: 2 });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2 });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -1104,11 +1132,15 @@ async function restoreTracks() {
     if (r.up == null) { const u = /\+(\d+) m/.exec(r.stats); r.up = u ? +u[1] : 0; }
     if (r.poisV !== 2) delete r.pois;       // la première version oubliait les points isolés (sources, sommets) : on les recharge
     if (r.down == null) { const d = /−(\d+) m/.exec(r.stats); r.down = d ? +d[1] : 0; }
+    // altitudes lues dans un trou du relief par une version précédente : on les recalcule
+    if (r.eles?.some(v => v < -500) || r.up > r.dist * 2) { r.eles = null; r.fix = true; }
+    r.pois?.forEach(p => { if (p.ele < -500) { p.ele = null; elevAt(p.c[0], p.c[1]).then(h => { if (h != null) p.ele = Math.round(h); }); } });
     if (r.date == null) r.date = r.seq;
     addTrackLayers(r); tracks.push(r);
     trackSeq = Math.max(trackSeq, r.seq + 1);
   });
   applyTrackOrder(); renderTracks(); saveTracks(); resumeFollow();
+  tracks.filter(t => t.fix).forEach(t => ensureEles(t).then(ok => { if (ok) renderTracks(); }));
 }
 
 /* Couverture hors ligne d'un tracé par les zones téléchargées */
@@ -1356,7 +1388,9 @@ async function ensureEles(t) {
   const eles = fillGaps(await Promise.all(t.coords.map(c => elevAt(c[0], c[1]))));
   if (!eles) return false;
   t.eles = eles.map(v => +v.toFixed(1));
+  if (t.fix) { const c = climb(t.eles); t.up = c.up; t.down = c.down; delete t.fix; }
   if (navigator.onLine !== false) saveTracks();
+  if (prof && prof.t === t) drawProfile();
   return true;
 }
 
