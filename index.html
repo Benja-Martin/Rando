@@ -216,6 +216,21 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   .grades { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:6px; }
   .grades[hidden] { display:none; }
   .grades i { display:inline-block; width:14px; height:6px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+  /* Préparation, étapes, carnet, urgence */
+  .prep div { display:flex; gap:8px; padding:3px 0; } .prep i { font-style:normal; width:18px; flex:none; text-align:center; }
+  .prep .head2 { font-size:16px; font-weight:600; padding-bottom:6px; }
+  .stage { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line); padding:8px 0; } .stage > span { flex:1; min-width:0; }
+  .stage small { display:block; color:var(--muted); font-size:13px; } .stage button { flex:none; width:40px; height:40px; border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; } .chips .btn { max-width:100%; }
+  textarea, input[type=date] { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:16px; background:var(--bg); color:var(--fg); }
+  textarea { min-height:76px; resize:vertical; margin-top:8px; }
+  #trkFilter { margin:12px 0 4px; }
+  .btn.sos { background:#c40000; border-color:#c40000; color:#fff; font-size:18px; font-weight:600; padding:15px; }
+  a.btn { text-align:center; text-decoration:none; }
+  #sosPos { margin:14px 0; } #sosPos b { display:block; font-size:28px; line-height:1.25; font-variant-numeric:tabular-nums; user-select:text; -webkit-user-select:text; }
+  #sosPos .alt { font-size:20px; font-weight:600; margin-top:6px; }
+  #tab-sos ul { padding-left:20px; margin:6px 0; } #tab-sos li { margin:4px 0; }
+  .look { position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px 0 0 -35px; pointer-events:none; z-index:-1; }
   /* Météo */
   .day { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
   .day:first-child { border-top:0; padding-top:0; }
@@ -315,9 +330,10 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
     </div>
 
     <div class="sec">
-      <label class="t">Points d'intérêt autour des tracés</label>
+      <label class="t">Points d'intérêt</label>
       <div id="poiCats"></div>
-      <div class="muted">Données OpenStreetMap, plus ou moins complètes selon les secteurs. Elles sont chargées une fois par tracé, puis restent disponibles hors ligne.</div>
+      <div class="row"><button class="btn ghost" id="areaGo">Chercher dans la zone affichée</button><button class="btn ghost" id="areaDel" hidden>Effacer</button></div>
+      <div class="muted">Données OpenStreetMap, ou IGN si OpenStreetMap ne répond pas : plus ou moins complètes selon les secteurs. Les points de tes tracés et de la dernière zone cherchée restent disponibles hors ligne.</div>
     </div>
 
     <div class="sec">
@@ -367,11 +383,22 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
       <div id="trkListView">
         <div id="gpxerr"></div>
         <input type="text" id="trkQ" placeholder="Rechercher un tracé…" aria-label="Rechercher un tracé">
+        <div class="seg" id="trkFilter" hidden><button data-v="">Tous</button><button data-v="todo">À faire</button><button data-v="done">Faites</button></div>
         <div id="gpxinfo"></div>
         <div id="gpxhint" class="muted"></div>
       </div>
       <div id="trkDetail" hidden></div>
       <div id="paceView" class="pace" hidden></div>
+    </div>
+    <div class="tab" id="tab-sos" hidden>
+      <div id="sosPos" role="status"></div>
+      <a class="btn big sos" href="tel:112">Appeler le 112</a>
+      <a class="btn ghost big" id="sosSms">Envoyer ma position par SMS</a>
+      <button class="btn ghost big" id="sosShare">Partager autrement</button>
+      <button class="btn ghost big" id="sosCopy">Copier ma position</button>
+      <div class="sec"><label class="t">À dire aux secours</label>
+        <ul><li>Où tu es : coordonnées, altitude, massif, versant</li><li>Le nombre de victimes et leur état</li><li>Ce qui s'est passé, et à quelle heure</li><li>La météo sur place et les dangers restants</li></ul></div>
+      <div class="sec muted">Le 112 passe par le réseau de n'importe quel opérateur présent. Si aucun ne capte, l'appel ne passe pas ; un iPhone 14 ou plus récent peut alors proposer d'écrire aux secours par satellite. Si tu ne peux pas parler, écris au 114 par SMS.</div>
     </div>
     <div class="tab" id="tab-zones" hidden>
     <div id="offProg" style="display:none; margin:12px 0">
@@ -415,6 +442,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   <button data-tab="map" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Carte</span></button>
   <button data-tab="tracks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg><span>Tracés</span><span class="badge" id="nTracks"></span></button>
   <button data-tab="zones"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Zones</span><span class="badge" id="nZones"></span></button>
+  <button data-tab="sos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg><span>Urgence</span></button>
 </nav>
 
 <script>/* MapLibre GL JS 5.24.0 — BSD-3-Clause, https://maplibre.org */
@@ -953,7 +981,7 @@ function refreshTerrain() {
 const vis = (id, on) => { map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); refreshTerrain(); };
 
 /* ---------- Pages : la carte, et deux pages plein écran ---------- */
-const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne' };
+const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne', sos: 'Urgence' };
 let currentTab = 'map';
 function showTab(name) {
   const onMap = name === 'map';
@@ -965,7 +993,7 @@ function showTab(name) {
   showLayers(false);
   $('page').scrollTop = 0; drawPage();
   $('toast').style.display = 'none';
-  clearResults(); updateZoneBar();
+  clearResults(); updateZoneBar(); watchSos(name === 'sos');
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 // Dans une page : la liste, ou la fiche d'un tracé ou d'une zone
@@ -1177,6 +1205,10 @@ $('q').addEventListener('input', () => {
   hint.textContent = 'Appuie sur « Chercher » pour trouver un lieu.';
   $('results').appendChild(hint);
 });
+$('q').addEventListener('focus', () => {
+  if ($('q').value.trim() || $('results').childElementCount) return;
+  $('results').appendChild(resultRow('<span>⌂</span><span>Points d\'intérêt dans cette zone<small>Refuges, sources, sommets, parkings</small></span>', searchArea));
+});
 $('qClear').onclick = () => { $('q').value = ''; $('qClear').hidden = true; clearResults(); $('q').focus(); };
 $('q').addEventListener('keydown', e => { if (e.key === 'Escape') { clearResults(); $('q').blur(); } });
 // Lieux : recherche à la demande (le service OpenStreetMap n'autorise pas la saisie semi-automatique)
@@ -1336,14 +1368,14 @@ function gpxText(t) {
 async function saveBackup() {
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts }) => ({ name, color, visible, coords, eles, dist, up, down, date, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
   if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
 }
 // Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
 async function restoreBackup(file) {
   const data = JSON.parse(await file.text());
   if (data?.app !== 'carte-relief' || !Array.isArray(data.tracks)) throw new Error('format');
-  const same = r => tracks.some(t => t.name === r.name && t.coords.length === r.coords.length && String(t.coords[0]) === String(r.coords[0]));
+  const same = r => tracks.some(t => t.name === r.name && t.coords.length === r.coords.length && [t.coords[0], t.coords[t.coords.length - 1]].some(c => String(c) === String(r.coords[0])));      // même inversé
   const isPt = c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite), num = v => Number.isFinite(v) ? v : 0;
   const good = data.tracks.filter(r => r && Array.isArray(r.coords) && r.coords.length && r.coords.every(isPt)), fresh = good.filter(r => !same(r));
   fresh.forEach(r => {
@@ -1352,6 +1384,8 @@ async function restoreBackup(file) {
       dist: num(r.dist), up: num(r.up), down: num(r.down), date: num(r.date) || Date.now(), coords: r.coords, bbox: bboxOf(r.coords),
       eles: Array.isArray(r.eles) && r.eles.length === r.coords.length && r.eles.every(Number.isFinite) ? r.eles : null };
     t.wpts = placeWpts((Array.isArray(r.wpts) ? r.wpts : []).filter(w => w && isPt(w.c)).map(w => ({ c: w.c, name: String(w.name || 'Repère'), note: String(w.note || ''), ele: Number.isFinite(w.ele) ? w.ele : null })), t);
+    if (Array.isArray(r.stops)) t.stops = r.stops.filter(d => Number.isFinite(d) && d > 0 && d < geom(t).total).sort((a, b) => a - b);
+    if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     addTrackLayers(t); tracks.push(t);
   });
   if (data.pace) setPace(data.pace);
@@ -1410,8 +1444,8 @@ function weatherSpots(t) {
   const hi = t.eles ? t.eles.reduce((b, v, i) => v > t.eles[b] ? i : b, 0) : 0;
   return [0, hi].map(i => ({ c: t.coords[i], ele: t.eles ? Math.round(t.eles[i]) : null }));
 }
-async function loadWeather(t) {
-  if (t.meteo && Date.now() - t.meteo.date < 3600e3) return;
+async function loadWeather(t, force) {
+  if (!force && t.meteo && Date.now() - t.meteo.date < 3600e3) return;
   const s = weatherSpots(t), ab = new AbortController(), timer = setTimeout(() => ab.abort(), 15000);
   try {
     const q = new URLSearchParams({ latitude: s.map(p => p.c[1].toFixed(3)).join(), longitude: s.map(p => p.c[0].toFixed(3)).join(), models: 'meteofrance_seamless',
@@ -1455,7 +1489,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -1496,13 +1530,6 @@ function trackCoverage(t, zones = zonesCache) {
   }
   return ok / n;
 }
-function coverageHtml(t) {
-  const c = trackCoverage(t);
-  if (c >= 0.999) return '<span class="cov ok">✓ Carte disponible hors ligne</span>';
-  if (c > 0) return `<span class="cov part">◐ Carte hors ligne partielle (${Math.round(c * 100)} %)</span>`;
-  return '<span class="cov no">⚠ Carte non téléchargée</span>';
-}
-
 // Réempile les couches : on part du tracé le plus en arrière, chaque moveLayer le met au sommet
 function applyTrackOrder() {
   for (let i = tracks.length - 1; i >= 0; i--) { map.moveLayer(tracks[i].id + '-casing'); map.moveLayer(tracks[i].id); }
@@ -1527,6 +1554,10 @@ const norm = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function setTrackVisible(t, on) { t.visible = on; vis(t.id, on); vis(t.id + '-casing', on); }
 const EYE = '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const eyeSvg = on => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${EYE}${on ? '' : '<path d="M4 4l16 16"/>'}</svg>`;
+let trkFilter = '';       // carnet : '' (tous) | 'todo' | 'done'
+document.querySelectorAll('#trkFilter button').forEach(b => b.onclick = () => { trkFilter = b.dataset.v; renderTracks(); });
+const fmtDay = d => d ? d.split('-').reverse().join('/') : '';
+const logText = t => t.log?.st === 'done' ? `<br>✓ Faite${t.log.day ? ' le ' + fmtDay(t.log.day) : ''}` : t.log?.st === 'todo' ? '<br>À faire' : '';
 let trkSort = 'order';
 try { trkSort = localStorage.getItem('tri-traces') || 'order'; } catch (e) {}
 function renderTracks() {
@@ -1537,18 +1568,21 @@ function renderTracks() {
   if (currentTab === 'tracks' && !detail) $('trkMore').hidden = !tracks.length;
   document.querySelectorAll('#trkSort button').forEach(b => b.classList.toggle('on', b.dataset.v === trkSort));
   const q = tracks.length < 2 ? '' : norm($('trkQ').value.trim());
-  const view = tracks.map((t, i) => ({ t, i })).filter(({ t }) => !q || norm(t.name).includes(q));
+  const logged = tracks.some(t => t.log?.st);
+  $('trkFilter').hidden = !logged; if (!logged) trkFilter = '';
+  document.querySelectorAll('#trkFilter button').forEach(b => { b.classList.toggle('on', b.dataset.v === trkFilter); b.setAttribute('aria-pressed', b.dataset.v === trkFilter); });
+  const view = tracks.map((t, i) => ({ t, i })).filter(({ t }) => (!q || norm(t.name).includes(q)) && (!trkFilter || t.log?.st === trkFilter));
   const cmp = { recent: (a, b) => b.t.date - a.t.date, name: (a, b) => a.t.name.localeCompare(b.t.name, 'fr'),
                 dist: (a, b) => a.t.dist - b.t.dist, up: (a, b) => a.t.up - b.t.up }[trkSort];
   if (cmp) view.sort(cmp);
-  const canReorder = !cmp && !q && tracks.length > 1;
+  const canReorder = !cmp && !q && !trkFilter && tracks.length > 1;
   $('gpxhint').textContent = canReorder ? 'Glisse un tracé par sa poignée pour changer l\'ordre. Le premier est dessiné au-dessus des autres.' : '';
   view.forEach(({ t, i }) => {
     const li = document.createElement('div');
     li.className = 'item' + (t.visible ? '' : ' off') + (newIds.includes(t.id) ? ' new' : '');
     li.innerHTML = `${canReorder ? '<span class="grip" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></span>' : ''}
       <span class="dot" style="background:${t.color}"></span>
-      <button class="go"><b></b><span>${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m · ≈ ${fmtTime(t.dist, t.up)}</span></button>
+      <button class="go"><b></b><span>${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m · ≈ ${fmtTime(t.dist, t.up)}${logText(t)}</span></button>
       <button class="eye" aria-pressed="${t.visible}" aria-label="${t.visible ? 'Masquer' : 'Afficher'} sur la carte">${eyeSvg(t.visible)}</button>`;
     li.querySelector('b').textContent = t.name;
     li.querySelector('.go').onclick = () => openDetail('track', t.id);
@@ -1557,7 +1591,7 @@ function renderTracks() {
     list.appendChild(li);
   });
   if (!tracks.length) list.innerHTML = '<p class="empty">Aucun tracé pour le moment.<br>Touche + pour importer un fichier GPX.</p>';
-  else if (!view.length) list.innerHTML = '<p class="empty">Aucun tracé ne correspond à la recherche.</p>';
+  else if (!view.length) list.innerHTML = '<p class="empty">Aucun tracé ne correspond.</p>';
 }
 // Réordonner au doigt ou à la souris : la ligne suit le doigt, l'ordre est enregistré au relâchement
 function dragRow(li, from) {
@@ -1593,11 +1627,14 @@ function drawTrackDetail() {
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
     <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div>
     <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
-      <dt>Importé le</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd><dt>Hors ligne</dt><dd>${coverageHtml(t)}</dd></dl>
+      <dt>Importé le</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
-    <button class="btn ghost big dl">Télécharger la carte</button>
-    <button class="btn ghost big gpx">Partager en GPX</button>
+    <div class="sec"><label class="t">Hors ligne</label><div class="prep"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
+    <div class="sec"><label class="t">Étapes</label><div class="stg"></div></div>
+    <div class="sec"><label class="t">Carnet</label><div class="seg log"><button data-v="">Aucun</button><button data-v="todo">À faire</button><button data-v="done">Faite</button></div>
+      <div class="row day0"><label for="logDay" class="muted">Date</label><input type="date" id="logDay"></div><textarea id="logNote" placeholder="Mes notes sur cette rando" aria-label="Notes"></textarea></div>
+    <div class="sec"><button class="btn ghost big rev">Inverser le sens</button><button class="btn ghost big gpx">Partager en GPX</button></div>
     <div class="sec"><label class="t">Couleur</label><div class="swatches"></div></div>
     <div class="sec"><button class="btn del big"></button></div>`;
   const q = c => box.querySelector(c);
@@ -1608,8 +1645,13 @@ function drawTrackDetail() {
   q('.pc').onclick = () => { openDetail('pace'); detail.from = t.id; drawPage(); };
   q('.gpx').onclick = () => shareFile(gpxText(t), fileName(t.name) + '.gpx', 'application/gpx+xml');
   const met = state => { const el = box.querySelector('.met'); if (detail === d && el) el.innerHTML = weatherHtml(t, state); };
-  met('load'); ensureEles(t).then(() => loadWeather(t)).then(() => met(), () => met('error'));
-  q('.dl').onclick = () => prepareZone(trackZoneBox(t), t.name); q('.dl').disabled = !!downloading;
+  met('load'); ensureEles(t).then(() => loadWeather(t)).then(() => met(), () => met('error')).then(drawPrep);
+  if (!t.pois && !poiState.has(t.id)) loadPois(t);
+  q('.rev').onclick = () => {
+    reverseTrack(t); d.at = null; drawTrackDetail(); $('page').scrollTop = 0;
+    toast('Sens inversé : profil, étapes et suivi partent maintenant de l\'autre bout.', 4000);
+  };
+  drawPrep(); drawStages(t); drawLog(t);
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
     const b = document.createElement('button'); b.style.background = c; b.className = c === t.color ? 'on' : '';
@@ -1623,10 +1665,12 @@ function drawTrackDetail() {
   });
   const chart = q('.chart');
   const draw = () => {
+    drawCut(t);
     q('.tiles').innerHTML = tilesHtml(d.at == null ? trackTiles(t) : pointTiles(t, d.at));
     if (t.eles && chart.clientWidth && geom(t).total) chart.innerHTML = chartSvg(t, chart.clientWidth, chart.clientHeight, d.at == null ? [] : [[d.at, t.color]]);
   };
   const altitudes = () => { const [lo, hi] = t.eles.reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [Infinity, -Infinity]); q('.alt').textContent = `${fmtN(Math.round(lo))} à ${fmtN(Math.round(hi))} m`; };
+  d.draw = draw;
   const move = e => {
     if (!t.eles || (e.pointerType !== 'mouse' && e.type === 'pointermove' && !e.isPrimary)) return;
     const r = chart.getBoundingClientRect(), total = geom(t).total;
@@ -1640,6 +1684,114 @@ function drawTrackDetail() {
     if (ok) { draw(); altitudes(); } else { chart.innerHTML = '<p class="muted">Altitudes indisponibles sans connexion pour ce tracé.</p>'; q('.alt').textContent = 'inconnue'; }
   });
 }
+/* Préparer la sortie : carte, relief, points d'intérêt et météo d'un coup, puis l'état de chacun */
+let prep = null;          // { id, step } pendant une préparation
+const fullZone = z => !z.missing && z.layers.includes('dem') && (z.layers.includes('plan') || z.layers.includes('ortho')) && z.maxZ >= 13;
+const mapReady = t => trackCoverage(t, zonesCache.filter(fullZone)) >= 0.999;
+function trackZone(t) {
+  const old = zonesCache.find(z => z.trk === t.id && z.missing);          // téléchargement interrompu : on le complète
+  if (old) return old;
+  const zone = { id: 'z' + Date.now(), name: t.name, trk: t.id, bbox: trackZoneBox(t), layers: ['plan', 'dem'], maxZ: 15, date: Date.now(), bytes: 0, missing: 0, rel: 2 };
+  while (zone.maxZ > 13 && zoneEstimate(zone).n > 20000) zone.maxZ--;     // très long tracé : moins de détail plutôt qu'un téléchargement démesuré
+  return zone;
+}
+function drawPrep() {
+  if (!detail || detail.kind !== 'track') return;
+  const t = tracks.find(t => t.id === detail.id), box = $('trkDetail').querySelector('.prep'); if (!t || !box) return;
+  const map1 = mapReady(t), poi = !!t.pois, met = !!t.meteo && Date.now() - t.meteo.date < 24 * 3600e3, all = map1 && poi && met, zone = trackZone(t), tooBig = zoneEstimate(zone).n > MAX_TILES;
+  const line = (ok, name, info) => `<div><i class="cov ${ok ? 'ok' : 'part'}">${ok ? '✓' : '○'}</i><span>${name} <span class="muted">${info}</span></span></div>`;
+  const busy = prep?.id === t.id, part = trackCoverage(t, zonesCache.filter(fullZone));
+  box.innerHTML = `<div class="head2 cov ${all ? 'ok' : ''}">${all ? 'Prêt pour le hors-ligne' : busy ? 'Préparation en cours…' : 'Pas encore prêt pour le hors-ligne'}</div>`
+    + line(map1, 'Carte et relief', map1 ? 'téléchargés' : tooBig ? 'tracé trop étendu : choisis une zone plus petite' : `${part > 0 ? `${Math.floor(part * 100)} % du tracé, ` : ''}environ ${fmtMB(zoneEstimate(zone).bytes)} à télécharger`)
+    + line(poi, 'Points d\'intérêt', poi ? `${t.pois.length} trouvé${t.pois.length > 1 ? 's' : ''}` : 'à charger')
+    + line(met, 'Météo', t.meteo ? `du ${new Date(t.meteo.date).toLocaleDateString('fr-FR')} à ${fmtClock(t.meteo.date)}` : 'à charger')
+    + `<div class="muted now">${busy ? esc(prep.step) : ''}</div><button class="btn big go1" style="width:100%">${all ? 'Actualiser la météo' : 'Préparer la sortie'}</button><button class="link pick" style="font-size:13px">Choisir les fonds et le détail</button>`;
+  const go = box.querySelector('.go1');
+  go.disabled = !!prep || (!!downloading && !map1) || navigator.onLine === false;
+  if (navigator.onLine === false && !busy) box.querySelector('.now').textContent = 'Pas de connexion : la préparation demande du réseau.';
+  go.onclick = () => prepareTrip(t);
+  box.querySelector('.pick').onclick = () => prepareZone(trackZoneBox(t), t.name); box.querySelector('.pick').disabled = !!downloading || !!prep;
+}
+function prepStep(text) { if (!prep) return; prep.step = text; const el = detail?.id === prep.id && $('trkDetail').querySelector('.prep .now'); if (el) el.textContent = text; }
+async function prepareTrip(t) {
+  if (prep) return;
+  prep = { id: t.id, step: '' }; drawPrep();
+  try {
+    prepStep('Altitudes du tracé…'); await ensureEles(t);
+    prepStep('Météo…'); await loadWeather(t, true).catch(() => {});
+    prepStep('Points d\'intérêt…'); if (!t.pois) { poiState.delete(t.id); loadPois(t); await poiQueue; }
+    if (!mapReady(t) && tracks.includes(t)) {
+      const zone = trackZone(t);
+      if (zoneEstimate(zone).n <= MAX_TILES) { prepStep('Carte et relief…'); await downloadZone(zone, zone.layers, false); }
+    }
+  } finally { prep = null; }
+  if (detail?.id === t.id) drawTrackDetail();
+  const ready = mapReady(t) && t.pois && t.meteo && Date.now() - t.meteo.date < 24 * 3600e3;
+  toast(ready ? `« ${t.name} » est prêt pour le hors-ligne.` : 'La préparation est incomplète : la fiche du tracé montre ce qui manque.');
+}
+
+/* Inverser le sens : tout ce qui est repéré par sa distance au départ est retourné aussi */
+function reverseTrack(t) {
+  if (follow && follow.t === t) stopFollow();
+  const total = geom(t).total, flip = p => { p.at = p.at.map(d => Math.round(total - d)).sort((a, b) => a - b); };
+  t.coords = [...t.coords].reverse(); if (t.eles) t.eles = [...t.eles].reverse();
+  geomCache.delete(t);
+  [t.up, t.down] = [t.down, t.up];
+  (t.wpts || []).forEach(flip);
+  if (t.pois) { t.pois.forEach(flip); t.pois.sort((a, b) => a.at[0] - b.at[0]); }
+  if (t.stops) t.stops = t.stops.map(d => total - d).sort((a, b) => a - b);
+  delete t.meteo;                    // le départ n'est plus au même endroit
+  if (prof && prof.t === t) { prof.at = null; drawProfile(); }
+  redrawLine(t); renderTracks(); saveTracks();
+}
+
+/* Étapes : t.stops contient la distance de chaque coupure depuis le départ */
+function stages(t) {
+  const g = geom(t), cuts = [0, ...(t.stops || []), g.total], k = (tot, all) => tot ? all / tot : 0;
+  return cuts.slice(1).map((b, i) => {
+    const a = cuts[i], diff = arr => t.eles ? valueAt(g, arr, b) - valueAt(g, arr, a) : 0;
+    const near = ptsOf(t).filter(p => p.kind !== 'parking').map(p => ({ p, d: Math.min(...p.at.map(x => Math.abs(x - b))) + p.off })).filter(x => x.d < 300).sort((x, y) => (x.p.kind !== 'hut') - (y.p.kind !== 'hut') || x.d - y.d)[0];
+    return { a, b, dist: b - a, up: diff(g.cu) * k(g.up, t.up), down: diff(g.cd) * k(g.down, t.down), to: i === cuts.length - 2 ? 'l\'arrivée' : near ? near.p.name : fmtDist(b) };
+  });
+}
+const canCut = (t, d) => [0, ...(t.stops || []), geom(t).total].every(x => Math.abs(x - d) >= 300);
+function setStops(t, list) {
+  t.stops = list.sort((a, b) => a - b); saveTracks(); drawStages(t); detail?.draw?.();
+  if (prof && prof.t === t) drawProfile();
+}
+function drawStages(t) {
+  const box = $('trkDetail').querySelector('.stg'); if (!box) return;
+  const list = stages(t), huts = ptsOf(t).filter(p => p.kind === 'hut').flatMap(p => p.at.map(d => ({ p, d }))).filter(({ d }) => canCut(t, d)).slice(0, 8);
+  box.innerHTML = list.length > 1 ? list.map((e, i) => `<div class="stage"><span><b>Étape ${i + 1}</b>, jusqu'à ${esc(e.to)}<small>${fmtDist(e.dist)} · +${fmtN(Math.round(e.up))} / −${fmtN(Math.round(e.down))} m · ≈ ${fmtTime(e.dist, e.up)}</small></span>${i < list.length - 1 ? `<button data-i="${i}" aria-label="Retirer la coupure à la fin de l'étape ${i + 1}">×</button>` : ''}</div>`).join('')
+    : '<div class="muted">Découpe ce tracé en journées. Touche un refuge ci-dessous, ou choisis un point sur le profil en haut de la fiche.</div>';
+  box.querySelectorAll('.stage button').forEach(b => b.onclick = () => setStops(t, t.stops.filter((_, i) => i !== +b.dataset.i)));
+  const chips = document.createElement('div'); chips.className = 'chips';
+  huts.forEach(({ p, d }) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = `${p.name} · ${fmtDist(d)}`; b.onclick = () => setStops(t, [...(t.stops || []), d]); chips.appendChild(b); });
+  box.appendChild(chips);
+  const cut = document.createElement('button'); cut.className = 'btn ghost big cut'; box.appendChild(cut); drawCut(t);
+}
+function drawCut(t) {
+  const b = $('trkDetail').querySelector('.cut'), at = detail?.at; if (!b) return;
+  const ok = at != null && canCut(t, at);
+  b.textContent = at == null ? 'Couper au point choisi sur le profil' : ok ? `Couper à ${fmtDist(at)}` : 'Trop près d\'une autre coupure';
+  b.disabled = !ok; b.onclick = () => { const d = detail.at; detail.at = null; setStops(t, [...(t.stops || []), d]); };
+}
+
+/* Carnet : à faire ou faite, date et notes */
+function drawLog(t) {
+  const box = $('trkDetail'), log = () => t.log || (t.log = { st: '', day: '', note: '' }), st = t.log?.st || '';
+  box.querySelectorAll('.log button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === st); b.setAttribute('aria-pressed', b.dataset.v === st);
+    b.onclick = () => { const l = log(); l.st = b.dataset.v; if (l.st === 'done' && !l.day) l.day = dayKey(new Date()); saveTracks(); renderTracks(); drawLog(t); };
+  });
+  box.querySelector('.day0').hidden = st !== 'done'; box.querySelector('.day0').style.display = st === 'done' ? '' : 'none';
+  $('logDay').value = t.log?.day || ''; $('logNote').value = t.log?.note || '';
+  $('logDay').onchange = () => { log().day = $('logDay').value; saveTracks(); renderTracks(); };
+  let timer = null; const save = () => { clearTimeout(timer); timer = null; saveTracks(); };
+  $('logNote').oninput = () => { log().note = $('logNote').value; clearTimeout(timer); timer = setTimeout(save, 800); };
+  $('logNote').onblur = () => { if (timer) save(); };
+}
+
 // Le nom devient un champ : la validation se fait avec OK, Entrée, ou en touchant ailleurs
 function renameRow(row, current, save, after) {
   const inp = Object.assign(document.createElement('input'), { type: 'text', value: current, enterKeyHint: 'done' });
@@ -1785,7 +1937,7 @@ async function openProfile(t, at = null, mini = false) {
   drawProfileName();
   $('prof').hidden = false; $('chart').textContent = '';
   drawProfile();
-  if (!t.pois && !poiState.has(t.id)) loadPois(t);
+  if ((!t.pois || t.poisSrc === 'ign') && !poiState.has(t.id)) loadPois(t);
   if (!t.eles) {
     $('chart').innerHTML = '<p class="muted">Lecture des altitudes…</p>';
     const ok = await ensureEles(t);
@@ -1833,7 +1985,7 @@ function drawTiles() {
   if (at != null && t.eles) tiles = pointTiles(t, at);
   else if (isFollowed() && follow.along != null) {
     const r = remaining();
-    tiles = [[fmtDist(r.dist), 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]];
+    tiles = [[fmtDist(r.dist), r.n > 1 ? `reste étape ${r.i}/${r.n}` : 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]];
   } else tiles = trackTiles(t);
   $('profTiles').innerHTML = tilesHtml(tiles);
   drawFollowMsg();
@@ -1864,6 +2016,7 @@ function chartSvg(t, W, H, dots) {
       out += `<path d="M${pts}L${X(b).toFixed(1)} ${base}L${X(a).toFixed(1)} ${base}Z" fill="${c}" fill-opacity=".3"/><path d="M${pts}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     });
   } else out += `<path d="${line}L${X(g.total)} ${base}L${PAD.l} ${base}Z" fill="${t.color}" fill-opacity=".12"/><path d="${line}" fill="none" stroke="${t.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  (t.stops || []).forEach(d => { out += `<line x1="${X(d)}" x2="${X(d)}" y1="${PAD.t}" y2="${base}" class="gc" stroke-dasharray="3 3"/>`; });
   dots.forEach(([d, color]) => { out += `<line x1="${X(d)}" x2="${X(d)}" y1="${PAD.t}" y2="${base}" class="gc"/><circle cx="${X(d)}" cy="${Y(valueAt(g, t.eles, d))}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>`; });
   return `<svg aria-hidden="true" width="100%" height="100%">${out}</svg>`;
 }
@@ -1957,7 +2110,7 @@ const poiState = new Map();        // identifiant du tracé -> 'loading' | 'erro
 let poiOff = [];                   // catégories masquées
 try { poiOff = JSON.parse(localStorage.getItem('poi-masques')) || []; } catch (e) {}
 const ptsOf = t => [...(t.wpts || []), ...(t.pois || [])];
-const allPois = () => { const m = new Map(); tracks.forEach(t => { if (t.visible) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
+const allPois = () => { const m = new Map(); areaPois.forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (t.visible) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
 
 function addPoiLayer() {
   map.addSource('pois', { type: 'geojson', attribution: ATTR_OSM, data: { type: 'FeatureCollection', features: [] } });
@@ -2002,53 +2155,131 @@ function simplify(coords, tol) {
   }
   return [...keep].sort((a, b) => a - b).map(i => coords[i]);
 }
+// Recherche OpenStreetMap ; near(r) donne le filtre de lieu : à moins de r mètres du tracé, ou dans un cadre
+const osmQuery = near => `[out:json][timeout:25];(` +
+  `nwr["tourism"~"^(alpine_hut|wilderness_hut)$"]${near(500)};nwr["amenity"="shelter"]["shelter_type"!="public_transport"]${near(300)};` +
+  `node["natural"="spring"]${near(300)};node["amenity"="drinking_water"]${near(300)};` +
+  `node["natural"~"^(peak|saddle)$"]["name"]${near(400)};node["mountain_pass"="yes"]["name"]${near(300)};` +
+  `nwr["amenity"="parking"]["access"!~"^(private|no|customers|permit)$"]["parking"!~"^(street_side|lane)$"]${near(300)};` +
+  `);out center 400;`;
 function poiQuery(t) {
   let line = t.coords, tol = 40;
   do { line = simplify(t.coords, tol); tol *= 2; } while (line.length > 250);
-  const near = r => `(around:${r},${line.map(([x, y]) => `${y.toFixed(5)},${x.toFixed(5)}`).join(',')})`;
-  return `[out:json][timeout:25];(` +
-    `nwr["tourism"~"^(alpine_hut|wilderness_hut)$"]${near(500)};nwr["amenity"="shelter"]["shelter_type"!="public_transport"]${near(300)};` +
-    `node["natural"="spring"]${near(300)};node["amenity"="drinking_water"]${near(300)};` +
-    `node["natural"~"^(peak|saddle)$"]["name"]${near(400)};node["mountain_pass"="yes"]["name"]${near(300)};` +
-    `nwr["amenity"="parking"]["access"!~"^(private|no|customers|permit)$"]["parking"!~"^(street_side|lane)$"]${near(300)};` +
-    `);out center 400;`;
+  return osmQuery(r => `(around:${r},${line.map(([x, y]) => `${y.toFixed(5)},${x.toFixed(5)}`).join(',')})`);
+}
+// Ces serveurs gratuits répondent parfois « surchargé » pendant quelques secondes : on insiste un peu
+async function askOsm(query) {
+  for (let i = 0; i < 4; i++) {
+    if (navigator.onLine === false) return null;
+    if (i) await new Promise(r => setTimeout(r, i * 2500));
+    const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 60000);      // et peuvent mettre plus de 30 s à répondre
+    try {
+      const r = await fetch(OVERPASS[i === 2 ? 1 : 0], { method: 'POST', body: new URLSearchParams({ data: query }), signal: ab.signal });
+      const j = r.ok ? await r.json() : null;
+      if (j && Array.isArray(j.elements) && !(j.remark && /error/i.test(j.remark))) return j.elements;
+    } catch (e) {} finally { clearTimeout(timer); }
+  }
+  return null;
+}
+// Secours en France : les mêmes catégories dans la BD TOPO de l'IGN, présentées comme des éléments OpenStreetMap
+const IGN_POI = [
+  ['zone_d_activite_ou_d_interet', "nature IN ('Refuge','Abri de montagne')", p => p.nature === 'Refuge' ? { tourism: p.nature_detaillee === 'Refuge non gardé' ? 'wilderness_hut' : 'alpine_hut' } : { amenity: 'shelter' }],
+  ['detail_hydrographique', "nature IN ('Source','Fontaine')", p => ({ natural: 'spring', label: p.nature })],
+  ['detail_orographique', "nature IN ('Pic','Sommet','Col') AND toponyme IS NOT NULL", p => ({ natural: p.nature === 'Col' ? 'saddle' : 'peak' })],
+  ['equipement_de_transport', "nature='Parking'", () => ({ amenity: 'parking' })]
+];
+async function askIgn([w, s, e, n]) {
+  if (navigator.onLine === false || !FRANCE.some(b => (w + e) / 2 >= b[0] && (w + e) / 2 <= b[2] && (s + n) / 2 >= b[1] && (s + n) / 2 <= b[3])) return null;
+  const mid = g => { let c = g.coordinates; while (Array.isArray(c[0]) && Array.isArray(c[0][0])) c = c[0]; if (!Array.isArray(c[0])) return c; return [0, 1].map(k => c.reduce((a, p) => a + p[k], 0) / c.length); };
+  const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 25000);
+  try {
+    const lists = await Promise.all(IGN_POI.map(async ([layer, filter, tags]) => {
+      const q = new URLSearchParams({ SERVICE: 'WFS', VERSION: '2.0.0', REQUEST: 'GetFeature', TYPENAMES: 'BDTOPO_V3:' + layer, OUTPUTFORMAT: 'application/json', COUNT: '1000', SRSNAME: 'CRS:84',
+        CQL_FILTER: `BBOX(geometrie,${[w, s, e, n].map(v => v.toFixed(5)).join()},'CRS:84') AND ${filter}` });
+      const r = await fetch('https://data.geopf.fr/wfs/ows?' + q, { signal: ab.signal });
+      if (!r.ok) throw new Error('IGN');
+      return (await r.json()).features.filter(f => f.geometry).map(f => { const [lon, lat] = mid(f.geometry), name = f.properties.toponyme; return { type: 'ign', id: f.properties.cleabs, lon, lat, tags: { ...tags(f.properties), ...(name ? { name } : {}) } }; });
+    }));
+    return lists.flat();
+  } catch (err) { return null; } finally { clearTimeout(timer); }
+}
+// OpenStreetMap d'abord ; si la réponse tarde ou manque, l'IGN. later : appelé si OpenStreetMap répond finalement après l'IGN
+async function findPois(query, bbox, later) {
+  const osm = askOsm(query), quick = await Promise.race([osm, new Promise(r => setTimeout(r, 12000, null))]);
+  if (quick) return { list: quick, src: 'osm' };
+  const ign = await askIgn(bbox);
+  if (ign) { osm.then(l => { if (l) later({ list: l, src: 'osm' }); }); return { list: ign, src: 'ign' }; }
+  const list = await osm; return list && { list, src: 'osm' };
 }
 async function toPoi(t, el) {
   const g = el.tags || {}, at = el.center || el, c = [at.lon, at.lat];
   if (c.some(v => typeof v !== 'number')) return null;
   const kind = g.amenity === 'parking' ? 'parking' : g.natural === 'spring' || g.amenity === 'drinking_water' ? 'water'
     : g.natural === 'peak' || g.natural === 'saddle' || g.mountain_pass ? 'peak' : 'hut';
-  const type = kind === 'parking' ? 'Parking' : g.natural === 'spring' ? 'Source' : kind === 'water' ? 'Eau potable'
+  const type = g.label ? g.label : kind === 'parking' ? 'Parking' : g.natural === 'spring' ? 'Source' : kind === 'water' ? 'Eau potable'
     : g.natural === 'peak' ? 'Sommet' : kind === 'peak' ? 'Col' : g.tourism === 'alpine_hut' ? 'Refuge' : g.tourism ? 'Refuge non gardé' : 'Abri';
   let note = '';
+  if (el.type === 'ign') { const far = { hut: 500, peak: 400 }[kind] || 300; if (t && passes(t, c, 40).off > far) return null; }
   if (g.natural === 'spring') note = g.drinking_water === 'yes' ? 'Potable selon OpenStreetMap' : g.drinking_water === 'no' ? 'Non potable' : 'Potabilité non indiquée';
-  const ele = parseFloat(g.ele), h = isNaN(ele) ? await elevAt(c[0], c[1]) : ele, near = passes(t, c, 40);
-  return { id: el.type[0] + el.id, kind, type, name: g.name || type, c, ele: h == null ? null : Math.round(h), hours: g.opening_hours || '', note,
+  const ele = parseFloat(g.ele), h = !isNaN(ele) ? ele : t ? await elevAt(c[0], c[1]) : null, near = t ? passes(t, c, 40) : { off: 0, at: [] };      // zone : altitude lue au toucher
+  return { id: el.type === 'ign' ? String(el.id) : el.type[0] + el.id, kind, type, name: g.name || type, c, ele: h == null ? null : Math.round(h), hours: g.opening_hours || '', note,
            off: Math.round(near.off), at: near.at.map(Math.round).filter((d, i, a) => !i || d - a[i - 1] > 300) };
 }
 // Une seule requête à la fois ; le résultat est enregistré avec le tracé, donc disponible hors ligne
 let poiQueue = Promise.resolve();
 function loadPois(t) {
-  if (t.pois || poiState.get(t.id) === 'loading') return;
+  if ((t.pois && t.poisSrc !== 'ign') || poiState.get(t.id) === 'loading') return;
+  if (t.pois && poiState.get(t.id) === 'tried') return;       // déjà les points de l'IGN : on ne retente OpenStreetMap qu'une fois par ouverture
   poiState.set(t.id, 'loading');
+  const dir = t.coords, take = async found => {
+    const list = (await Promise.all(found.list.map(el => toPoi(t, el)))).filter(p => p && p.at.length).sort((a, b) => a.at[0] - b.at[0]);
+    if (t.coords !== dir) { list.forEach(p => { p.at = passes(t, p.c, 40).at.map(Math.round); }); list.sort((a, b) => a.at[0] - b.at[0]); }      // sens inversé entre-temps
+    t.pois = list; t.poisSrc = found.src;
+    if (tracks.includes(t)) { renderPois(); saveTracks(); }
+    refreshPois(t);
+  };
   poiQueue = poiQueue.then(async () => {
-    let list = null;
-    for (const url of tracks.includes(t) && navigator.onLine !== false ? OVERPASS : []) {
-      const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 60000);      // ce service gratuit peut mettre plus de 30 s à répondre
-      try {
-        const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: poiQuery(t) }), signal: ab.signal });
-        const j = r.ok ? await r.json() : null;
-        if (j && Array.isArray(j.elements) && !(j.remark && /error/i.test(j.remark))) { list = j.elements; break; }
-      } catch (e) {} finally { clearTimeout(timer); }
-    }
-    if (list) {
-      t.pois = (await Promise.all(list.map(el => toPoi(t, el)))).filter(p => p && p.at.length).sort((a, b) => a.at[0] - b.at[0]);
-      poiState.delete(t.id);
-      if (tracks.includes(t)) { renderPois(); saveTracks(); }
-    } else poiState.set(t.id, 'error');
-    if (prof && prof.t === t) { drawPoiList(); drawTiles(); }
+    const pad = 0.007, [w, s, e, n] = t.bbox;
+    const found = tracks.includes(t) && navigator.onLine !== false ? await findPois(poiQuery(t), [w - pad, s - pad, e + pad, n + pad], f => take(f).catch(() => {})) : null;
+    if (found) { poiState.set(t.id, 'tried'); await take(found); if (t.poisSrc === 'osm') poiState.delete(t.id); }
+    else poiState.set(t.id, t.pois ? 'tried' : 'error');
+    refreshPois(t);
   }).catch(() => poiState.set(t.id, 'error'));
 }
+function refreshPois(t) {
+  if (prof && prof.t === t) { drawPoiList(); drawTiles(); }
+  if (detail?.kind === 'track' && detail.id === t.id) { drawPrep(); drawStages(t); }
+}
+
+/* Points d'intérêt de la zone affichée, sans tracé. Seule la dernière recherche est gardée */
+let areaPois = [], areaBusy = false;
+try { areaPois = JSON.parse(localStorage.getItem('poi-zone')) || []; } catch (e) {}
+function setArea(list) {
+  areaPois = list; $('areaDel').hidden = !list.length;
+  try { localStorage.setItem('poi-zone', JSON.stringify(list)); } catch (e) {}
+  renderPois();
+}
+async function searchArea() {
+  if (areaBusy) return;
+  if (navigator.onLine === false) { toast('Cette recherche demande du réseau.'); return; }
+  const box = viewBBox(), [w, s, e, n] = box, km2 = (e - w) * 111.32 * Math.cos((s + n) / 2 * Math.PI / 180) * (n - s) * 111.32;
+  if (km2 > 900) { toast('Zone trop grande : zoome un peu, puis relance la recherche.'); return; }
+  areaBusy = true; $('areaGo').disabled = true; showLayers(false); toast('Recherche des points d\'intérêt…', 90000);
+  const take = async f => { const l = (await Promise.all(f.list.map(el => toPoi(null, el)))).filter(Boolean); l.sort((a, b) => (a.kind === 'parking') - (b.kind === 'parking')); setArea(l.slice(0, 500)); return areaPois; };
+  let mine = null;
+  try {
+    const f = await findPois(osmQuery(() => `(${[s, w, n, e].map(v => v.toFixed(5)).join()})`), box, f2 => { if (areaPois === mine) take(f2).catch(() => {}); });
+    if (!f) { toast('Les serveurs ne répondent pas pour le moment. Réessaie dans quelques minutes.'); return; }
+    mine = await take(f);
+    const count = k => mine.filter(p => p.kind === k).length, parts = [[count('hut'), 'refuge ou abri', 'refuges et abris'], [count('water'), 'point d\'eau', 'points d\'eau'], [count('peak'), 'sommet ou col', 'sommets et cols'], [count('parking'), 'parking', 'parkings']].filter(([c]) => c).map(([c, one, many]) => `${c} ${c > 1 ? many : one}`);
+    toast(parts.length ? `Trouvés : ${parts.join(', ')}.` : 'Aucun point d\'intérêt connu dans cette zone.');
+  } catch (err) { toast('La recherche a échoué. Réessaie dans quelques minutes.'); }
+  finally { areaBusy = false; $('areaGo').disabled = false; }
+}
+$('areaGo').onclick = searchArea;
+$('areaDel').onclick = () => setArea([]);
+$('areaDel').hidden = !areaPois.length;
+
 // Points encore devant, du plus proche au plus lointain ; hors suivi, tous depuis le départ
 function poisAhead(t) {
   const from = isFollowed() && follow.along != null ? follow.along : null;
@@ -2057,9 +2288,9 @@ function poisAhead(t) {
     .filter(x => !isNaN(x.d)).sort((a, b) => a.d - b.d);
 }
 function drawPoiList() {
-  const { t, poi } = prof, st = poiState.get(t.id), list = poisAhead(t), open = poi || st === 'error', ahead = isFollowed() && follow.along != null;
-  $('poiBtn').disabled = st === 'loading' || (!!t.pois && !list.length);
-  $('poiBtn').textContent = st === 'loading' ? 'Points d\'intérêt…' : st === 'error' ? 'Réessayer les points d\'intérêt'
+  const { t, poi } = prof, st = poiState.get(t.id), list = poisAhead(t), open = poi || st === 'error', first = st === 'loading' && !t.pois, ahead = isFollowed() && follow.along != null;
+  $('poiBtn').disabled = first || (!!t.pois && !list.length);
+  $('poiBtn').textContent = first ? 'Points d\'intérêt…' : st === 'error' ? 'Réessayer les points d\'intérêt'
     : !list.length ? 'Aucun point d\'intérêt' : poi ? 'Masquer la liste' : `Points d'intérêt (${list.length})`;
   $('poiList').hidden = !open || !list.length;
   const top = $('poiList').scrollTop; $('poiList').innerHTML = '';
@@ -2079,8 +2310,10 @@ $('poiBtn').onclick = () => {
   drawPoiList();
 };
 function openPoi(p) {
+  if (p.ele == null && !p.asked) { p.asked = true; elevAt(p.c[0], p.c[1], 15).then(h => { if (h != null) { p.ele = Math.round(h); if (bubble && bubble.poi === p && bubble.isOpen()) openPoi(p); } }); }
   openBubble(p.c, `<b>${esc(p.name)}</b><small>${[p.name === p.type ? '' : p.type, p.ele == null ? '' : `${fmtN(p.ele)} m`].filter(Boolean).join(' · ')}</small>` +
     (p.note ? `<small>${esc(p.note)}</small>` : '') + (p.hours ? `<small>Horaires : ${esc(p.hours)}</small>` : ''), 14);
+  bubble.poi = p;
 }
 
 /* ---------- Suivi pendant la rando ---------- */
@@ -2089,8 +2322,9 @@ let follow = null;                 // { t, along, peak, off, joined, away, err, 
 let wake = null, audio = null;
 
 function remaining() {
-  const g = geom(follow.t), t = follow.t, left = (tot, arr, all) => arr.length && tot ? Math.max(0, tot - valueAt(g, arr, follow.along)) * all / tot : 0;
-  return { dist: Math.max(0, g.total - follow.along), up: t.eles ? left(g.up, g.cu, t.up) : 0, down: t.eles ? left(g.down, g.cd, t.down) : 0 };
+  const g = geom(follow.t), t = follow.t, cuts = [...(t.stops || []), g.total], k = cuts.findIndex(d => d > follow.along + 30), i = k < 0 ? cuts.length - 1 : k, end = cuts[i];      // fin de l'étape en cours
+  const left = (tot, arr, all) => arr.length && tot ? Math.max(0, valueAt(g, arr, end) - valueAt(g, arr, follow.along)) * all / tot : 0;
+  return { i: i + 1, n: cuts.length, end, dist: Math.max(0, end - follow.along), up: t.eles ? left(g.up, g.cu, t.up) : 0, down: t.eles ? left(g.down, g.cd, t.down) : 0 };
 }
 // Choisit le bon passage quand le tracé repasse au même endroit (aller-retour, boucle, lacets) :
 // le plus proche de la progression connue, en préférant l'avant.
@@ -2105,6 +2339,7 @@ function onPosition(pos) {
   if (!follow) return;
   follow.err = '';
   const { longitude, latitude, accuracy } = pos.coords;
+  keepPos(pos);
   if (accuracy > 100) { follow.err = 'Position GPS imprécise, en attente d\'un meilleur signal…'; drawFollow(); return; }
   const n = passes(follow.t, [longitude, latitude], 30);
   const limit = Math.max(OFF_ROUTE, accuracy);
@@ -2128,7 +2363,7 @@ function drawFollowMsg() {
   else if (!f.joined) el.textContent = `Tu es à ${fmtDist(f.off)} du tracé. Le suivi commencera quand tu le rejoindras.`;
   else if (geom(f.t).total - f.along < 30) el.textContent = 'Tu es arrivé au bout du tracé.';
   else {
-    const r = remaining(), sun = sunTimes(new Date(), f.t.coords[f.t.coords.length - 1]), late = sun && Date.now() < sun.set && Date.now() + walkMs(r.dist, r.up) > sun.set;
+    const r = remaining(), sun = sunTimes(new Date(), coordAt(f.t, r.end)), late = sun && Date.now() < sun.set && Date.now() + walkMs(r.dist, r.up) > sun.set;
     el.textContent = [next ? `Prochain point : ${next.p.name} dans ${fmtDist(next.d)}` : '', late ? `Arrivée prévue après le coucher du soleil (${fmtClock(sun.set)}).` : ''].filter(Boolean).join(' · ');
   }
 }
@@ -2159,6 +2394,7 @@ function startFollow(t, saved) {
   follow = { t, along: null, peak: 0, joined: false, ...saved, off: null, away: 0, err: '', watch: null };
   watchPos(); keepAwake();
   map.stop();      // un déplacement en cours ferait échouer le recentrage
+  askCompass();
   try { if (['OFF', 'BACKGROUND'].includes(geo._watchState)) geo.trigger(); } catch (e) {}      // point bleu, carte centrée sur moi
   openProfile(t, null, !!saved);
 }
@@ -2180,6 +2416,83 @@ function resumeFollow() {
 }
 setInterval(() => { if (follow && !document.hidden) drawFollow(); }, 60000);      // l'heure d'arrivée avance aussi pendant une pause
 document.addEventListener('visibilitychange', () => { if (follow && document.visibilityState === 'visible') { keepAwake(); watchPos(); } });
+
+/* ---------- Urgence : ma position, lisible sans réseau ---------- */
+let lastPos = null, sosWatch = null, sosErr = '';
+try { lastPos = JSON.parse(localStorage.getItem('position')); } catch (e) {}
+function keepPos(pos) {
+  const c = pos.coords, near = lastPos && haversine([lastPos.lng, lastPos.lat], [c.longitude, c.latitude]) < 15;
+  lastPos = { lng: c.longitude, lat: c.latitude, acc: c.accuracy, gps: c.altitude, h: near ? lastPos.h : null, date: pos.timestamp || Date.now() };
+  try { localStorage.setItem('position', JSON.stringify(lastPos)); } catch (e) {}
+}
+geo.on('geolocate', p => { if (p?.coords) keepPos(p); });
+const dms = (v, pos, neg) => { const t = Math.round(Math.abs(v) * 36000), d = Math.floor(t / 36000), m = Math.floor(t % 36000 / 600); return `${d}° ${String(m).padStart(2, '0')}′ ${fmtN(t % 600 / 10, 1)}″ ${v < 0 ? neg : pos}`; };
+const posAlt = p => p.h ?? p.gps;
+const posWhen = p => `${new Date(p.date).toDateString() === new Date().toDateString() ? '' : `le ${new Date(p.date).toLocaleDateString('fr-FR')} `}à ${fmtClock(p.date)}`;
+const posText = p => `Ma position : ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} (à ${Math.round(p.acc)} m près)${posAlt(p) == null ? '' : `, altitude ${Math.round(posAlt(p))} m`}, relevée ${posWhen(p)}. https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+function drawSos() {
+  if (currentTab !== 'sos') return;
+  const p = lastPos, age = p ? Math.floor((Date.now() - p.date) / 60000) : 0, box = $('sosPos');
+  [$('sosShare'), $('sosCopy')].forEach(b => { b.disabled = !p; });
+  if (p) $('sosSms').href = 'sms:?&body=' + encodeURIComponent('J\'ai besoin d\'aide. ' + posText(p)); else $('sosSms').removeAttribute('href');
+  $('sosSms').style.opacity = p ? '' : '.45';
+  if (!p) { box.innerHTML = `<b style="font-size:20px">${sosErr ? 'Position inconnue' : 'Recherche de ta position…'}</b><div class="muted">${esc(sosErr || 'Place-toi si possible à ciel ouvert.')}</div>`; return; }
+  const spot = tracks.flatMap(ptsOf).concat(areaPois).filter(x => x.name !== x.type && x.kind !== 'wpt').map(x => ({ x, d: haversine(x.c, [p.lng, p.lat]) })).filter(x => x.d < 3000).sort((a, b) => a.d - b.d)[0], alt = posAlt(p);
+  box.innerHTML = `<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><div>${dms(p.lat, 'N', 'S')} · ${dms(p.lng, 'E', 'O')}</div>
+    <div class="alt">${alt == null ? 'Altitude inconnue' : `Altitude ${fmtN(Math.round(alt))} m`}</div>${spot ? `<div>À ${fmtDist(spot.d)} de ${esc(spot.x.name)}</div>` : ''}
+    <div class="${age >= 5 ? 'cov no' : 'muted'}">${age >= 5 ? 'Attention, dernière position connue, relevée' : 'Relevée'} ${posWhen(p)}, à ${fmtN(Math.round(p.acc))} m près</div>${sosErr ? `<div class="cov no">${esc(sosErr)}</div>` : ''}`;
+  if (p.h == null && !p.asked) { p.asked = true; elevAt(p.lng, p.lat, 15).then(h => { if (h != null) { p.h = Math.round(h); if (lastPos === p) drawSos(); } }); }
+}
+let sosTimer = null;
+function watchSos(on) {
+  if (sosWatch != null) { navigator.geolocation.clearWatch(sosWatch); sosWatch = null; }
+  clearInterval(sosTimer); if (!on) return;
+  sosErr = navigator.geolocation ? '' : 'Localisation non disponible sur cet appareil.'; drawSos(); sosTimer = setInterval(drawSos, 20000);
+  if (navigator.geolocation) sosWatch = navigator.geolocation.watchPosition(p => { sosErr = ''; keepPos(p); drawSos(); },
+    e => { sosErr = e.code === 1 ? 'Localisation non autorisée : active-la dans les réglages du téléphone.' : 'Pas de signal GPS pour le moment.'; drawSos(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+}
+async function copyPos() { try { await navigator.clipboard.writeText(posText(lastPos)); toast('Position copiée.', 3000); } catch (e) { toast('Copie impossible : garde le doigt appuyé sur les coordonnées.'); } }
+$('sosCopy').onclick = copyPos;
+$('sosShare').onclick = async () => { if (!navigator.share) { copyPos(); return; } try { await navigator.share({ text: posText(lastPos) }); } catch (e) { if (e.name !== 'AbortError') copyPos(); } };
+
+/* ---------- Direction du regard : cône sur le point bleu ---------- */
+// L'iPhone n'autorise la boussole qu'après un appui : on la demande en touchant le bouton de position ou « Suivre »
+let heading = null, headingAt = 0, compassOn = false, look = null, lookFrame = 0;
+function onCompass(e) {
+  const turn = screen.orientation?.angle ?? window.orientation ?? 0;
+  const h = typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0 ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
+  if (h == null) return;
+  heading = (h + turn + 360) % 360; headingAt = Date.now();
+  if (!lookFrame) lookFrame = requestAnimationFrame(drawLook);
+}
+function drawLook() {
+  lookFrame = 0;
+  const dot = geo._dotElement; if (!dot) return;
+  if (!look) {
+    look = document.createElement('div'); look.className = 'look';
+    look.innerHTML = '<svg width="70" height="70" viewBox="0 0 70 70"><defs><radialGradient id="lookG" gradientUnits="userSpaceOnUse" cx="35" cy="35" r="35"><stop offset=".2" stop-color="#1da1f2" stop-opacity=".95"/><stop offset="1" stop-color="#1da1f2" stop-opacity="0"/></radialGradient></defs><path d="M35 35 17 5A35 35 0 0 1 53 5z" fill="url(#lookG)"/></svg>';
+  }
+  if (look.parentNode !== dot) dot.appendChild(look);
+  look.hidden = heading == null || Date.now() - headingAt > 5000;
+  look.style.transform = `rotate(${heading - map.getBearing()}deg)`;
+}
+map.on('rotate', () => { if (compassOn && look) drawLook(); });
+async function askCompass() {
+  if (compassOn || typeof DeviceOrientationEvent === 'undefined') return;
+  try {
+    if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return;
+    if (compassOn) return; compassOn = true;
+    window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onCompass);
+  } catch (e) {}
+}
+// Position déjà suivie : le premier appui ajoute la direction, au lieu d'arrêter le suivi
+map.getContainer().addEventListener('click', e => {
+  if (compassOn || !e.target.closest('.maplibregl-ctrl-geolocate')) return;
+  if (geo._watchState === 'ACTIVE_LOCK' && DeviceOrientationEvent?.requestPermission && !askedCompass) { e.stopPropagation(); e.preventDefault(); }
+  askedCompass = true; askCompass();
+}, true);
+let askedCompass = false;
+if (typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) askCompass();       // Android : pas d'autorisation à demander
 
 /* ---------- Téléchargement de zones ---------- */
 const MAX_TILES = 60000;
@@ -2432,7 +2745,7 @@ async function downloadZone(zone, layers, refresh) {
   const isNew = !zonesCache.some(z => z.id === zone.id), job = { ...zone, layers, rel: 2 }, total = zoneEstimate(job).n;
   const dl = downloading = { stop: false };
   $('offProg').style.display = 'block'; $('offStop').style.display = '';
-  $('page').scrollTop = 0;
+  if (currentTab === 'zones') $('page').scrollTop = 0;
   if (!isNew) renderZones();
   try { await navigator.storage?.persist?.(); } catch (e) {}
   const it = zoneTiles(job);
@@ -2440,6 +2753,7 @@ async function downloadZone(zone, layers, refresh) {
   const tick = () => {
     $('offBar').value = done / total;
     $('offTxt').textContent = `${zone.name} : ${fmtN(done)} / ${fmtN(total)} tuiles · ${fmtMB(Math.max(0, bytes))}`;
+    prepStep(`Carte et relief : ${Math.floor(done / total * 100)} %`);
   };
   async function worker() {
     for (let next = it.next(); !next.done && !dl.stop && !quotaErr; next = it.next()) {
