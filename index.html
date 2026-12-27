@@ -717,22 +717,46 @@ const tileHas = k => idb('tiles', 'readonly', s => s.count(k)).then(n => n > 0).
 const zonesAll = () => idb('zones', 'readonly', s => s.getAll()).then(v => v || []).catch(() => []);
 const tileUrl = (src, z, x, y) => OFFLINE_SRC[src].url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
 
-// Tuile depuis le stockage local, sinon depuis Internet. null si indisponible.
-async function getTile(src, z, x, y) {
+/* Travail partagé (téléchargement, calcul) : plusieurs demandes de la même tuile n'en lancent qu'un, gardé dans « cache ».
+   Quand la carte renonce à toutes ces demandes (signal), le travail est abandonné : il ne retarde plus les tuiles affichées.
+   Une demande sans signal va toujours au bout. */
+function shared(cache, key, max, make, signal) {
+  if (signal?.aborted) return Promise.reject(signal.reason);
+  let job = cache.get(key);
+  if (!job) {
+    const ctrl = new AbortController(), drop = () => { if (cache.get(key) === job) cache.delete(key); };
+    job = { users: 0, done: false, stop() { drop(); ctrl.abort(); } };
+    cache.set(key, job);
+    if (cache.size > max) cache.delete(cache.keys().next().value);
+    job.promise = make(ctrl.signal, drop).finally(() => { job.done = true; });
+  }
+  if (job.done) return job.promise;
+  if (!signal) { job.users = Infinity; return job.promise; }
+  job.users++;
+  return new Promise((res, rej) => {
+    const quit = () => { rej(signal.reason); if (!--job.users && !job.done) job.stop(); };
+    signal.addEventListener('abort', quit, { once: true });
+    job.promise.then(res, rej).finally(() => signal.removeEventListener('abort', quit));
+  });
+}
+
+// Tuile depuis le stockage local, sinon depuis Internet. null si indisponible ; erreur si la demande est abandonnée.
+async function getTile(src, z, x, y, signal) {
   const hit = await tileGet(`${src}/${z}/${x}/${y}`);
+  signal?.throwIfAborted();
   if (hit) return hit.arrayBuffer();
   if (navigator.onLine === false) return null;
-  try { const r = await fetch(tileUrl(src, z, x, y)); return r.ok ? await r.arrayBuffer() : null; }
-  catch (e) { return null; }
+  try { const r = await fetch(tileUrl(src, z, x, y), { signal }); return r.ok ? await r.arrayBuffer() : null; }
+  catch (e) { signal?.throwIfAborted(); return null; }
 }
-maplibregl.addProtocol('off', async params => {
+maplibregl.addProtocol('off', async (params, { signal }) => {
   const [src, z, x, y] = params.url.split('://')[1].split('/');
   let buf;
   if (src === 'dem') {       // relief 3D et ombrage : la tuile d'origine, sauf si elle manque ou a dû être réparée
-    const e = await demTile(+z, +x, +y);
-    buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y))?.slice(0);
+    const e = await demTile(+z, +x, +y, signal);
+    buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y, signal))?.slice(0);
     if (!buf && e) buf = await encodeTerrarium(e);
-  } else buf = await getTile(src, +z, +x, +y) || await cropAncestor(src, +z, +x, +y);
+  } else buf = await getTile(src, +z, +x, +y, signal) || await cropAncestor(src, +z, +x, +y);
   if (!buf) throw new Error('tuile indisponible');   // MapLibre réutilise alors la tuile parente
   return { data: buf };
 });
@@ -756,25 +780,23 @@ function hasRel(z, x, y) {
 }
 const ignRows = new Map();
 // Une tuile d'altitudes de l'IGN ; null si l'IGN n'a rien à cet endroit, erreur si le réseau fait défaut
-function ignRow(k, x, y, wait) {
-  const key = `${k}/${x}/${y}`;
-  if (!ignRows.has(key)) {
+function ignRow(k, x, y, wait, signal) {
+  return shared(ignRows, `${k}/${x}/${y}`, 40, (stop, drop) => {
     const ab = new AbortController(), timer = setTimeout(() => ab.abort(), wait);
-    ignRows.set(key, fetch(IGN_DEM(k, x, y), { signal: ab.signal }).then(async r => {
+    stop.addEventListener('abort', () => ab.abort());
+    return fetch(IGN_DEM(k, x, y), { signal: ab.signal }).then(async r => {
       if (r.status === 404) return null;
       const b = r.ok ? await r.arrayBuffer() : null;
       if (!b || b.byteLength !== 262144) throw new Error('relief IGN indisponible');
       return new Float32Array(b);
-    }).finally(() => clearTimeout(timer)).catch(e => { ignRows.delete(key); throw e; }));
-    if (ignRows.size > 40) ignRows.delete(ignRows.keys().next().value);
-  }
-  return ignRows.get(key);
+    }).finally(() => clearTimeout(timer)).catch(e => { drop(); throw e; });
+  }, signal);
 }
 // Tuile de la carte tirée du relief IGN ; les points sans donnée (étranger, mer) viennent de Terrarium
-async function buildRel(z, x, y, wait = 8000) {
+async function buildRel(z, x, y, wait = 8000, signal) {
   const rowOf = j => (90 - tile2lat(y + (j + .5) / 256, z)) / 360 * (1 << z) * 256 - .5;      // rangée de pixels, depuis le pôle
   const r0 = Math.floor(rowOf(0) / 256), r1 = Math.floor((rowOf(255) + 1) / 256), rows = [];
-  for (let r = r0; r <= r1; r++) rows.push(ignRow(z - 1, x, r, wait));
+  for (let r = r0; r <= r1; r++) rows.push(ignRow(z - 1, x, r, wait, signal));
   const src = await Promise.all(rows);
   if (src.every(r => !r)) return null;
   const e = new Float32Array(65536), at = (r, i) => { const t = src[(r >> 8) - r0]; return t ? t[(r & 255) * 256 + i] : -99999; };
@@ -787,7 +809,7 @@ async function buildRel(z, x, y, wait = 8000) {
     }
   }
   if (holes) {
-    const o = await terrTile(z, x, y);
+    const o = await terrTile(z, x, y, signal);
     if (o) for (let p = 0; p < 65536; p++) if (isNaN(e[p])) e[p] = o[p];
   }
   return e;
@@ -814,34 +836,31 @@ async function unpackRel(blob) {
   return e;
 }
 // null : pas de relief IGN ici, ou pas de réseau ; on se rabat alors sur Terrarium
-async function relTile(z, x, y) {
+async function relTile(z, x, y, signal) {
   if (!hasRel(z, x, y)) return null;
   const key = `${z}/${x}/${y}`, hit = await tileGet('rel/' + key);
+  signal?.throwIfAborted();
   let e = null;
   if (hit) e = await unpackRel(hit).catch(() => null);
   if (!e && navigator.onLine !== false) {
-    e = await buildRel(z, x, y).catch(() => { setTimeout(() => demCache.delete(key), 0); return null; });     // réessaiera plus tard
+    e = await buildRel(z, x, y, 8000, signal).catch(() => { signal?.throwIfAborted(); setTimeout(() => demCache.delete(key), 0); return null; });     // réessaiera plus tard
   }
   if (e) demFixed.add(key);         // la 3D doit utiliser ces altitudes, pas la tuile Terrarium
   return e;
 }
 // Tuile brute, gardée un moment : la 3D et le calcul des altitudes demandent la même
 const demRawCache = new Map();
-function demRaw(z, x, y) {
-  const key = `${z}/${x}/${y}`;
-  if (!demRawCache.has(key)) {
-    demRawCache.set(key, getTile('dem', z, x, y).then(b => { if (!b) demRawCache.delete(key); return b; }));
-    if (demRawCache.size > 60) demRawCache.delete(demRawCache.keys().next().value);
-  }
-  return demRawCache.get(key);
+function demRaw(z, x, y, signal) {
+  return shared(demRawCache, `${z}/${x}/${y}`, 60, (stop, drop) =>
+    getTile('dem', z, x, y, stop).then(b => { if (!b) drop(); return b; }, e => { drop(); throw e; }), signal);
 }
 // Le fournisseur a des trous dans ses tuiles détaillées : pixels à -32768 m, et bords mélangés à ce vide.
 // On les remplace par le relief du niveau de zoom précédent. Les vrais fonds marins, présents aux deux niveaux, sont gardés.
-async function repairDem(e, z, x, y) {
+async function repairDem(e, z, x, y, signal) {
   let lo = Infinity, hi = -Infinity;
   for (let p = 0; p < 65536; p++) { if (e[p] < lo) lo = e[p]; if (e[p] > hi) hi = e[p]; }
   if (lo > -450 || (lo > -12000 && hi < -450)) return e;
-  const par = await upsampleParent(z, x, y);
+  const par = await upsampleParent(z, x, y, signal);
   let n = 0;
   for (let p = 0; p < 65536; p++) {
     if (par ? par[p] - e[p] > 100 : e[p] < -12000) { e[p] = par ? par[p] : NaN; n++; }
@@ -851,35 +870,30 @@ async function repairDem(e, z, x, y) {
   return n === 65536 && !par ? null : e;
 }
 
-function demTile(z, x, y) {
+function demTile(z, x, y, signal) {
   const n = 1 << z;
   x = ((x % n) + n) % n;
   if (y < 0 || y >= n) return Promise.resolve(null);
-  const key = `${z}/${x}/${y}`;
-  if (demCache.has(key)) return demCache.get(key);
-  const p = relTile(z, x, y).then(e => e || terrTile(z, x, y))
-    .then(e => { if (!e) demCache.delete(key); return e; })
-    .catch(() => { demCache.delete(key); return null; });   // réessaiera plus tard
-  demCache.set(key, p);
-  if (demCache.size > 800) demCache.delete(demCache.keys().next().value);
-  return p;
+  return shared(demCache, `${z}/${x}/${y}`, 800, (stop, drop) => relTile(z, x, y, stop).then(e => e || terrTile(z, x, y, stop))
+    .catch(() => null).then(e => { if (!e) drop(); return e; }), signal);       // réessaiera plus tard
 }
-function terrTile(z, x, y) {
-  return demRaw(z, x, y)
+function terrTile(z, x, y, signal) {
+  return demRaw(z, x, y, signal)
     .then(buf => buf ? createImageBitmap(new Blob([buf])).then(bmp => {
+      signal?.throwIfAborted();
       decCtx.clearRect(0, 0, 256, 256);
       decCtx.drawImage(bmp, 0, 0);
       const d = decCtx.getImageData(0, 0, 256, 256).data;
       const e = new Float32Array(65536);
       for (let i = 0; i < 65536; i++) e[i] = d[i*4] * 256 + d[i*4+1] + d[i*4+2] / 256 - 32768;
-      return repairDem(e, z, x, y);
-    }) : upsampleParent(z, x, y));     // tuile absente (hors ligne, au-delà du détail téléchargé)
+      return repairDem(e, z, x, y, signal);
+    }) : upsampleParent(z, x, y, signal));     // tuile absente (hors ligne, au-delà du détail téléchargé)
 }
 
 // Agrandit (interpolation bilinéaire) le quart de la tuile parente qui correspond à (z,x,y)
-async function upsampleParent(z, x, y) {
+async function upsampleParent(z, x, y, signal) {
   if (z <= 0) return null;
-  const par = await demTile(z - 1, x >> 1, y >> 1);
+  const par = await demTile(z - 1, x >> 1, y >> 1, signal);
   if (!par) return null;
   const ox = (x & 1) * 128, oy = (y & 1) * 128, e = new Float32Array(65536);
   for (let j = 0; j < 256; j++) {
@@ -989,8 +1003,8 @@ async function render(img) {
 }
 function parseZXY(url) { const [z, x, y] = url.split('://')[1].split('/').map(Number); return { z, x, y }; }
 
-async function slopeTile(z, x, y) {
-  const nb = await Promise.all([-1,0,1].flatMap(dy => [-1,0,1].map(dx => demTile(z, x+dx, y+dy))));
+async function slopeTile(z, x, y, signal) {
+  const nb = await Promise.all([-1,0,1].flatMap(dy => [-1,0,1].map(dx => demTile(z, x+dx, y+dy, signal))));
   const c = nb[4];
   if (!c) return emptyTile();
   // altitude au pixel (i,j) avec débordement sur les tuiles voisines -> pas de coutures
@@ -1019,8 +1033,8 @@ async function slopeTile(z, x, y) {
   return render(img);
 }
 
-async function hypsoTile(z, x, y) {
-  const e = await demTile(z, x, y);
+async function hypsoTile(z, x, y, signal) {
+  const e = await demTile(z, x, y, signal);
   if (!e) return emptyTile();
   const img = new ImageData(256, 256), d = img.data;
   // si l'échelle change pendant le calcul, on recommence : sinon la tuile garderait des couleurs contraires à la légende
@@ -1035,8 +1049,8 @@ async function hypsoTile(z, x, y) {
   }
 }
 
-maplibregl.addProtocol('slope', async (params) => { const { z, x, y } = parseZXY(params.url); return { data: await slopeTile(z, x, y) }; });
-maplibregl.addProtocol('hypso', async (params) => { const { z, x, y } = parseZXY(params.url); return { data: await hypsoTile(z, x, y) }; });
+maplibregl.addProtocol('slope', async (params, { signal }) => { const { z, x, y } = parseZXY(params.url); return { data: await slopeTile(z, x, y, signal) }; });
+maplibregl.addProtocol('hypso', async (params, { signal }) => { const { z, x, y } = parseZXY(params.url); return { data: await hypsoTile(z, x, y, signal) }; });
 
 /* ---------- Altitude / pente en un point ---------- */
 async function elevAt(lng, lat, z = 14) {
@@ -1113,6 +1127,35 @@ const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccur
                                              showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 14 } });
 map.addControl(geo, 'top-right');
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'top-left');
+
+/* En 3D, le relief plus fin attend la fin du zoom pour s'afficher : d'ici là, celui qui est déjà là suffit.
+   Il est téléchargé pendant le geste (demTile), pour être prêt dès qu'on lâche. Là où le niveau juste au-dessus
+   manque aussi, il s'affiche sans attendre. */
+function holdRelief() {
+  for (const id of ['demT', 'demH']) {
+    const tm = map.style.tileManagers[id], retain = tm._updateRetainedTiles;
+    let ahead = new Map();          // tuiles préparées d'avance -> de quoi y renoncer
+    tm._updateRetainedTiles = function (ideal, zoom) {
+      if (!map.terrain || !map.isZooming()) { ahead.clear(); return retain.call(this, ideal, zoom); }
+      const ready = t => (this.getTileByID(t.key) || this._outOfViewCache.getByKey(t.key))?.hasData();
+      const show = new Map(), next = new Map();
+      for (const t of ideal) {
+        let best = t;
+        for (let z = t.overscaledZ; z >= Math.max(0, t.overscaledZ - 1); z--) { const up = t.scaledTo(z); if (ready(up)) { best = up; break; } }
+        show.set(best.key, best);
+        if (best.key === t.key) continue;
+        let ctrl = ahead.get(t.key);
+        if (!ctrl) { ctrl = new AbortController(); demTile(t.canonical.z, t.canonical.x, t.canonical.y, ctrl.signal).catch(() => {}); }
+        next.set(t.key, ctrl);
+      }
+      ahead.forEach((ctrl, key) => { if (!next.has(key)) ctrl.abort(); });
+      ahead = next;
+      return retain.call(this, [...show.values()], zoom);
+    };
+  }
+  for (const end of ['zoomend', 'moveend']) map.on(end, () => { if (map.terrain) map._update(true); });
+}
+if (map.isStyleLoaded()) holdRelief(); else map.once('style.load', holdRelief);
 
 map.on('error', e => { if (!/indisponible|Failed to fetch|NetworkError|tuile/i.test(e?.error?.message || '')) console.error(e.error); });
 // Zones et tracés : dès que le style est prêt, sans attendre le chargement des fonds de carte
@@ -1325,7 +1368,7 @@ function labelDim() {
 function setView3D(on) {
   is3D = on; labelDim();
   if (is3D) {
-    map.setMaxPitch(85); map.touchPitch.enable();
+    map.setMaxPitch(75); map.touchPitch.enable();
     map.setTerrain({ source: 'demT', exaggeration: +$('exa').value });
     map.easeTo({ pitch: 60, duration: 800 });
   } else {
