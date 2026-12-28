@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-lWq66PODa9bD2WohnGgci/bwMFOCS+FiNhptVp/jyrU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-bjOOUchckrihc1bhgTVWmvi0mmN14w51YVKOvpQDwqQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -421,17 +421,22 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
   .bars { height:170px; margin-top:12px; touch-action:pan-y; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
-  #settings { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
-  #settings[hidden] { display:none; }
+  .modal { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
+  .modal[hidden] { display:none; }
   #blocked { position:absolute; left:12px; right:12px; bottom:calc(var(--dock) + 14px); z-index:9; max-width:460px; margin:0 auto; background:var(--page); color:var(--fg); border-radius:28px; padding:18px; box-shadow:0 12px 48px rgba(0,0,0,.4); }
   #blocked[hidden] { display:none; } #blocked b { font-size:19px; overflow-wrap:anywhere; } #blocked p { margin:8px 0 14px; } #blocked .row2 { display:flex; gap:10px; } #blocked .btn { flex:1; }
-  #settings .win { width:100%; max-width:460px; max-height:100%; overflow:auto; background:var(--page); border-radius:32px; padding:18px 18px 22px; box-shadow:0 12px 48px rgba(0,0,0,.4); }
-  #settings .sh { display:flex; align-items:center; } #settings h2 { flex:1; margin:0; font-size:28px; font-weight:680; letter-spacing:-.01em; } #settings h3 { font-size:17px; font-weight:650; margin:16px 0 10px; }
+  .modal .win { width:100%; max-width:460px; max-height:100%; overflow:auto; background:var(--page); border-radius:32px; padding:18px 18px 22px; box-shadow:0 12px 48px rgba(0,0,0,.4); }
+  .modal .sh { display:flex; align-items:center; } .modal h2 { flex:1; margin:0; font-size:28px; font-weight:680; letter-spacing:-.01em; } .modal h3 { font-size:17px; font-weight:650; margin:16px 0 10px; }
   #look { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; }
   #look button { border:0; background:none; padding:0; font:inherit; color:inherit; text-align:center; cursor:pointer; border-radius:24px; } #look b { display:block; font-size:17px; font-weight:650; margin-top:10px; } #look small { color:var(--muted); font-size:13px; }
   #look .mini { display:block; height:190px; border-radius:24px; overflow:hidden; position:relative; box-shadow:0 0 0 1px var(--line); } #look .on .mini { box-shadow:0 0 0 3px var(--page), 0 0 0 6px var(--accent); }
   #look .mini svg { display:block; width:100%; height:100%; --m1:#cfe0ea; --m2:#7d9079; --m3:#4f7358; --m4:#fff; } #look svg[data-look=crep] { --m1:#f7d9cf; --m2:#a59bc4; --m3:#6d6a98; }
   :root[data-theme=dark] #look svg { --m1:#1d3038; --m2:#41574c; --m3:#254334; } :root[data-theme=dark] #look svg[data-look=crep] { --m1:#2b3353; --m2:#4a4a6b; --m3:#2c3a4e; --m4:#ffd9cb; }
+
+  /* Fonds et détail d'une randonnée */
+  .lvls { background:var(--bg); border-radius:20px; overflow:hidden; } .lvls button { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:8px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+  .lvls button + button { border-top:1px solid var(--line); } .lvls span { flex:1; } .lvls small { color:var(--muted); font-size:14px; } .lvls i { width:18px; font-style:normal; font-weight:700; color:var(--accent); } .lvls button:disabled { opacity:.45; }
+  #trip .tot { margin:14px 0 10px; } #trip .btn { width:100%; padding:14px; font-size:16px; }
 
   /* Panorama : grandes images, contenu posé à même la page */
   :root[data-look=pano] .maplibregl-ctrl-top-right { top:calc(10px + var(--top)); right:12px; display:flex; gap:8px; }
@@ -683,7 +688,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   <div class="acts"><button class="btn ghost" id="planUndo">Retirer</button><button class="btn ghost" id="planLoop" aria-label="Revenir au départ">Boucler</button><button class="btn" id="planSave">Enregistrer</button></div>
 </div>
 <div id="photo" hidden role="dialog" aria-label="Photo"><div class="strip"></div><div class="bar top"><span class="count"></span><button id="photoX">Fermer</button></div><div class="bar low"><button id="photoShare">Partager</button><button id="photoDel">Supprimer</button></div></div>
-<div id="settings" hidden>
+<div id="settings" class="modal" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="sh"><h2 id="setT">Réglages</h2><button class="hb" id="setX" aria-label="Fermer les réglages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <h3>Style de l'appli</h3>
@@ -694,6 +699,20 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <h3>Mode</h3>
     <div class="seg" id="theme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button><button data-v="auto">Automatique</button></div>
     <p class="info">Automatique suit le mode clair ou sombre du téléphone.</p>
+  </div>
+</div>
+<div id="trip" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="tripT">
+    <div class="sh"><h2 id="tripT">Fonds et détail</h2><button class="hb" id="tripX" aria-label="Revenir au tracé"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="muted" id="tripName"></div>
+    <h3>Fonds de carte</h3>
+    <div class="row"><input type="checkbox" id="tripPlan"><label for="tripPlan">Plan IGN</label></div>
+    <div class="row"><input type="checkbox" id="tripOrtho"><label for="tripOrtho">Photos aériennes</label></div>
+    <div class="muted">Le relief est toujours compris : 3D, pentes et altitude.</div>
+    <h3>Détail</h3>
+    <div class="lvls" id="tripLvls"></div>
+    <div class="tot" id="tripSum" role="status"></div>
+    <button class="btn" id="tripGo">Préparer la sortie</button>
   </div>
 </div>
 <div id="blocked" role="alertdialog" aria-labelledby="blockedT" aria-describedby="blockedTxt" hidden><b id="blockedT"></b><p id="blockedTxt"></p>
@@ -2124,29 +2143,61 @@ function drawTrackDetail() {
 let prep = null;          // { id, step } pendant une préparation
 const fullZone = z => !z.missing && z.layers.includes('dem') && (z.layers.includes('plan') || z.layers.includes('ortho')) && z.maxZ >= 13;
 const mapReady = t => trackCoverage(t, zonesCache.filter(fullZone)) >= 0.999;
+const tripPick = new Map();                       // id du tracé -> { layers, maxZ } choisis dans la fenêtre
 function trackZone(t) {
-  const old = zonesCache.find(z => z.trk === t.id && z.missing);          // téléchargement interrompu : on le complète
-  if (old) return old;
+  const pick = tripPick.get(t.id), own = zonesCache.filter(z => z.trk === t.id), old = own.find(z => z.missing) || (pick && own[0]);
+  if (old) return pick ? { ...old, layers: ['plan', 'ortho', 'dem'].filter(l => old.layers.includes(l) || pick.layers.includes(l)), maxZ: Math.max(old.maxZ, pick.maxZ) } : old;      // on complète ce qui est déjà là
   const zone = { id: 'z' + Date.now(), name: t.name, trk: t.id, bbox: trackZoneBox(t), layers: ['plan', 'dem'], maxZ: 15, date: Date.now(), bytes: 0, missing: 0, rel: 2 };
+  if (pick) return { ...zone, ...pick };
   while (zone.maxZ > 13 && zoneEstimate(zone).n > 20000) zone.maxZ--;     // très long tracé : moins de détail plutôt qu'un téléchargement démesuré
   return zone;
 }
+// Ce qui manque encore pour le choix en cours
+function tripLeft(zone) {
+  const old = zonesCache.find(z => z.id === zone.id), all = zoneEstimate(zone);
+  if (!old) return all;
+  if (!old.missing && old.maxZ === zone.maxZ && old.layers.length === zone.layers.length) return { n: 0, bytes: 0 };
+  return { n: all.n, bytes: Math.max(0, all.bytes - (old.missing ? old.bytes : zoneEstimate(old).bytes)) };
+}
+const TRIP_LVLS = [[13, 'Vue d\'ensemble'], [14, 'Normal'], [15, 'Randonnée (conseillé)'], [16, 'Très détaillé'], [17, 'Maximum']];
+let trip = null;                                  // tracé dont la fenêtre est ouverte
+function showTrip(t) {
+  trip = t; $('trip').hidden = !t; ['page', 'tabs'].forEach(id => { $(id).inert = !!t; });
+  if (!t) { drawPrep(); $('trkDetail').querySelector('.pick')?.focus({ preventScroll: true }); return; }
+  if (!tripPick.has(t.id)) { const z = zonesCache.find(z => z.trk === t.id) || trackZone(t); tripPick.set(t.id, { layers: z.layers, maxZ: z.maxZ }); }
+  $('tripName').textContent = t.name; drawTrip(); $('trip').querySelector('.win').scrollTop = 0; $('tripX').focus({ preventScroll: true });
+}
+function drawTrip() {
+  const t = trip, pick = tripPick.get(t.id), old = zonesCache.find(z => z.trk === t.id), zone = trackZone(t), left = tripLeft(zone), big = left.n > MAX_TILES, bare = !pick.layers.some(l => l !== 'dem'), off = navigator.onLine === false;
+  [['tripPlan', 'plan'], ['tripOrtho', 'ortho']].forEach(([id, l]) => { const have = !!old?.layers.includes(l); $(id).checked = have || pick.layers.includes(l); $(id).disabled = have; });
+  $('tripLvls').innerHTML = TRIP_LVLS.map(([z, name]) => `<button data-z="${z}" aria-pressed="${z === zone.maxZ}"${old && z < old.maxZ ? ' disabled' : ''}><i>${z === zone.maxZ ? '✓' : ''}</i><span>${name}</span><small>${fmtMB(zoneEstimate({ ...zone, maxZ: z }).bytes)}</small></button>`).join('');
+  $('tripLvls').querySelectorAll('button').forEach(b => b.onclick = () => { pick.maxZ = +b.dataset.z; drawTrip(); $('tripLvls').querySelector(`[data-z="${pick.maxZ}"]`).focus({ preventScroll: true }); });
+  $('tripSum').innerHTML = bare ? 'Choisis au moins un fond de carte.' : big ? '<span style="color:var(--red)">Trop volumineux : choisis un détail plus bas.</span>'
+    : `${left.n ? `<b>Environ ${fmtMB(left.bytes)}</b> à télécharger.` : 'Ces cartes sont déjà sur ton téléphone.'}${old ? ' <span class="muted">Ce qui est déjà téléchargé est conservé.</span>' : ''}${off ? '<br>Pas de connexion : la préparation demande du réseau.' : ''}`;
+  $('tripGo').disabled = bare || big || off;
+}
+[['tripPlan', 'plan'], ['tripOrtho', 'ortho']].forEach(([id, l]) => { $(id).onchange = () => { const p = tripPick.get(trip.id); p.layers = ['plan', 'ortho', 'dem'].filter(k => k === l ? $(id).checked : p.layers.includes(k)); drawTrip(); }; });
+$('tripX').onclick = () => showTrip(null);
+$('trip').onclick = e => { if (e.target === $('trip')) showTrip(null); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && trip) showTrip(null); });
+$('tripGo').onclick = () => { const t = trip; showTrip(null); prepareTrip(t); };
 function drawPrep() {
   if (!detail || detail.kind !== 'track') return;
   const t = tracks.find(t => t.id === detail.id), box = $('trkDetail').querySelector('.prep'); if (!t || !box) return;
-  const map1 = mapReady(t), poi = !!t.pois, met = !!t.meteo && Date.now() - t.meteo.date < 24 * 3600e3, all = map1 && poi && met, zone = trackZone(t), tooBig = zoneEstimate(zone).n > MAX_TILES;
+  const map1 = mapReady(t), poi = !!t.pois, met = !!t.meteo && Date.now() - t.meteo.date < 24 * 3600e3, zone = trackZone(t), left = tripLeft(zone), more = tripPick.has(t.id) && left.n > 0, all = map1 && !more && poi && met, tooBig = left.n > MAX_TILES;
   const line = (ok, name, info) => `<div><i class="cov ${ok ? 'ok' : 'part'}">${ok ? '✓' : '○'}</i><span>${name} <span class="muted">${info}</span></span></div>`;
   const busy = prep?.id === t.id, part = trackCoverage(t, zonesCache.filter(fullZone));
   box.innerHTML = `<div class="head2 cov ${all ? 'ok' : ''}">${all ? 'Prêt pour le hors-ligne' : busy ? 'Préparation en cours…' : 'Pas encore prêt pour le hors-ligne'}</div>`
-    + line(map1, 'Carte et relief', map1 ? 'téléchargés' : tooBig ? 'tracé trop étendu : choisis une zone plus petite' : `${part > 0 ? `${Math.floor(part * 100)} % du tracé, ` : ''}environ ${fmtMB(zoneEstimate(zone).bytes)} à télécharger`)
+    + line(map1 && !more, 'Carte et relief', map1 && !more ? 'téléchargés' : tooBig ? 'trop volumineux : choisis un détail plus bas' : `${part > 0 && !map1 ? `${Math.floor(part * 100)} % du tracé, ` : ''}environ ${fmtMB(left.bytes)} à télécharger`)
     + line(poi, 'Points d\'intérêt', poi ? `${t.pois.length} trouvé${t.pois.length > 1 ? 's' : ''}` : 'à charger')
     + line(met, 'Météo', t.meteo ? `du ${new Date(t.meteo.date).toLocaleDateString('fr-FR')} à ${fmtClock(t.meteo.date)}` : 'à charger')
-    + `<div class="muted now">${busy ? esc(prep.step) : ''}</div><button class="btn big go1" style="width:100%">${all ? 'Actualiser la météo' : 'Préparer la sortie'}</button><button class="link pick" style="font-size:13px">Choisir les fonds et le détail</button>`;
+    + `<div class="muted now">${busy ? esc(prep.step) : ''}</div><button class="btn big go1" style="width:100%">${all ? 'Actualiser la météo' : 'Préparer la sortie'}</button><button class="link pick" style="font-size:13px">${busy && downloading ? 'Arrêter le téléchargement' : 'Choisir les fonds et le détail'}</button>`;
   const go = box.querySelector('.go1');
-  go.disabled = !!prep || (!!downloading && !map1) || navigator.onLine === false;
+  go.disabled = !!prep || (!!downloading && (!map1 || more)) || navigator.onLine === false;
   if (navigator.onLine === false && !busy) box.querySelector('.now').textContent = 'Pas de connexion : la préparation demande du réseau.';
   go.onclick = () => prepareTrip(t);
-  box.querySelector('.pick').onclick = () => prepareZone(trackZoneBox(t), t.name); box.querySelector('.pick').disabled = !!downloading || !!prep;
+  const pick = box.querySelector('.pick');
+  pick.onclick = () => { if (busy && downloading) downloading.stop = true; else showTrip(t); }; pick.disabled = busy ? !downloading : !!downloading || !!prep;
 }
 function prepStep(text) { if (!prep) return; prep.step = text; const el = detail?.id === prep.id && $('trkDetail').querySelector('.prep .now'); if (el) el.textContent = text; }
 async function prepareTrip(t) {
@@ -2157,13 +2208,15 @@ async function prepareTrip(t) {
     prepStep('Météo…'); await loadWeather(t, true).catch(() => {});
     prepStep('Noms des sommets…'); flyPeaksLoad(t);
     prepStep('Points d\'intérêt…'); if (!t.pois) { poiState.delete(t.id); loadPois(t); await poiQueue; }
-    if (!mapReady(t) && tracks.includes(t)) {
-      const zone = trackZone(t);
-      if (zoneEstimate(zone).n <= MAX_TILES) { prepStep('Carte et relief…'); await downloadZone(zone, zone.layers, false); }
+    const zone = trackZone(t), left = tripLeft(zone);
+    if (tracks.includes(t) && (tripPick.has(t.id) ? left.n : !mapReady(t)) && left.n <= MAX_TILES) {
+      // zone agrandie : notée incomplète jusqu'à la fin, pour pouvoir reprendre après une coupure
+      if (zonesCache.some(z => z.id === zone.id)) { await saveZone(zone.id, { layers: zone.layers, maxZ: zone.maxZ, missing: zone.missing || 1 }); await renderZones(); }
+      prepStep('Carte et relief…'); const job = downloadZone(zone, zone.layers, false); drawPrep(); await job;
     }
   } finally { prep = null; }
   if (detail?.id === t.id) drawTrackDetail();
-  const ready = mapReady(t) && t.pois && t.meteo && Date.now() - t.meteo.date < 24 * 3600e3;
+  const ready = mapReady(t) && !(tripPick.has(t.id) && tripLeft(trackZone(t)).n) && t.pois && t.meteo && Date.now() - t.meteo.date < 24 * 3600e3;
   toast(ready ? `« ${t.name} » est prêt pour le hors-ligne.` : 'La préparation est incomplète : la fiche du tracé montre ce qui manque.');
 }
 
@@ -4101,23 +4154,20 @@ function updateEstimate() {
   $('offEst').innerHTML = `Zone d'environ ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ${n.toLocaleString('fr-FR')} tuiles · <b>≈ ${fmtMB(bytes)}</b>` +
     (tooBig ? `<br><span style="color:var(--red)">Trop grand : zoome sur une zone plus petite ou baisse le niveau de détail.</span>` : '');
   $('offGo').disabled = tooBig;
-  $('offAdjust').textContent = previewFixed ? 'Voir la zone sur la carte' : 'Ajuster la zone sur la carte';
+  $('offAdjust').textContent = 'Ajuster la zone sur la carte';
   $('zoneBarTxt').innerHTML = `<b>Zone à télécharger</b> · ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ` +
     (tooBig ? '<span style="color:var(--red)">trop grande</span>' : `≈ ${fmtMB(bytes)}`) +
-    (previewFixed ? '' : '<br><span class="muted">Déplace ou zoome la carte pour changer la zone.</span>');
+    '<br><span class="muted">Déplace ou zoome la carte pour changer la zone.</span>';
 }
 // Visible seulement sur la carte, tant que la zone n'est ni téléchargée ni annulée
 function updateZoneBar() { $('zoneBar').hidden = currentTab !== 'map' || !previewBox || !!downloading; }
-let previewFixed = false;     // true : zone calée sur un tracé, elle ne suit plus la vue
-function prepareZone(box, name) {
+function prepareZone() {
   if (downloading) { toast('Un téléchargement est déjà en cours.'); return; }
   if (!follow) closeProfile();
   showTab('zones');
-  previewFixed = !!box;
-  previewBox = box || viewBBox();
-  $('offName').value = name || 'Zone du ' + new Date().toLocaleDateString('fr-FR');
+  previewBox = viewBBox();
+  $('offName').value = 'Zone du ' + new Date().toLocaleDateString('fr-FR');
   $('offForm').style.display = 'block'; $('offPrep').style.display = 'none';
-  if (box) { const [w, s, e, n] = box; map.fitBounds([[w, s], [e, n]], { padding: 30, ...keepView(), duration: 1200 }); }
   $('offForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   updateEstimate(); renderZones();
 }
@@ -4130,10 +4180,10 @@ function trackZoneBox(t) {
 $('offPrep').onclick = () => prepareZone();
 $('offAdjust').onclick = $('zoneBarGo').onclick = () => showTab(currentTab === 'map' ? 'zones' : 'map');
 $('zoneBarNo').onclick = () => $('offCancel').onclick();
-// Si on bouge la carte pendant la préparation, la zone suit la vue (sauf zone calée sur un tracé)
-map.on('moveend', () => { if (previewBox && !previewFixed && !downloading && $('offForm').style.display === 'block') { previewBox = viewBBox(); updateEstimate(); renderZones(); } });
+// Si on bouge la carte pendant la préparation, la zone suit la vue
+map.on('moveend', () => { if (previewBox && !downloading && $('offForm').style.display === 'block') { previewBox = viewBBox(); updateEstimate(); renderZones(); } });
 ['offPlan', 'offOrtho', 'offZ'].forEach(id => $(id).addEventListener('change', updateEstimate));
-$('offCancel').onclick = () => { previewBox = null; previewFixed = false; $('offForm').style.display = 'none'; $('offPrep').style.display = 'block'; updateZoneBar(); renderZones(); };
+$('offCancel').onclick = () => { previewBox = null; $('offForm').style.display = 'none'; $('offPrep').style.display = 'block'; updateZoneBar(); renderZones(); };
 $('offShow').onchange = renderZones;
 
 $('offGo').onclick = () => {
@@ -4220,7 +4270,7 @@ async function downloadZone(zone, layers, refresh) {
     : failed ? `Terminé, mais ${fmtN(failed)} tuiles n'ont pas pu être téléchargées.` : `Terminé : « ${zone.name} » est ${refresh ? 'à jour' : 'disponible hors ligne'}.`;
   $('offStop').style.display = 'none';
   setTimeout(() => { if (!downloading) $('offProg').style.display = 'none'; }, 6000);
-  if (isNew) { previewBox = null; previewFixed = false; $('offPrep').style.display = 'block'; }
+  if (isNew) { previewBox = null; $('offPrep').style.display = 'block'; }
   await renderZones();
   if (detail && detail.kind === 'track') drawPage();
 }
