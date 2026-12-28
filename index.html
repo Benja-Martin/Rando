@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-w8OzGL/AKbhlXR6yU5k+1N8lsh6GO8GNKKrDkIWWozU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-PMvVnqaYG1GcyBSy5JZXrOLvdN4ve03ZNSKOtZsVDjk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -436,6 +436,12 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #look .mini { display:block; height:190px; border-radius:24px; overflow:hidden; position:relative; box-shadow:0 0 0 1px var(--line); } #look .on .mini { box-shadow:0 0 0 3px var(--page), 0 0 0 6px var(--accent); }
   #look .mini svg { display:block; width:100%; height:100%; --m1:#cfe0ea; --m2:#7d9079; --m3:#4f7358; --m4:#fff; } #look svg[data-look=crep] { --m1:#f7d9cf; --m2:#a59bc4; --m3:#6d6a98; }
   :root[data-theme=dark] #look svg { --m1:#1d3038; --m2:#41574c; --m3:#254334; } :root[data-theme=dark] #look svg[data-look=crep] { --m1:#2b3353; --m2:#4a4a6b; --m3:#2c3a4e; --m4:#ffd9cb; }
+
+  /* Glisser une ligne vers la gauche : la poubelle entre par la droite */
+  .item { position:relative; touch-action:pan-y; --sw:0px; user-select:none; -webkit-user-select:none; } .item > .shot, .item > .ln { transform:translateX(var(--sw)); transition:transform .2s; }
+  .item > .trash { position:absolute; top:0; right:0; bottom:0; width:84px; padding:0; border:0; background:var(--del); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; visibility:hidden; transform:translateX(calc(84px + var(--sw))); transition:transform .2s, visibility .2s; }
+  .item.slid > .trash { visibility:visible; } .item.sliding > * { transition:none; } .trash:disabled { opacity:.6; } :root { --del:#c40000; }
+  @media (prefers-reduced-motion:reduce) { .item > * { transition:none !important; } }
 
   /* Plan de marche */
   .wkf { display:grid; grid-template-columns:1.25fr 1fr 1.1fr; gap:8px; } .wkf label { font-size:13px; color:var(--muted); min-width:0; } .wkf input, .wkf select { display:block; width:100%; min-width:0; height:44px; margin-top:4px; padding:8px 10px; font-size:15px; -webkit-appearance:none; appearance:none; }
@@ -1487,6 +1493,33 @@ function confirmBtn(btn, label, onYes) {
     clearTimeout(timer); timer = null; btn.textContent = label; onYes();
   };
 }
+/* Glisser une ligne vers la gauche montre la poubelle ; seul un appui dessus supprime */
+let swiped = null;        // referme la ligne ouverte
+function swipeRow(li, name, onDelete) {
+  const W = 84, bin = document.createElement('button'); let from = null, x = 0, open = false, moved = false;
+  bin.className = 'trash'; bin.setAttribute('aria-label', `Supprimer ${name}`);
+  bin.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/></svg>';
+  li.appendChild(bin);
+  const close = () => set(false);
+  const set = on => { open = on; x = on ? -W : 0; li.classList.remove('sliding'); li.classList.toggle('slid', on); li.style.setProperty('--sw', x + 'px'); if (on) swiped = close; else if (swiped === close) swiped = null; };
+  bin.onclick = () => { bin.disabled = true; Promise.resolve(onDelete()).finally(() => { bin.disabled = false; if (li.isConnected) close(); }); };
+  li.addEventListener('pointerdown', e => { moved = false; if (!e.isPrimary || e.button || e.target.closest('.grip, .trash')) return; from = { x: e.clientX, y: e.clientY, at: x, id: e.pointerId, on: false }; });
+  li.addEventListener('pointermove', e => {
+    if (!from || e.pointerId !== from.id) return;
+    const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    if (!from.on) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx) || (dx > 0 && !open)) { from = null; return; }       // défilement de la page
+      from.on = moved = true; if (swiped && swiped !== close) swiped(); try { li.setPointerCapture(e.pointerId); } catch (err) {} li.classList.add('slid', 'sliding');
+    }
+    const raw = from.at + dx; x = Math.min(0, raw < -W ? -W + (raw + W) / 4 : raw); li.style.setProperty('--sw', x + 'px');
+  });
+  const end = e => { if (!from || e.pointerId !== from.id) return; const f = from; from = null; if (f.on) set(e.type === 'pointerup' ? (f.at ? x < -W * 0.7 : x < -W * 0.35) : open); };
+  li.addEventListener('pointerup', end); li.addEventListener('pointercancel', end);
+  // après un glissé, ou sur une ligne ouverte, l'appui referme au lieu d'ouvrir la fiche
+  li.addEventListener('click', e => { if (e.target.closest('.trash') || (!moved && !open)) return; e.stopPropagation(); e.preventDefault(); if (!moved) close(); moved = false; }, true);
+}
+document.addEventListener('pointerdown', e => { if (swiped && !e.target.closest('.item.slid')) swiped(); });
 function showLayers(on) { $('layers').hidden = !on; layBtn.setAttribute('aria-expanded', on); }
 layBtn.onclick = () => showLayers($('layers').hidden);
 $('layersX').onclick = () => showLayers(false);
@@ -2070,7 +2103,7 @@ function renderTracks() {
                 dist: (a, b) => a.t.dist - b.t.dist, up: (a, b) => a.t.up - b.t.up }[trkSort];
   if (cmp) view.sort(cmp);
   const canReorder = !cmp && !q && !trkFilter && tracks.length > 1;
-  $('gpxhint').textContent = canReorder ? 'Glisse un tracé par sa poignée pour changer l\'ordre. Le premier est dessiné au-dessus des autres.' : '';
+  $('gpxhint').textContent = (tracks.length ? 'Glisse un tracé vers la gauche pour le supprimer. ' : '') + (canReorder ? 'Glisse-le par sa poignée pour changer l\'ordre : le premier est dessiné au-dessus des autres.' : '');
   drawStatLink();
   view.forEach(({ t, i }) => {
     const li = document.createElement('div');
@@ -2081,6 +2114,7 @@ function renderTracks() {
     li.querySelector('b').textContent = t.name;
     li.querySelector('.go').onclick = li.querySelector('.shot').onclick = () => openDetail('track', t.id);
     li.querySelector('.eye').onclick = () => { setTrackVisible(t, !t.visible); renderTracks(); saveTracks(); };
+    swipeRow(li, t.name, () => { removeTrack(tracks.indexOf(t)); toast('Tracé supprimé.', 3000); });
     if (canReorder) dragRow(li, i);
     list.appendChild(li);
   });
@@ -4253,8 +4287,10 @@ async function renderZones() {
     el.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(zone, 'wide')}</button><div class="ln"><button class="go"><b></b><span>${zoneLayers(zone)} · ${fmtMB(zone.bytes)}${zone.missing ? ' · <span class="cov part">incomplète</span>' : ''}</span></button>${zone.missing ? '<span class="chev" aria-hidden="true">›</span>' : '<span class="ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Zone complète"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span>'}</div>`;
     el.querySelector('b').textContent = zone.name;
     el.querySelector('.go').onclick = el.querySelector('.shot').onclick = () => openDetail('zone', zone.id);
+    swipeRow(el, zone.name, () => { if (downloading) { toast('Attends la fin du téléchargement pour supprimer une zone.'); return; } return deleteZone(zone).then(() => toast('Zone supprimée.', 3000)); });
     list.appendChild(el);
   });
+  if (zonesCache.length) list.insertAdjacentHTML('beforeend', '<p class="muted">Glisse une zone vers la gauche pour la supprimer.</p>');
   watchShots(list);
   renderTracks();
   showQuota();
