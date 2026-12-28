@@ -2,7 +2,8 @@
 
 Carte de randonnée installable sur téléphone : relief 3D, pentes et altitude en couleurs,
 tracés GPX avec profil altimétrique, survol 3D animé sur les photos aériennes, suivi pendant la rando et météo, points d'intérêt,
-zones téléchargeables pour un usage hors ligne.
+zones téléchargeables pour un usage hors ligne, création d'itinéraire le long des sentiers, noms des sommets en 3D,
+photos et statistiques des randos, vidéo du survol.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
@@ -18,5 +19,8 @@ Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI), Terrain Tiles 
 © contributeurs OpenStreetMap, OpenTopoMap, Waymarked Trails.
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours), ou BD TOPO de l'IGN s'il ne répond pas ;
 une version simplifiée du tracé, ou le cadre de la zone affichée, est envoyée à ces services.
+Itinéraires : calcul à pied de la Géoplateforme de l'IGN ; les points placés sur la carte lui sont envoyés.
+Sommets : noms de la BD TOPO de l'IGN, altitudes d'OpenStreetMap ; le cadre de la vue 3D ou du tracé est envoyé à ces services.
+Photos : réduites puis gardées sur l'appareil, jamais envoyées, et absentes de la sauvegarde.
 Météo : Open-Meteo (CC BY 4.0), modèles de Météo-France ; les coordonnées du départ et du point haut du tracé lui sont envoyées.
 MapLibre GL JS : licence BSD-3-Clause.

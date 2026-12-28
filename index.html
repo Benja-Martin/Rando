@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCRT0wzkzJAFMnt1ePCa0MITlR1PuDDjo7XCh6r+odQ=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-IyrssgcyJ4QVONbAJsr3VooFaUmlkdgxRvcUjsVpmRE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCRT0wzkzJAFMnt1ePCa0MITlR1PuDDjo7XCh6r+odQ=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-JR3S3kkZ4k7QK0gWNODN+lxaBuUbJjk26FASFIhW6Dc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -372,6 +372,34 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   #flyPlay { flex:none; width:52px; height:52px; border:0; border-radius:26px; background:var(--accent); color:var(--on); display:flex; align-items:center; justify-content:center; cursor:pointer; }
   #flySpeed, #flyBack { flex:none; min-width:58px; height:44px; border:0; border-radius:22px; padding:0 14px; background:var(--bg2); color:var(--fg); font:inherit; font-weight:600; cursor:pointer; }
   #flyMsg { flex:1; min-width:0; font-size:13px; color:var(--muted); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  /* Survol : réglages ajoutés, enregistrement en vidéo */
+  #flyMsg:empty { display:none; } #flyTop #flyMsg { margin-top:6px; padding-right:8px; -webkit-line-clamp:1; }
+  #flyBot .fc .sp { flex:1; } .flyi { flex:none; width:48px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .flyi[aria-pressed=true] { background:var(--tint); color:var(--accent); } #flyVid { color:var(--fg); }
+  #flyRec { bottom:var(--tabgap); padding:16px; } #flyRec[hidden] { display:none; } #flyRec b { font-size:17px; } #flyRec progress { width:100%; margin:10px 0; accent-color:var(--accent); }
+  #flyRec .btn { width:100%; margin-top:8px; } #flyRec video { display:block; margin:10px auto 4px; max-height:52vh; max-width:100%; border-radius:16px; background:#000; }
+  #fly.rec #flyTop, #fly.rec #flyBot, #fly.rec #flyTouch { visibility:hidden; }
+  /* Création d'itinéraire */
+  .drawing #tabs, .drawing #prof, .drawing #legend, .drawing #zoneBar { visibility:hidden; }
+  .drawing .maplibregl-ctrl-bottom-right, .drawing .maplibregl-ctrl-bottom-left { bottom:var(--planh, 240px); }
+  #plan { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  #plan[hidden] { display:none; } #plan .fh { display:flex; align-items:center; gap:8px; } #plan .fh b { flex:1; font-size:19px; font-weight:650; } #plan .fh button { width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; margin-right:-6px; }
+  #planMsg { font-size:13px; color:var(--muted); margin:8px 0; min-height:18px; } #planMsg.warn { color:var(--amber); } #plan .acts { display:flex; gap:8px; margin-top:10px; } #plan .acts .btn { flex:1; padding:12px 8px; }
+  .wp { width:26px; height:26px; border-radius:50%; background:#fff; border:3px solid #ff5a00; color:#13201a; font:650 12px/20px Rando, system-ui, sans-serif; text-align:center; box-shadow:0 1px 5px rgba(0,0,0,.45); cursor:grab; touch-action:none; }
+  .wp::before { content:''; position:absolute; inset:-9px; border-radius:50%; } .wp.end { background:#ff5a00; color:#fff; }
+  #page .newr { margin:8px 0 12px; } .seg[hidden] { display:none; }
+  /* Photos d'une rando */
+  .phg { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; } .phg button { position:relative; aspect-ratio:1; border:0; padding:0; border-radius:14px; overflow:hidden; background:var(--bg2); cursor:pointer; } .phg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .phg .addp { color:var(--accent); background:var(--tint); font-size:30px; font-weight:400; }
+  #photo { position:fixed; inset:0; z-index:12; background:#000; color:#fff; } #photo[hidden] { display:none; }
+  #photo .strip { position:absolute; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; touch-action:pan-x; } #photo .strip > div { flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; } #photo img { max-width:100%; max-height:100%; object-fit:contain; }
+  #photo .bar { position:absolute; left:0; right:0; display:flex; gap:10px; align-items:center; padding:12px 16px; } #photo .top { top:var(--top); justify-content:space-between; } #photo .low { bottom:var(--tabgap); justify-content:center; }
+  #photo button { border:0; border-radius:22px; height:44px; padding:0 18px; background:rgba(40,44,42,.82); color:#fff; font:inherit; font-weight:600; cursor:pointer; } #photo .count { background:rgba(40,44,42,.82); border-radius:16px; padding:5px 12px; font-size:14px; }
+  /* Statistiques */
+  .stl { display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:24px; background:var(--bg); box-shadow:var(--card); color:inherit; font:inherit; text-align:left; padding:14px 16px; margin:0 0 12px; cursor:pointer; } .stl span { flex:1; min-width:0; } .stl b { display:block; font-size:16px; font-weight:600; } .stl small { color:var(--muted); font-size:13px; } .stl svg { flex:none; color:var(--accent); } .stl i { font-style:normal; color:var(--grip); font-size:22px; }
+  .stl[hidden] { display:none; } #statsView .chips { margin:4px 0 0; } #statsView .chips .btn { padding:8px 16px; } #statsView .chips .btn:not(.on) { background:var(--bg); color:var(--fg); }
+  .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
+  .bars { height:170px; margin-top:12px; touch-action:pan-y; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
   .sheet .flyb { flex:none; height:38px; border:0; border-radius:19px; padding:0 14px 0 11px; background:var(--tint); color:var(--accent); font:inherit; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
   #prof.mini .flyb { display:none; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
@@ -524,6 +552,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
 
     <div class="sec">
       <label class="t">Vue 3D</label>
+      <div class="row"><input type="checkbox" id="peaksOn"><label for="peaksOn">Noms des sommets</label></div>
       <div class="row"><span class="muted">Relief ×</span><input type="range" id="exa" min="1" max="2.5" step="0.1" value="1.3"><span id="exav" class="muted">1.3</span></div>
       <div class="muted">Le bouton 2D/3D et la boussole sont sur la carte. En 3D, glisse deux doigts vers le haut ou le bas pour incliner la vue (clic droit + glisser sur ordinateur).</div>
     </div>
@@ -559,6 +588,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
     <div class="tab" id="tab-tracks" hidden>
       <div id="trkListView">
         <div id="gpxerr"></div>
+        <button class="btn big newr" id="newRoute">Créer un itinéraire</button>
+        <button class="stl" id="statLink" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b>Statistiques</b><small></small></span><i aria-hidden="true">›</i></button>
         <input type="text" id="trkQ" placeholder="Rechercher un tracé…" aria-label="Rechercher un tracé">
         <div class="seg" id="trkFilter" hidden><button data-v="">Tous</button><button data-v="todo">À faire</button><button data-v="done">Faites</button></div>
         <div id="gpxinfo"></div>
@@ -566,6 +597,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
       </div>
       <div id="trkDetail" hidden></div>
       <div id="paceView" class="pace" hidden></div>
+      <div id="statsView" hidden></div>
     </div>
     <div class="tab" id="tab-sos" hidden>
       <div id="sosPos" role="status"></div>
@@ -618,12 +650,21 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
 </div>
 <div id="fly" hidden role="dialog" aria-label="Survol 3D du tracé">
   <div id="flyTouch"></div>
-  <div id="flyTop" class="panel"><div class="fh"><b class="n" id="flyName"></b><button id="flyX" aria-label="Quitter le survol">×</button></div><div class="tiles" id="flyTiles"></div></div>
+  <div id="flyTop" class="panel"><div class="fh"><b class="n" id="flyName"></b><button id="flyX" aria-label="Quitter le survol">×</button></div><div class="tiles" id="flyTiles"></div><div id="flyMsg" role="status"></div></div>
   <div id="flyBot" class="panel">
     <div id="flyChart" tabindex="0" role="slider" aria-label="Avancement du survol" aria-valuemin="0" aria-valuemax="100"></div>
-    <div class="fc"><button id="flyPlay"></button><button id="flySpeed"></button><span id="flyMsg" role="status"></span><button id="flyBack" hidden>Recentrer</button></div>
+    <div class="fc"><button id="flyPlay"></button><button id="flySpeed"></button><button class="flyi" id="flyPeaks" aria-label="Noms des sommets"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20 9 8l4 6.5 2.5-3.5L22 20z"/><path d="M6.5 4h5"/></svg></button><button class="flyi" id="flyVid" aria-label="Créer une vidéo du survol"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 11 6-3.5v9l-6-3.5"/></svg></button><span class="sp"></span><button id="flyBack" hidden>Recentrer</button></div>
   </div>
+  <div id="flyRec" class="panel" hidden></div>
 </div>
+<div id="plan" hidden role="region" aria-labelledby="planTitle">
+  <div class="fh"><b id="planTitle"></b><button id="planX" aria-label="Quitter la création">×</button></div>
+  <div class="tiles" id="planTiles"></div>
+  <div id="planMsg" role="status"></div>
+  <div class="seg" id="planMode"><button data-v="path">Suivre les sentiers</button><button data-v="line">Ligne droite</button></div>
+  <div class="acts"><button class="btn ghost" id="planUndo">Retirer</button><button class="btn ghost" id="planLoop" aria-label="Revenir au départ">Boucler</button><button class="btn" id="planSave">Enregistrer</button></div>
+</div>
+<div id="photo" hidden role="dialog" aria-label="Photo"><div class="strip"></div><div class="bar top"><span class="count"></span><button id="photoX">Fermer</button></div><div class="bar low"><button id="photoShare">Partager</button><button id="photoDel">Supprimer</button></div></div>
 <div id="settings" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="sh"><h2 id="setT">Réglages</h2><button class="hb" id="setX" aria-label="Fermer les réglages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1203,7 +1244,7 @@ function initData() {
     'fill-color': ['case', ['get', 'preview'], '#ff7a00', '#2f6b4f'], 'fill-opacity': ['case', ['get', 'preview'], 0.15, 0.05] } });
   map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: {
     'line-color': ['case', ['get', 'preview'], '#ff7a00', '#2f6b4f'], 'line-width': 2, 'line-dasharray': [3, 2] } });
-  addPoiLayer();
+  addPeakLayer(); addPoiLayer();
   dropIgnSlopes().catch(() => {}).then(renderZones).then(restoreTracks);
 }
 if (map.isStyleLoaded()) initData(); else map.once('style.load', initData);
@@ -1225,6 +1266,7 @@ const vis = (id, on) => { map.setLayoutProperty(id, 'visibility', on ? 'visible'
 const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne', sos: 'Urgence' };
 let currentTab = 'map';
 function showTab(name) {
+  if (draw && name !== 'map') { toast('Enregistre ou ferme d\'abord ton itinéraire.'); return; }
   const onMap = name === 'map';
   currentTab = name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -1248,19 +1290,19 @@ function openDetail(kind, id) {
   drawPage(); $('page').scrollTop = 0;
 }
 function closeDetail() { detail = null; drawPage(); $('page').scrollTop = listScroll; }
-$('pageBack').onclick = () => { if (detail?.from) openDetail('track', detail.from); else closeDetail(); };
+$('pageBack').onclick = () => { if (detail?.from) openDetail('track', detail.from); else if (detail?.back) openDetail(detail.back); else closeDetail(); };
 function drawPage() {
   if (currentTab === 'map') { dropMiniMap(); return; }
   const onTracks = currentTab === 'tracks';
-  $('pageTitle').textContent = detail ? ({ track: 'Tracé', zone: 'Zone', pace: 'Mon rythme' })[detail.kind] : PAGE_TITLES[currentTab];
+  $('pageTitle').textContent = detail ? ({ track: 'Tracé', zone: 'Zone', pace: 'Mon rythme', stats: 'Statistiques' })[detail.kind] : PAGE_TITLES[currentTab];
   $('pageBack').hidden = !detail; $('pageSet').hidden = !!detail; $('page').classList.toggle('over', detail?.kind === 'track');
   $('trkMore').hidden = $('gpxAdd').hidden = !onTracks || !!detail;
   if (onTracks && !detail && !tracks.length) $('trkMore').hidden = true;
   showMenu(false);
   $('trkListView').hidden = $('zoneListView').hidden = !!detail;
-  $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('paceView').hidden = !detail || detail.kind !== 'pace'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
+  $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('paceView').hidden = !detail || detail.kind !== 'pace'; $('statsView').hidden = !detail || detail.kind !== 'stats'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
   if (!detail || detail.kind !== 'zone') dropMiniMap();
-  if (detail) ({ track: drawTrackDetail, zone: drawZoneDetail, pace: drawPace })[detail.kind]();
+  if (detail) ({ track: drawTrackDetail, zone: drawZoneDetail, pace: drawPace, stats: drawStats })[detail.kind]();
 }
 function showMenu(on) { $('trkMenu').hidden = !on; $('trkMore').setAttribute('aria-expanded', on); }
 $('trkMore').onclick = () => showMenu($('trkMenu').hidden);
@@ -1403,7 +1445,7 @@ function labelDim() {
   dimBtn.setAttribute('aria-label', dimBtn.title);
 }
 function setView3D(on) {
-  is3D = on; labelDim();
+  is3D = on; labelDim(); showPeaks();
   if (is3D) {
     map.setMaxPitch(75); map.touchPitch.enable();
     map.setTerrain({ source: 'demT', exaggeration: +$('exa').value });
@@ -1628,7 +1670,7 @@ function gpxText(t) {
 async function saveBackup() {
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log, via }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, via, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
   if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
 }
 // Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
@@ -1646,6 +1688,7 @@ async function restoreBackup(file) {
     t.wpts = placeWpts((Array.isArray(r.wpts) ? r.wpts : []).filter(w => w && isPt(w.c)).map(w => ({ c: w.c, name: String(w.name || 'Repère'), note: String(w.note || ''), ele: Number.isFinite(w.ele) ? w.ele : null })), t);
     if (Array.isArray(r.stops)) t.stops = r.stops.filter(d => Number.isFinite(d) && d > 0 && d < geom(t).total).sort((a, b) => a - b);
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
+    if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
     addTrackLayers(t); tracks.push(t);
   });
   if (data.pace) setPace(data.pace);
@@ -1755,7 +1798,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -1813,7 +1856,7 @@ function removeTrack(i) {
   if (prof && prof.t === t) closeProfile();
   map.removeLayer(t.id); map.removeLayer(t.id + '-casing'); map.removeSource(t.id);
   idb('tracks', 'readwrite', s => s.delete(t.id)).catch(() => {});
-  dropShots(t.id); renderTracks(); saveTracks();
+  dropShots(t.id); dropPhotos(t.id); renderTracks(); saveTracks();
 }
 
 const norm = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -1843,6 +1886,7 @@ function renderTracks() {
   if (cmp) view.sort(cmp);
   const canReorder = !cmp && !q && !trkFilter && tracks.length > 1;
   $('gpxhint').textContent = canReorder ? 'Glisse un tracé par sa poignée pour changer l\'ordre. Le premier est dessiné au-dessus des autres.' : '';
+  drawStatLink();
   view.forEach(({ t, i }) => {
     const li = document.createElement('div');
     li.className = 'item' + (t.visible ? '' : ' off') + (newIds.includes(t.id) ? ' new' : '');
@@ -1856,7 +1900,7 @@ function renderTracks() {
     list.appendChild(li);
   });
   watchShots(list);
-  if (!tracks.length) list.innerHTML = '<p class="empty">Aucun tracé pour le moment.<br>Touche + pour importer un fichier GPX.</p>';
+  if (!tracks.length) list.innerHTML = '<p class="empty">Aucun tracé pour le moment.<br>Crée un itinéraire sur la carte, ou touche + pour importer un fichier GPX.</p>';
   else if (!view.length) list.innerHTML = '<p class="empty">Aucun tracé ne correspond.</p>';
 }
 // Réordonner au doigt ou à la souris : la ligne suit le doigt, l'ordre est enregistré au relâchement
@@ -1894,15 +1938,16 @@ function drawTrackDetail() {
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
     <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div></div>
     <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
-      <dt>Importé le</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
+      <dt>${t.via ? 'Créé le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
+    <div class="sec"><label class="t">Photos</label><div class="phs"></div></div>
     <div class="sec"><label class="t">Hors ligne</label><div class="prep"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
     <div class="sec"><label class="t">Étapes</label><div class="stg"></div></div>
     <div class="sec"><label class="t">Carnet</label><div class="seg log"><button data-v="">Aucun</button><button data-v="todo">À faire</button><button data-v="done">Faite</button></div>
       <div class="row day0"><label for="logDay" class="muted">Date</label><input type="date" id="logDay"></div><textarea id="logNote" placeholder="Mes notes sur cette rando" aria-label="Notes"></textarea></div>
-    <div class="sec"><button class="btn ghost big rev">Inverser le sens</button><button class="btn ghost big gpx">Partager en GPX</button></div>
+    <div class="sec">${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}<button class="btn ghost big rev">Inverser le sens</button><button class="btn ghost big gpx">Partager en GPX</button></div>
     <div class="sec"><label class="t">Couleur</label><div class="swatches"></div></div>
     <div class="sec"><button class="btn del big"></button></div>`;
   const q = c => box.querySelector(c);
@@ -1920,7 +1965,8 @@ function drawTrackDetail() {
     reverseTrack(t); d.at = null; drawTrackDetail(); $('page').scrollTop = 0;
     toast('Sens inversé : profil, étapes et suivi partent maintenant de l\'autre bout.', 4000);
   };
-  drawPrep(); drawStages(t); drawLog(t);
+  drawPrep(); drawStages(t); drawLog(t); drawPhotos(t);
+  if (t.via) q('.edit').onclick = () => startDraw(t);
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
     const b = document.createElement('button'); b.style.background = c; b.className = c === t.color ? 'on' : '';
@@ -1988,6 +2034,7 @@ async function prepareTrip(t) {
   try {
     prepStep('Altitudes du tracé…'); await ensureEles(t);
     prepStep('Météo…'); await loadWeather(t, true).catch(() => {});
+    prepStep('Noms des sommets…'); flyPeaksLoad(t);
     prepStep('Points d\'intérêt…'); if (!t.pois) { poiState.delete(t.id); loadPois(t); await poiQueue; }
     if (!mapReady(t) && tracks.includes(t)) {
       const zone = trackZone(t);
@@ -2008,6 +2055,10 @@ function reverseTrack(t) {
   [t.up, t.down] = [t.down, t.up];
   (t.wpts || []).forEach(flip);
   if (t.pois) { t.pois.forEach(flip); t.pois.sort((a, b) => a.at[0] - b.at[0]); }
+  if (t.via) {                       // le mode de chaque tronçon est porté par son point d'arrivée
+    const n = t.coords.length - 1, v = t.via;
+    t.via = v.map((p, k) => { const next = v[v.length - k]; return { ...v[v.length - 1 - k], i: n - v[v.length - 1 - k].i, line: !!next?.line, miss: !!next?.miss }; });
+  }
   if (t.stops) t.stops = t.stops.map(d => total - d).sort((a, b) => a - b);
   delete t.meteo;                    // le départ n'est plus au même endroit
   if (prof && prof.t === t) { prof.at = null; drawProfile(); }
@@ -2185,7 +2236,7 @@ let curMarker = null, relTimer = null;
 // position et vue 3D en tiennent compte. (geolocateSource : ce décalage n'interrompt pas le suivi de la position)
 const sheetPad = () => ({ top: 0, left: 0, right: 0, bottom: prof ? sheetH($('prof')) + $('tabs').offsetHeight : 0 });
 function syncPadding() {
-  if (fly) return;
+  if (fly || draw) return;
   if (Math.abs(map.getPadding().bottom - sheetPad().bottom) < 2) return;
   if (map.isMoving()) { map.once('idle', syncPadding); return; }
   map.easeTo({ padding: sheetPad(), duration: 250 }, { geolocateSource: true });
@@ -2349,6 +2400,7 @@ function openBubble(lngLat, html, offset = 0) {
   return bubble;
 }
 map.on('click', async e => {
+  if (draw) { drawTap(e); return; }
   if ($('results').childElementCount) { clearResults(); $('q').blur(); return; }
   $('q').blur();
   const { x, y } = e.point, box = r => [[x - r, y - r], [x + r, y + r]];
@@ -2773,7 +2825,7 @@ function flyBase(t) {
 }
 
 async function startFly(t) {
-  if (fly || !geom(t).total) return;
+  if (fly || draw || !geom(t).total) return;
   const base = flyBase(t);
   if (!base) { toast('Sans réseau, le survol demande une zone téléchargée qui couvre ce tracé.'); return; }
   if (base !== 'ortho') toast(navigator.onLine === false ? 'Survol sur le plan : les photos aériennes de ce tracé ne sont pas téléchargées.' : 'Survol sur ton fond de carte : les photos de l\'IGN ne couvrent que la France.');
@@ -2791,7 +2843,7 @@ async function startFly(t) {
   f.before.shown.forEach(([id, on]) => { if (keep.includes(id) !== on) map.setLayoutProperty(id, 'visibility', keep.includes(id) ? 'visible' : 'none'); });
   BASES.forEach(b => map.setPaintProperty('base-' + b, 'raster-brightness-max', 1));
   const exa = f.exa = +$('exa').value;
-  is3D = true; map.setMaxPitch(75); map.setTerrain({ source: 'demT', exaggeration: exa }); map.setCenterClampedToGround(false);
+  is3D = true; showPeaks(); flyPeaksLoad(t); map.setMaxPitch(75); map.setTerrain({ source: 'demT', exaggeration: exa }); map.setCenterClampedToGround(false);
   refreshTerrain();
   $('flyName').textContent = t.name; $('flyMsg').textContent = 'Préparation du survol…'; $('flyTiles').innerHTML = tilesHtml(trackTiles(t)); $('flyChart').innerHTML = '';
   drawFlyBtns(); flyInsets(); $('flyX').focus({ preventScroll: true });
@@ -2845,10 +2897,13 @@ function flySeek(s) {
 function flyToggle() {
   const f = fly; if (!f?.plan) return;
   if (!f.play && f.s >= 1) { f.s = 0; f.jump = 0; f.k = 0; }
-  f.play = !f.play; drawFlyBtns();
+  f.play = !f.play;
+  if (f.play && (f.off.b || f.off.p || f.off.z)) { f.off.b = angleTo(0, f.off.b); f.home = true; }      // relancer recentre la vue
+  drawFlyBtns();
 }
 function stopFly() {
   const f = fly; if (!f) return;
+  if (f.rec) f.rec.stop = true; recPanel('');
   cancelAnimationFrame(f.raf); f.mark.remove(); try { f.wake?.release(); } catch (e) {}
   fly = null;
   $('fly').hidden = true; document.body.classList.remove('flying');
@@ -2857,7 +2912,7 @@ function stopFly() {
   applyTheme();
   map.setCenterClampedToGround(true);
   is3D = f.before.is3D; if (!is3D) map.setTerrain(null);
-  map.jumpTo(f.before.view); lockPitch(); refreshTerrain();
+  map.jumpTo(f.before.view); lockPitch(); showPeaks(); refreshTerrain();
   if (f.from.page) openDetail('track', f.t.id); else if (f.from.prof) openProfile(f.from.prof.t, f.from.prof.at);
 }
 
@@ -2915,9 +2970,510 @@ $('flyTouch').addEventListener('pointermove', e => {
 $('flyTouch').addEventListener('pointerup', e => { if (flyFingers.delete(e.pointerId) && !flyFingers.size && flyMoved < 8 && fly) flyToggle(); });
 $('flyTouch').addEventListener('pointercancel', e => flyFingers.delete(e.pointerId));
 $('flyTouch').addEventListener('wheel', e => { if (!fly?.plan) return; fly.home = false; fly.off.z = Math.max(-2.5, Math.min(2, fly.off.z - e.deltaY / 400)); drawFlyBtns(); }, { passive: true });
-document.addEventListener('keydown', e => { if (!fly) return; if (e.key === 'Escape') stopFly(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flyToggle(); } });
-document.addEventListener('visibilitychange', () => { if (fly && document.hidden && fly.play && fly.plan) { fly.play = false; drawFlyBtns(); } });
-window.addEventListener('resize', () => { if (fly?.plan) { fly.cw = 0; drawFlyChart(); } });
+document.addEventListener('keydown', e => { if (!fly) return; if (e.key === 'Escape') stopFly(); else if (e.key === ' ' && !fly.rec && e.target.tagName !== 'BUTTON') { e.preventDefault(); flyToggle(); } });
+document.addEventListener('visibilitychange', () => { if (fly && !fly.rec && document.hidden && fly.play && fly.plan) { fly.play = false; drawFlyBtns(); } });
+window.addEventListener('resize', () => { if (fly?.plan && !fly.rec) { fly.cw = 0; drawFlyChart(); } });
+
+/* ---------- Créer un itinéraire ---------- */
+// On touche la carte : chaque point est relié au précédent par les sentiers (calcul d'itinéraire à pied de l'IGN), ou en ligne droite.
+// draw.legs[i] relie draw.pts[i] à draw.pts[i + 1].
+const ROUTE_URL = (a, b) => `https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=pedestrian&optimization=shortest&start=${a.map(v => v.toFixed(6))}&end=${b.map(v => v.toFixed(6))}&geometryFormat=geojson&getSteps=false&getBbox=false&distanceUnit=meter&timeUnit=second&crs=EPSG:4326`;
+let draw = null, routeQueue = Promise.resolve();
+
+// Points ajoutés pour que l'altitude soit lue tous les 40 m au plus
+function densify(coords, step = 40) {
+  const out = [coords[0]];
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1], b = coords[i], n = Math.ceil(haversine(a, b) / step);
+    for (let k = 1; k <= n; k++) out.push([+(a[0] + (b[0] - a[0]) * k / n).toFixed(6), +(a[1] + (b[1] - a[1]) * k / n).toFixed(6)]);
+  }
+  return out;
+}
+// Chemin à pied entre deux points, ou la raison pour laquelle il n'y en a pas
+async function askRoute(a, b) {
+  if (navigator.onLine === false) return { why: 'Pas de réseau : ce tronçon est en ligne droite.' };
+  for (let i = 0; i < 4; i++) {
+    if (i) await new Promise(r => setTimeout(r, i * 1200));      // le service limite le nombre de demandes par seconde
+    const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 15000);
+    try {
+      const r = await fetch(ROUTE_URL(a, b), { signal: ab.signal });
+      if (r.status === 429 || r.status >= 500) continue;
+      if (!r.ok) break;
+      const j = await r.json(), c = j.geometry?.coordinates;
+      if (!Array.isArray(c) || c.length < 2) break;
+      const far = haversine(a, b), gap = Math.max(haversine(a, c[0]), haversine(b, c[c.length - 1]));
+      if (gap > 250) return { why: 'Aucun sentier connu de l\'IGN près de ce point : ligne droite.' };
+      if (j.distance > far * 6 + 3000) return { why: 'Aucun sentier direct entre ces deux points : ligne droite.' };
+      return { coords: c };
+    } catch (e) {} finally { clearTimeout(timer); }
+  }
+  return { why: 'Le calcul d\'itinéraire ne répond pas : ligne droite pour ce tronçon.' };
+}
+async function fillLeg(leg) {
+  const d = draw, i = d ? d.legs.indexOf(leg) : -1; if (i < 0 || leg.coords) return;
+  const a = d.pts[i], b = d.pts[i + 1], from = a.c, to = b.c;
+  let coords = [from, to];
+  if (!leg.line && haversine(from, to) > 5) {
+    const r = await askRoute(from, to);
+    if (draw !== d || d.legs[i] !== leg || a.c !== from || b.c !== to) return;       // modifié entre-temps : un autre calcul est prévu
+    if (r.coords) {
+      const next = d.legs[i + 1];
+      if (i === 0) a.c = r.coords[0];                                               // les points se posent sur le sentier
+      if (!next || !next.coords) b.c = r.coords[r.coords.length - 1];
+      coords = [a.c, ...r.coords, b.c].filter((c, k, l) => !k || haversine(c, l[k - 1]) > 0.5);
+      if (coords.length < 2) coords = [a.c, b.c];
+    } else { leg.miss = true; d.note = r.why; }
+  }
+  leg.coords = densify(coords); drawPlan();
+  const eles = await Promise.all(leg.coords.map(c => elevAt(c[0], c[1])));
+  if (draw === d && d.legs.includes(leg)) { leg.eles = eles; drawPlan(); }
+}
+function routeAll() {
+  const d = draw;
+  d.legs.filter(l => !l.coords).forEach(l => { routeQueue = routeQueue.then(() => draw === d && fillLeg(l)).catch(() => {}); });
+  drawPlan();
+}
+const newLeg = line => ({ line, coords: null, eles: null, miss: false });
+function addWay(c) {
+  const d = draw; d.note = '';
+  d.pts.push({ c: [+c[0].toFixed(6), +c[1].toFixed(6)] });
+  if (d.pts.length > 1) d.legs.push(newLeg(d.line));
+  routeAll();
+}
+function dropWay(i) {
+  const d = draw; d.pts.splice(i, 1); d.note = '';
+  if (i === 0) d.legs.shift(); else if (i >= d.legs.length) d.legs.pop();
+  else d.legs.splice(i - 1, 2, newLeg(d.legs[i - 1].line && d.legs[i].line));
+  routeAll();
+}
+function moveWay(i, c) {
+  const d = draw; d.note = ''; d.pts[i].c = [+c[0].toFixed(6), +c[1].toFixed(6)];
+  [i - 1, i].forEach(k => { if (d.legs[k]) d.legs[k] = newLeg(d.legs[k].line); });
+  routeAll();
+}
+// Tracé complet : coordonnées, altitudes lissées (le relief lu de part et d'autre d'un sentier exagère la montée), et place de chaque point
+function planTrack() {
+  const coords = [], raw = [], via = [];
+  if (!draw.pts.length) return null;
+  coords.push(draw.pts[0].c); raw.push(draw.legs[0]?.eles?.[0] ?? null); via.push({ c: draw.pts[0].c, i: 0 });
+  draw.legs.forEach((l, k) => {
+    (l.coords || [draw.pts[k].c, draw.pts[k + 1].c]).forEach((c, j) => { if (j) { coords.push(c); raw.push(l.eles?.[j] ?? null); } });
+    via.push({ c: draw.pts[k + 1].c, i: coords.length - 1, line: !!l.line, miss: l.miss });
+  });
+  const known = draw.legs.length > 0 && draw.legs.every(l => l.eles), full = known ? fillGaps(raw) : null, eles = full && smooth(full, 1.5).map(v => +v.toFixed(1));
+  let dist = 0; for (let i = 1; i < coords.length; i++) dist += haversine(coords[i - 1], coords[i]);
+  return { coords, eles, via, dist, busy: draw.legs.some(l => !l.coords), ...climb(eles) };
+}
+function drawPlan() {
+  const d = draw; if (!d) return;
+  const p = d.now = planTrack(), n = d.pts.length;
+  map.getSource('draw')?.setData({ type: 'FeatureCollection', features: d.legs.map((l, k) => ({ type: 'Feature', properties: { wait: !l.coords, line: !!(l.line || l.miss) }, geometry: { type: 'LineString', coordinates: l.coords || [d.pts[k].c, d.pts[k + 1].c] } })) });
+  refreshTerrain();
+  d.marks.splice(n).forEach(m => m.remove());
+  d.pts.forEach((pt, i) => {
+    let m = d.marks[i];
+    if (!m) {
+      const el = document.createElement('div'); el.className = 'wp'; el.setAttribute('role', 'button');
+      m = d.marks[i] = new maplibregl.Marker({ element: el, draggable: true, opacityWhenCovered: '1' }).setLngLat(pt.c).addTo(map);
+      m.on('dragstart', () => bubble?.remove()); m.on('dragend', () => { const c = m.getLngLat(); m.moved = Date.now(); moveWay(d.marks.indexOf(m), [c.lng, c.lat]); });
+    }
+    m.setLngLat(pt.c); const el = m.getElement();
+    el.textContent = i ? i === n - 1 ? 'A' : i : 'D'; el.classList.toggle('end', !i || i === n - 1);
+    el.setAttribute('aria-label', i ? `Point ${i}, toucher pour le retirer` : 'Départ, toucher pour le retirer');
+  });
+  $('planTitle').textContent = d.t ? 'Modifier l\'itinéraire' : 'Nouvel itinéraire';
+  $('planTiles').innerHTML = tilesHtml([[fmtDist(p?.dist || 0), 'distance'], [p?.eles ? `+${fmtN(Math.round(p.up))} / −${fmtN(Math.round(p.down))} m` : n > 1 ? '…' : '0 m', 'dénivelé'], [p?.eles ? `≈ ${fmtTime(p.dist, p.up)}` : n > 1 ? '…' : '0 min', 'de marche']]);
+  $('planMsg').className = d.note && !p?.busy ? 'warn' : '';
+  $('planMsg').textContent = p?.busy ? 'Recherche du sentier…' : d.note || (!n ? 'Touche la carte pour placer le départ.' : n === 1 ? 'Touche la carte pour placer le point suivant.' : 'Glisse un point pour le déplacer, ou touche-le pour le retirer.');
+  document.querySelectorAll('#planMode button').forEach(b => { const on = (b.dataset.v === 'line') === d.line; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('planUndo').disabled = !n; $('planLoop').disabled = n < 2 || haversine(d.pts[0].c, d.pts[n - 1].c) < 5;
+  $('planSave').disabled = n < 2 || p.busy || !p.dist;
+  try { if (d.t) return; n && !p.busy ? localStorage.setItem('itineraire', JSON.stringify({ coords: p.coords, via: p.via })) : n || localStorage.removeItem('itineraire'); } catch (e) {}
+}
+const goodVia = (via, n) => Array.isArray(via) && via.length > 1 && via[0]?.i === 0 && via[via.length - 1]?.i === n - 1 && via.every((v, k) => v && Array.isArray(v.c) && v.c.length === 2 && v.c.every(Number.isFinite) && Number.isInteger(v.i) && (!k || v.i > via[k - 1].i));
+function loadPlan(coords, via) {
+  draw.pts = via.map(v => ({ c: v.c }));
+  draw.legs = via.slice(1).map((v, k) => ({ line: !!v.line, miss: !!v.miss, coords: coords.slice(via[k].i, v.i + 1), eles: null }));
+  const d = draw;
+  Promise.all(d.legs.map(async l => { const cs = l.coords; l.eles = await Promise.all(cs.map(c => elevAt(c[0], c[1]))); })).then(() => { if (draw === d) drawPlan(); });
+}
+function startDraw(t) {
+  if (draw || fly) return;
+  if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
+  if (currentTab !== 'map') showTab('map');
+  showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
+  draw = { t, pts: [], legs: [], marks: [], line: false, note: '' };
+  document.body.classList.add('drawing'); $('plan').hidden = false; ['tabs', 'prof', 'legend'].forEach(id => { $(id).inert = true; });
+  map.addSource('draw', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'draw-casing', type: 'line', source: 'draw', paint: { 'line-color': '#fff', 'line-width': 8 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
+  map.addLayer({ id: 'draw', type: 'line', source: 'draw', paint: { 'line-color': '#ff5a00', 'line-width': 5, 'line-opacity': ['case', ['get', 'wait'], 0.35, 1] }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
+  if (map.getLayer('pois')) map.moveLayer('pois');
+  if (t) { map.setLayoutProperty(t.id, 'visibility', 'none'); map.setLayoutProperty(t.id + '-casing', 'visibility', 'none'); loadPlan(t.coords, t.via); }
+  else try {
+    const s = JSON.parse(localStorage.getItem('itineraire'));
+    if (s && Array.isArray(s.coords) && goodVia(s.via, s.coords.length)) { loadPlan(s.coords, s.via); draw.note = 'Ton itinéraire non enregistré a été repris.'; }
+  } catch (e) {}
+  drawPlan(); planInset();
+  if (draw.pts.length > 1) { const [w, s, e, n] = bboxOf(draw.now.coords); map.fitBounds([[w, s], [e, n]], { padding: 60, maxZoom: 15, ...keepView(), duration: 900 }); }
+  else if (map.getZoom() < 12) draw.note = '', $('planMsg').textContent = 'Zoome sur le départ, puis touche la carte pour le placer.';
+}
+function planInset() {
+  if (!draw) return;
+  const b = innerHeight - $('plan').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--planh', b + 'px'); if (Math.abs(map.getPadding().bottom - b) > 1) map.setPadding({ top: 0, left: 0, right: 0, bottom: b });
+}
+function stopDraw() {
+  const d = draw; if (!d) return; draw = null;
+  d.marks.forEach(m => m.remove()); bubble?.remove();
+  ['draw', 'draw-casing'].forEach(id => map.removeLayer(id)); map.removeSource('draw');
+  if (d.t) { setTrackVisible(d.t, d.t.visible); }
+  document.body.classList.remove('drawing'); $('plan').hidden = true; ['tabs', 'prof', 'legend'].forEach(id => { $(id).inert = false; });
+  map.setPadding(sheetPad()); refreshTerrain();
+}
+async function savePlan() {
+  const d = draw, p = d.now; if (!p || p.busy || p.dist <= 0) return;
+  let t = d.t;
+  const facts = { coords: p.coords, eles: p.eles, dist: p.dist, up: p.up, down: p.down, bbox: bboxOf(p.coords), via: p.via };
+  if (!t) {
+    const n = trackSeq++;
+    t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: `Itinéraire du ${new Date().toLocaleDateString('fr-FR')}`, visible: true, date: Date.now(), wpts: [], ...facts };
+    if (!p.eles) t.fix = true;                                  // dénivelé à calculer dès que les altitudes seront lisibles
+    addTrackLayers(t); tracks.unshift(t);
+    try { localStorage.removeItem('itineraire'); } catch (e) {}
+  } else {
+    Object.assign(t, facts); if (!p.eles) t.fix = true; geomCache.delete(t);
+    t.wpts = placeWpts((t.wpts || []).map(w => ({ c: w.c, name: w.name, note: w.note, ele: w.ele })), t);
+    delete t.pois; delete t.poisSrc; delete t.stops; delete t.meteo; poiState.delete(t.id); dropShots(t.id); redrawLine(t);
+  }
+  stopDraw(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
+  toast(d.t ? 'Itinéraire modifié.' : 'Itinéraire enregistré. Touche « Renommer » pour lui donner un nom.', 4000);
+}
+function drawTap(e) {
+  const at = e.originalEvent?.target, el = at?.closest?.('.wp');
+  if (at?.closest?.('.maplibregl-popup')) return;
+  if (el) {
+    const i = draw.marks.findIndex(m => m.getElement() === el); if (i < 0 || Date.now() - (draw.marks[i].moved || 0) < 400) return;
+    const b = openBubble(draw.pts[i].c, `<b>${i ? i === draw.pts.length - 1 ? 'Arrivée' : `Point ${i}` : 'Départ'}</b><button class="btn ghost" style="display:block;margin-top:8px">Retirer ce point</button>`, 16);
+    b._content.querySelector('.btn').onclick = () => { b.remove(); dropWay(i); };
+    return;
+  }
+  if (bubble?.isOpen()) { bubble.remove(); return; }
+  addWay([e.lngLat.lng, e.lngLat.lat]);
+}
+$('planUndo').onclick = () => dropWay(draw.pts.length - 1);
+$('planLoop').onclick = () => addWay(draw.pts[0].c);
+$('planSave').onclick = savePlan;
+document.querySelectorAll('#planMode button').forEach(b => b.onclick = () => { draw.line = b.dataset.v === 'line'; drawPlan(); });
+let planQuit = 0;
+$('planX').onclick = () => {
+  if (draw.pts.length > 1 && Date.now() - planQuit > 4000) { planQuit = Date.now(); $('planMsg').className = 'warn'; $('planMsg').textContent = draw.t ? 'Touche encore la croix pour abandonner tes modifications.' : 'Touche encore la croix pour effacer cet itinéraire.'; return; }
+  planQuit = 0; const t = draw.t; if (!t) try { localStorage.removeItem('itineraire'); } catch (e) {}
+  stopDraw(); if (t) openDetail('track', t.id);
+};
+new ResizeObserver(planInset).observe($('plan'));
+$('newRoute').onclick = () => startDraw(null);
+
+/* ---------- Noms des sommets, en 3D ---------- */
+// Les sommets viennent de la BD TOPO de l'IGN (OpenStreetMap hors de France), par carrés d'un dixième de degré gardés sur le téléphone.
+// Rang 1 à 6 : du plus connu au plus local. L'altitude vient d'OpenStreetMap : lue sur le relief, elle serait trop basse de 20 à 60 m sur une pointe.
+const PEAK_KEEP = 80;
+let peaksOn = true, peakCells = {}, peakBusy = new Set(), peakAlt = false, peakTimer = null;
+try { peaksOn = localStorage.getItem('noms-sommets') !== '0'; peakCells = JSON.parse(localStorage.getItem('sommets')) || {}; } catch (e) {}
+const peakKey = (x, y) => `${Math.floor(x * 10 + 1e-9)}/${Math.floor(y * 10 + 1e-9)}`;
+function peakImage(name, alt) {
+  const k = 3, c = document.createElement('canvas'), g = c.getContext('2d'), F = '650 13px Rando, system-ui, sans-serif', f = '500 12px Rando, system-ui, sans-serif';
+  g.font = F; const w = g.measureText(name).width; g.font = f; const a = alt ? g.measureText(alt).width : 0, W = Math.ceil(Math.max(w, a)) + 10, H = (alt ? 32 : 18) + 12;
+  c.width = W * k; c.height = H * k; g.scale(k, k); g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(10,20,16,.82)'; g.fillStyle = '#fff'; g.lineWidth = 3.5;
+  const put = (s, font, y) => { g.font = font; g.strokeText(s, W / 2, y); g.fillText(s, W / 2, y); };
+  put(name, F, 14); if (alt) put(alt, f, 28);
+  g.beginPath(); g.moveTo(W / 2, H - 11); g.lineTo(W / 2, H); g.lineWidth = 3; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+  return { img: g.getImageData(0, 0, c.width, c.height), k };
+}
+function addPeakLayer() {
+  map.on('styleimagemissing', e => {
+    if (!e.id.startsWith('pk|') || map.hasImage(e.id)) return;
+    const [, name, alt] = e.id.split('|'), { img, k } = peakImage(name, alt); map.addImage(e.id, img, { pixelRatio: k });
+  });
+  map.addSource('peaks', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'peaks', type: 'symbol', source: 'peaks', filter: ['<=', ['get', 'r'], ['step', ['zoom'], 1, 9.5, 2, 11, 3, 12.5, 4, 13.5, 6]],
+    layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'bottom', 'icon-padding': 3, 'symbol-sort-key': ['get', 'k'], visibility: 'none' } });
+  document.fonts?.load('650 13px Rando').then(showPeaks, showPeaks);
+}
+function drawPeaks() {
+  const all = Object.values(peakCells).flatMap(c => c.p);
+  map.getSource('peaks')?.setData({ type: 'FeatureCollection', features: all.map(([name, x, y, r, h]) => ({ type: 'Feature', properties: { r, k: r * 10000 - (h || 0), img: `pk|${name}|${h ? fmtN(h) + ' m' : ''}` }, geometry: { type: 'Point', coordinates: [x, y] } })) });
+}
+function showPeaks() {
+  $('peaksOn').checked = peaksOn; $('flyPeaks').setAttribute('aria-pressed', peaksOn);
+  if (!map.getLayer('peaks')) return;
+  map.setLayoutProperty('peaks', 'visibility', peaksOn && is3D ? 'visible' : 'none');
+  if (peaksOn && is3D) { drawPeaks(); if (!fly) peaksAround(); }
+}
+function setPeaks(on) { peaksOn = on; try { localStorage.setItem('noms-sommets', on ? '1' : '0'); } catch (e) {} showPeaks(); if (on && fly) flyPeaksLoad(fly.t); }
+function savePeaks() {
+  const keys = Object.keys(peakCells).sort((a, b) => peakCells[b].d - peakCells[a].d);
+  keys.slice(PEAK_KEEP).forEach(k => { delete peakCells[k]; });
+  try { localStorage.setItem('sommets', JSON.stringify(peakCells)); } catch (e) {}
+}
+async function askPeaks([w, s, e, n]) {
+  if (FRANCE.some(b => (w + e) / 2 >= b[0] && (w + e) / 2 <= b[2] && (s + n) / 2 >= b[1] && (s + n) / 2 <= b[3])) {
+    const q = new URLSearchParams({ SERVICE: 'WFS', VERSION: '2.0.0', REQUEST: 'GetFeature', TYPENAMES: 'BDTOPO_V3:detail_orographique', OUTPUTFORMAT: 'application/json', COUNT: '2000', SRSNAME: 'CRS:84', PROPERTYNAME: 'toponyme,importance,geometrie',
+      CQL_FILTER: `BBOX(geometrie,${[w, s, e, n].map(v => v.toFixed(3)).join()},'CRS:84') AND nature IN ('Pic','Sommet') AND toponyme IS NOT NULL` });
+    const r = await fetch('https://data.geopf.fr/wfs/ows?' + q); if (!r.ok) throw new Error('IGN');
+    return (await r.json()).features.filter(f => f.geometry?.type === 'Point').map(f => [String(f.properties.toponyme), ...f.geometry.coordinates.slice(0, 2), +f.properties.importance || 5, 0]);
+  }
+  const l = await askOsm(`[out:json][timeout:25];node["natural"="peak"]["name"](${[s, w, n, e].map(v => v.toFixed(3)).join()});out 600;`); if (!l) throw new Error('OSM');
+  return l.map(o => { const h = Math.round(parseFloat(o.tags.ele)) || 0; return [String(o.tags.name), o.lon, o.lat, o.tags.wikidata || o.tags.wikipedia ? 2 : 4, h]; });
+}
+// Charge les noms d'un cadre, puis les altitudes connues d'OpenStreetMap, dont les serveurs peuvent être lents
+async function loadPeaks([w, s, e, n]) {
+  const used = [];
+  for (let x = Math.floor(w * 10); x <= Math.floor(e * 10); x++) for (let y = Math.floor(s * 10); y <= Math.floor(n * 10); y++) used.push([x, y, `${x}/${y}`]);
+  if (used.length > 80 || navigator.onLine === false) return;
+  const box = l => { const X = l.map(c => c[0]), Y = l.map(c => c[1]); return [Math.min(...X) / 10, Math.min(...Y) / 10, (Math.max(...X) + 1) / 10, (Math.max(...Y) + 1) / 10]; };
+  const need = used.filter(c => !peakCells[c[2]] && !peakBusy.has(c[2]));
+  if (need.length) {
+    need.forEach(c => peakBusy.add(c[2]));
+    try {
+      const list = await askPeaks(box(need)), fresh = new Map(need.map(c => [c[2], { d: Date.now(), p: [] }]));
+      list.forEach(p => { p[0] = p[0].replace(/\|/g, ' ').replace(/^./, c => c.toUpperCase()); p[1] = +p[1].toFixed(5); p[2] = +p[2].toFixed(5); fresh.get(peakKey(p[1], p[2]))?.p.push(p); });
+      fresh.forEach((c, k) => { peakCells[k] = c; }); drawPeaks(); savePeaks();
+    } catch (err) {} finally { need.forEach(c => peakBusy.delete(c[2])); }
+  }
+  const bare = used.filter(c => peakCells[c[2]] && !peakCells[c[2]].o); if (!bare.length || peakAlt) return;
+  peakAlt = true;
+  try {
+    const B = box(bare), l = await askOsm(`[out:json][timeout:25];node["natural"="peak"]["name"]["ele"](${[B[1], B[0], B[3], B[2]].map(v => v.toFixed(3)).join()});out 2000;`);
+    if (l) {
+      const words = v => norm(v).split(/[^a-z0-9]+/).filter(x => x.length > 3), osm = l.flatMap(o => String(o.tags?.name).split(/\s+[-–/]\s+|\//).map(v => ({ c: [o.lon, o.lat], h: Math.round(parseFloat(o.tags?.ele)), w: words(v) }))).filter(o => o.h > 0);
+      bare.forEach(([, , k]) => { const cell = peakCells[k]; if (!cell) return; cell.o = 1;
+        cell.p.forEach(p => { const pw = words(p[0]), m = osm.map(o => ({ o, d: haversine(o.c, [p[1], p[2]]) })).filter(x => x.d < 250 && x.o.w.length === pw.length && x.o.w.every(v => pw.includes(v))).sort((a, b) => a.d - b.d)[0]; if (m) p[4] = m.o.h; }); });
+      drawPeaks(); savePeaks();
+    }
+  } catch (err) {} finally { peakAlt = false; }
+}
+function peaksAround() {
+  clearTimeout(peakTimer);
+  peakTimer = setTimeout(() => {
+    if (!is3D || !peaksOn || fly || map.getZoom() < 9.5) return;
+    const { lng, lat } = map.getCenter(); loadPeaks([lng - 0.2, lat - 0.14, lng + 0.2, lat + 0.14]).catch(() => {});
+  }, 500);
+}
+map.on('moveend', () => { if (is3D && peaksOn && !fly) peaksAround(); });
+function flyPeaksLoad(t) {
+  const [w, s, e, n] = t.bbox;
+  if (peaksOn) return loadPeaks([w - 0.12, s - 0.08, e + 0.12, n + 0.08]).catch(() => {});
+}
+$('peaksOn').onchange = () => setPeaks($('peaksOn').checked);
+
+/* ---------- Photos d'une rando ---------- */
+// Réduites à l'import et gardées sur ce téléphone, dans leur propre base ; elles ne partent nulle part
+let photoDb = null, photoUrls = [];
+function photoStore(mode, fn) {
+  photoDb = photoDb || new Promise((res, rej) => {
+    const r = indexedDB.open('rando-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }).createIndex('trk', 'trk');
+    r.onsuccess = () => res(r.result); r.onerror = () => { photoDb = null; rej(r.error); };
+  });
+  return photoDb.then(d => new Promise((res, rej) => {
+    const tx = d.transaction('photos', mode), req = fn(tx.objectStore('photos'));
+    tx.oncomplete = () => res(req?.result); tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+const photosOf = async id => ((await photoStore('readonly', s => s.index('trk').getAll(id)).catch(() => null)) || []).sort((a, b) => a.date - b.date);
+const dropPhotos = id => photosOf(id).then(l => l.length && photoStore('readwrite', s => { l.forEach(p => s.delete(p.id)); })).catch(() => {});
+async function shrink(img, max, q) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); c.width = c.height = 0; if (!b) throw new Error('image'); return b;
+}
+async function addPhotos(t, files) {
+  let ok = 0, bad = 0; toast(files.length > 1 ? `Ajout de ${files.length} photos…` : 'Ajout de la photo…', 60000);
+  for (const f of files) {
+    const url = URL.createObjectURL(f);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const p = { id: `${t.id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, trk: t.id, date: f.lastModified || Date.now(), blob: await shrink(img, 2000, 0.85), thumb: await shrink(img, 400, 0.8) };
+      await photoStore('readwrite', s => s.put(p)); ok++;
+    } catch (e) { bad++; } finally { URL.revokeObjectURL(url); }
+  }
+  toast(bad ? `${ok} photo${ok > 1 ? 's' : ''} ajoutée${ok > 1 ? 's' : ''}, ${bad} impossible${bad > 1 ? 's' : ''} à enregistrer.` : ok > 1 ? `${ok} photos ajoutées.` : 'Photo ajoutée.', 3000);
+  try { navigator.storage?.persist?.(); } catch (e) {}
+  if (detail?.kind === 'track' && detail.id === t.id) drawPhotos(t);
+}
+async function drawPhotos(t) {
+  const d = detail, list = await photosOf(t.id), box = $('trkDetail').querySelector('.phs'); if (!box || detail !== d) return;
+  photoUrls.forEach(u => URL.revokeObjectURL(u)); photoUrls = [];
+  box.innerHTML = `<div class="phg"></div><input type="file" accept="image/*" multiple hidden><div class="muted" style="margin-top:8px">${list.length ? 'Gardées sur ce téléphone seulement : la sauvegarde des tracés ne les contient pas.' : 'Ajoute tes photos de cette rando. Elles restent sur ce téléphone.'}</div>`;
+  const grid = box.firstChild, inp = box.querySelector('input');
+  list.forEach((p, i) => {
+    const b = document.createElement('button'), u = URL.createObjectURL(p.thumb); photoUrls.push(u);
+    b.innerHTML = `<img src="${u}" alt="">`; b.setAttribute('aria-label', `Photo ${i + 1} sur ${list.length}`); b.onclick = () => openPhoto(t, list, i); grid.appendChild(b);
+  });
+  const add = Object.assign(document.createElement('button'), { className: 'addp', textContent: '+' }); add.setAttribute('aria-label', 'Ajouter des photos'); add.onclick = () => inp.click(); grid.appendChild(add);
+  inp.onchange = () => { const f = [...inp.files]; inp.value = ''; if (f.length) addPhotos(t, f); };
+}
+let photoBig = [], photoClose = null;
+function openPhoto(t, list, i) {
+  const box = $('photo'), strip = box.querySelector('.strip'), at = () => Math.max(0, Math.min(list.length - 1, Math.round(strip.scrollLeft / strip.clientWidth)));
+  photoBig = list.map(p => URL.createObjectURL(p.blob)); strip.innerHTML = photoBig.map(u => `<div><img src="${u}" alt="" loading="lazy"></div>`).join('');
+  box.hidden = false; $('page').inert = $('tabs').inert = true; strip.scrollLeft = i * strip.clientWidth;
+  const count = () => { box.querySelector('.count').textContent = `${at() + 1} / ${list.length}`; };
+  count(); strip.onscroll = count;
+  photoClose = () => { photoClose = null; box.hidden = true; $('page').inert = $('tabs').inert = false; strip.innerHTML = ''; photoBig.forEach(u => URL.revokeObjectURL(u)); };
+  $('photoX').onclick = photoClose; $('photoX').focus({ preventScroll: true });
+  $('photoShare').onclick = () => shareFile(list[at()].blob, `${fileName(t.name)} ${at() + 1}.jpg`, 'image/jpeg');
+  confirmBtn($('photoDel'), 'Supprimer', async () => { await photoStore('readwrite', s => s.delete(list[at()].id)).catch(() => {}); photoClose?.(); drawPhotos(t); });
+}
+document.addEventListener('keydown', e => { if (!photoClose) return; if (e.key === 'Escape') photoClose(); else if (/^Arrow(Left|Right)$/.test(e.key)) { const s = $('photo').querySelector('.strip'); s.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * s.clientWidth, behavior: 'smooth' }); } });
+
+/* ---------- Statistiques des randos faites ---------- */
+let statYear = '', statBy = 'dist';
+const doneTracks = () => tracks.filter(t => t.log?.st === 'done');
+function drawStatLink() {
+  const l = doneTracks(), km = l.reduce((a, t) => a + t.dist, 0), up = l.reduce((a, t) => a + t.up, 0);
+  $('statLink').hidden = !tracks.length;
+  $('statLink').querySelector('small').textContent = l.length ? `${l.length} rando${l.length > 1 ? 's' : ''} faite${l.length > 1 ? 's' : ''} · ${fmtDist(km)} · +${fmtN(Math.round(up))} m` : 'Aucune rando marquée comme faite';
+}
+$('statLink').onclick = () => openDetail('stats');
+const STAT = { dist: ['Distance', t => t.dist / 1000, v => `${fmtN(v, v < 10 ? 1 : 0)} km`], up: ['Dénivelé', t => t.up, v => `${fmtN(Math.round(v))} m`], n: ['Sorties', () => 1, v => `${v}`] };
+function drawStats() {
+  const box = $('statsView'), all = doneTracks(), years = [...new Set(all.map(t => t.log.day?.slice(0, 4)).filter(Boolean))].sort().reverse();
+  if (!all.length) {
+    box.innerHTML = `<div class="sec"><label class="t">Rien à compter pour le moment</label>Ouvre un tracé, puis touche « Faite » dans la partie « Carnet ». Tes kilomètres, ton dénivelé et tes records s'afficheront ici.</div>`; return;
+  }
+  if (statYear && !years.includes(statYear)) statYear = '';
+  const list = all.filter(t => !statYear || t.log.day?.startsWith(statYear)), sum = f => list.reduce((a, t) => a + f(t), 0), lost = all.filter(t => !t.log.day).length;
+  const top = (label, f, show) => { const b = list.filter(t => f(t) > 0).sort((x, y) => f(y) - f(x))[0]; return b ? `<button class="stl" data-id="${b.id}"><span><small>${label}</small><b>${esc(b.name)}</b></span><b>${show(f(b))}</b><i aria-hidden="true">›</i></button>` : ''; };
+  const high = t => t.eles ? t.eles.reduce((a, v) => Math.max(a, v), 0) : 0;
+  box.innerHTML = `${years.length ? `<div class="chips"><button class="btn ghost ${statYear ? '' : 'on'}" data-y="">Tout</button>${years.map(y => `<button class="btn ghost ${y === statYear ? 'on' : ''}" data-y="${y}">${y}</button>`).join('')}</div>` : ''}
+    <div class="sec bigt"><div><b>${list.length}</b><span>rando${list.length > 1 ? 's' : ''} faite${list.length > 1 ? 's' : ''}</span></div><div><b>${fmtDist(sum(t => t.dist))}</b><span>parcourus</span></div>
+      <div><b>+${fmtN(Math.round(sum(t => t.up)))} m</b><span>de montée</span></div><div><b>${fmtN(Math.round(sum(t => walkMs(t.dist, t.up)) / 3600e3))} h</b><span>de marche, estimées à ton rythme</span></div></div>
+    ${years.length ? `<div class="sec"><label class="t">${statYear ? `Mois par mois en ${statYear}` : 'Année par année'}</label><div class="seg by">${Object.entries(STAT).map(([k, v]) => `<button data-v="${k}" class="${k === statBy ? 'on' : ''}" aria-pressed="${k === statBy}">${v[0]}</button>`).join('')}</div><div class="bars"></div></div>` : ''}
+    <div style="margin-top:12px">${top('La plus longue', t => t.dist, fmtDist)}${top('La plus de montée', t => t.up, v => `+${fmtN(Math.round(v))} m`)}${top('Le point le plus haut', high, v => `${fmtN(Math.round(v))} m`)}</div>
+    ${lost ? `<div class="muted">${lost > 1 ? `${lost} randos faites n'ont pas de date : elles comptent dans le total, mais pas` : 'Une rando faite n\'a pas de date : elle compte dans le total, mais pas'} dans le graphique.</div>` : ''}`;
+  box.querySelectorAll('[data-y]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.y === statYear); b.onclick = () => { statYear = b.dataset.y; drawStats(); }; });
+  box.querySelectorAll('.by button').forEach(b => b.onclick = () => { statBy = b.dataset.v; drawStats(); });
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.id); detail.back = 'stats'; });
+  const el = box.querySelector('.bars'); if (el) drawBars(el, years);
+}
+// Barres : mois de l'année choisie, ou années ; toucher une barre affiche sa valeur
+function drawBars(el, years, pick = -1) {
+  const [, f, show] = STAT[statBy], first = +years[years.length - 1], n = statYear ? 12 : Math.min(12, +years[0] - first + 1), base = +years[0] - n + 1;
+  const keys = Array.from({ length: n }, (_, i) => statYear ? `${statYear}-${String(i + 1).padStart(2, '0')}` : String(base + i));
+  const vals = keys.map(k => doneTracks().filter(t => t.log.day?.startsWith(k)).reduce((a, t) => a + f(t), 0)), max = Math.max(...vals, 1e-9), W = el.clientWidth || 320, H = 170, cw = W / n, bw = Math.min(44, cw - 4), y = v => 24 + (1 - v / max) * (H - 48);
+  const names = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], best = vals.indexOf(max), at = pick < 0 ? best : pick;
+  const bar = (v, i) => { const x = cw * i + (cw - bw) / 2, h = H - 24 - y(v), r = Math.min(4, h, bw / 2); return v ? `<path class="b ${i === at ? 'on' : ''}" d="M${x} ${H - 24}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : ''; };
+  const tx = Math.max(28, Math.min(W - 28, cw * (at + 0.5)));
+  el.classList.toggle('pick', pick >= 0);
+  el.innerHTML = `<svg role="img" aria-label="${keys.map((k, i) => `${statYear ? names[i] : k} : ${show(vals[i])}`).join(', ')}"><line class="gl" x1="0" x2="${W}" y1="${H - 24}" y2="${H - 24}"/>${vals.map(bar).join('')}
+    ${keys.map((k, i) => `<text x="${cw * (i + 0.5)}" y="${H - 7}" text-anchor="middle">${statYear ? names[i][0].toUpperCase() : k}</text>`).join('')}<text class="v" x="${tx}" y="${y(vals[at]) - 7}" text-anchor="middle">${pick >= 0 && statYear ? names[at] + ' ' : ''}${show(vals[at])}</text></svg>`;
+  el.onpointerdown = e => { const i = Math.floor((e.clientX - el.getBoundingClientRect().left) / cw); if (i >= 0 && i < n) drawBars(el, years, i); };
+}
+
+/* ---------- Vidéo du survol ---------- */
+// Chaque image est dessinée une fois ses photos chargées, puis compressée par le téléphone : la vidéo est fluide même si le réseau est lent
+const VID = { w: 720, h: 1280, fps: 30 };
+async function videoCodec() {
+  if (!('VideoEncoder' in window)) return null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e01f']) {
+    const c = { codec, width: VID.w, height: VID.h, bitrate: 8e6, framerate: VID.fps, avc: { format: 'avc' } };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) {}
+  }
+  return null;
+}
+// Fichier MP4 à une piste H.264, sans bibliothèque : l'index d'abord, puis les images
+function mp4File(chunks, desc) {
+  const u32 = (...v) => v.flatMap(n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]), u16 = (...v) => v.flatMap(n => [n >> 8 & 255, n & 255]), str = s => [...s].map(c => c.charCodeAt(0));
+  const box = (type, ...parts) => { const len = parts.reduce((a, p) => a + p.length, 8), out = new Uint8Array(len); out.set(u32(len)); out.set(str(type), 4); let o = 8; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+  const { w, h, fps } = VID, n = chunks.length, scale = fps * 1000, dur = n * 1000, ms = Math.round(n / fps * 1000), matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  const ftyp = box('ftyp', str('isom'), u32(512), str('isomiso2avc1mp41')), key = chunks.map((c, i) => c.key ? i + 1 : 0).filter(Boolean);
+  const moov = at => box('moov', box('mvhd', u32(0, 0, 0, 1000, ms, 0x10000), u16(0x100, 0), u32(0, 0), matrix, u32(0, 0, 0, 0, 0, 0, 2)),
+    box('trak', box('tkhd', u32(3, 0, 0, 1, 0, ms, 0, 0), u16(0, 0, 0, 0), matrix, u32(w << 16, h << 16)),
+      box('mdia', box('mdhd', u32(0, 0, 0, scale, dur), u16(0x55c4, 0)), box('hdlr', u32(0, 0), str('vide'), u32(0, 0, 0), str('Video\0')),
+        box('minf', box('vmhd', u32(1), u16(0, 0, 0, 0)), box('dinf', box('dref', u32(0, 1), box('url ', u32(1)))),
+          box('stbl', box('stsd', u32(0, 1), box('avc1', u32(0), u16(0, 1), u32(0, 0, 0, 0), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(24, 0xffff), box('avcC', desc))),
+            box('stts', u32(0, 1, n, 1000)), box('stss', u32(0, key.length, ...key)), box('stsc', u32(0, 1, 1, n, 1)), box('stsz', u32(0, 0, n, ...chunks.map(c => c.data.length))), box('stco', u32(0, 1, at)))))));
+  const size = ftyp.length + moov(0).length + 8, body = chunks.reduce((a, c) => a + c.data.length, 8);
+  return new Blob([ftyp, moov(size), new Uint8Array([...u32(body), ...str('mdat')]), ...chunks.map(c => c.data)], { type: 'video/mp4' });
+}
+// Habillage de la vidéo : nom, chiffres, profil et mention de l'IGN
+function videoPaint(g, f, src, crop) {
+  const { w, h } = VID, { t } = f, G = geom(t), k = w / crop.w, F = (px, wt = 600) => `${wt} ${px}px Rando, system-ui, sans-serif`;
+  const dpr = src.width / map.getContainer().clientWidth;
+  g.drawImage(src, crop.x * dpr, crop.y * dpr, crop.w * dpr, crop.h * dpr, 0, 0, w, h);
+  const at = map.project(coordAt(t, f.s * G.total)), x = (at.x - crop.x) * k, y = (at.y - crop.y) * k;
+  g.beginPath(); g.arc(x, y, 17, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = t.color; g.fill();
+  const shade = (y0, y1, a, b) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, `rgba(6,14,10,${a})`); l.addColorStop(1, `rgba(6,14,10,${b})`); g.fillStyle = l; g.fillRect(0, y0, w, y1 - y0); };
+  shade(0, 230, .7, 0); shade(h - 420, h, 0, .82);
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = F(46, 680);
+  let name = t.name; while (name.length > 3 && g.measureText(name).width > w - 80) name = name.slice(0, -2).trimEnd() + '…';
+  g.fillText(name, 40, 92);
+  const d = f.s * G.total, up = G.up ? valueAt(G, G.cu, d) * t.up / G.up : 0, cols = [[t.eles ? `${fmtN(Math.round(valueAt(G, t.eles, d)))} m` : '', 'altitude'], [fmtDist(d), 'distance'], [`+${fmtN(Math.round(up))} m`, 'montée']];
+  cols.forEach(([v, l], i) => { if (!v) return; g.fillStyle = '#fff'; g.font = F(42, 680); g.fillText(v, 40 + i * 225, h - 215); g.fillStyle = 'rgba(255,255,255,.78)'; g.font = F(24, 500); g.fillText(l, 40 + i * 225, h - 180); });
+  if (t.eles) {
+    const X = q => 40 + q * (w - 80), lo = f.lo, hi = f.hi, Y = q => h - 62 - (valueAt(G, t.eles, q * G.total) - lo) / (hi - lo) * 84, N = 160;
+    const path = (a, b) => { g.beginPath(); for (let i = Math.floor(a * N); i <= Math.ceil(b * N); i++) { const q = Math.max(a, Math.min(b, i / N)); g.lineTo(X(q), Y(q)); } };
+    g.lineJoin = g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.45)'; path(0, 1); g.stroke(); g.strokeStyle = t.color; g.lineWidth = 7; path(0, f.s); g.stroke();
+    g.beginPath(); g.arc(X(f.s), Y(f.s), 10, 0, 7); g.fillStyle = '#fff'; g.fill();
+  }
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = F(18, 500); g.textAlign = 'right'; g.fillText(f.credit, w - 40, h - 22); g.textAlign = 'left';
+}
+const recPanel = html => { $('flyRec').innerHTML = html; $('flyRec').hidden = !html; $('fly').classList.toggle('rec', !!html); };
+async function recordFly() {
+  const f = fly; if (!f?.plan || !f.at || f.rec) return;
+  const cfg = await videoCodec();
+  if (fly !== f) return;
+  if (!cfg) { toast('Ce navigateur ne sait pas créer de vidéo. Sur iPhone, il faut iOS 16.4 ou plus récent.'); return; }
+  const rec = f.rec = { stop: false }, keep = { s: f.s, k: f.k, pad: f.pad, speed: f.speed }, chunks = []; let desc = null, fail = null, blob = null;
+  cancelAnimationFrame(f.raf); f.play = false; f.jump = 0; f.off = { b: 0, p: 0, z: 0 }; f.home = false;
+  recPanel('<b>Création de la vidéo…</b><progress max="1" value="0"></progress><div class="muted">Garde l\'appli ouverte et l\'écran allumé.</div><button class="btn ghost">Annuler</button>');
+  $('flyRec').querySelector('.btn').onclick = () => { rec.stop = true; };
+  const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight, cw = Math.min(W, H * VID.w / VID.h), ch = cw * VID.h / VID.w, crop = { x: (W - cw) / 2, y: (H - ch) / 2, w: cw, h: ch };
+  f.pad = { top: crop.y + ch * 0.3, bottom: crop.y + ch * 0.24, left: 0, right: 0 };
+  f.credit = map.getLayoutProperty('base-ortho', 'visibility') !== 'none' || $('base').value === 'plan' ? '© IGN' : '© OpenStreetMap';
+  if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
+  const c = document.createElement('canvas'); c.width = VID.w; c.height = VID.h; const g = c.getContext('2d', { alpha: false });
+  const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); chunks.push({ data, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
+  const fade = map.getPaintProperty('base-ortho', 'raster-fade-duration'), nap = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    enc.configure(cfg); map.setPaintProperty('base-ortho', 'raster-fade-duration', 0);
+    const body = Math.max(18, Math.min(30, f.plan.secs * 0.5)), IN = 2.5, OUT = 3.5, total = Math.round((IN + body + OUT) * VID.fps); f.speed = f.plan.secs / body;
+    for (let i = 0; i < total; i++) {
+      if (rec.stop || fly !== f) throw new Error('stop');
+      if (document.hidden) throw new Error('cache');
+      if (fail) throw fail;
+      const s = i / VID.fps; f.s = Math.max(0, Math.min(1, (s - IN) / body)); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / 2.5);
+      flyCamera(f); if (i % 8 === 0) flyAhead(f);
+      map.redraw();
+      let waited = false;
+      for (const t0 = performance.now(); !map.areTilesLoaded() && performance.now() - t0 < (i ? 1500 : 8000) && !rec.stop && fly === f; waited = true) await nap(25);
+      if (fly !== f) throw new Error('stop');
+      if (waited) map.redraw();                                       // l'image doit être lue juste après avoir été dessinée
+      videoPaint(g, f, map.getCanvas(), crop);
+      const frame = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / VID.fps), duration: Math.round(1e6 / VID.fps) });
+      enc.encode(frame, { keyFrame: i % (VID.fps * 2) === 0 }); frame.close();
+      while (enc.encodeQueueSize > 4 && !fail) await nap(5);
+      if (i % 4 === 0) { const p = $('flyRec').querySelector('progress'), done = i / total; if (p) { p.value = done; $('flyRec').querySelector('b').textContent = `Création de la vidéo… ${Math.round(done * 100)} %`; } await nap(0); }
+    }
+    await enc.flush(); if (fail) throw fail; if (!desc || !chunks.length) throw new Error('vide');
+    blob = mp4File(chunks, desc);
+  } catch (e) {
+    if (e.message === 'cache') toast('Vidéo interrompue : l\'appli doit rester ouverte pendant la création.');
+    else if (e.message !== 'stop') { console.error(e); toast('La vidéo n\'a pas pu être créée.'); }
+  }
+  try { enc.close(); } catch (e) {}
+  if (map.getLayer('base-ortho')) map.setPaintProperty('base-ortho', 'raster-fade-duration', fade);
+  if (fly !== f) return;
+  Object.assign(f, keep); f.rec = null;
+  const back = () => { recPanel(''); drawFlyBtns(); f.at = performance.now(); f.raf = requestAnimationFrame(flyStep); };
+  if (!blob) { back(); return; }
+  const url = URL.createObjectURL(blob);
+  recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`);
+  const [a, b] = $('flyRec').querySelectorAll('.btn');
+  a.onclick = () => shareFile(blob, `Survol ${fileName(f.t.name)}.mp4`, 'video/mp4'); b.onclick = () => { URL.revokeObjectURL(url); back(); };
+}
+$('flyVid').onclick = recordFly; $('flyPeaks').onclick = () => setPeaks(!peaksOn);
 
 /* ---------- Urgence : ma position, lisible sans réseau ---------- */
 let lastPos = null, sosWatch = null, sosErr = '';
