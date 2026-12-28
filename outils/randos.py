@@ -7,7 +7,8 @@ Chaque fichier public est téléchargé, réduit aux randonnées à pied, allég
 de la zone cherchée. Une source qui ne répond pas garde ses randonnées de la fois précédente.
 N'utilise que la bibliothèque standard de Python. Les GR et GR de pays sont écartés : la FFRandonnée réserve leur reproduction.
 """
-import glob, html, io, json, math, os, re, sqlite3, struct, sys, tempfile, time, urllib.request, zipfile
+from concurrent.futures import ProcessPoolExecutor
+import csv, glob, gzip, html, io, json, math, os, re, sqlite3, struct, sys, tempfile, time, urllib.request, zipfile
 from collections import Counter, defaultdict
 
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,15 +28,26 @@ def dist(a, b):
 def longueur(c):
     return sum(dist(c[i - 1], c[i]) for i in range(1, len(c)))
 
-def lambert(x, y):
-    """Lambert 93 vers longitude et latitude"""
-    n, c, xs, ys, e = 0.7256077650532670, 11754255.426096, 700000.0, 12655612.049876, 0.0818191910428158
-    r, g = math.hypot(x - xs, y - ys), math.atan((x - xs) / (ys - y))
-    lat_iso, lat = -math.log(abs(r / c)) / n, 0.8
-    for _ in range(12):
-        s = e * math.sin(lat)
-        lat = 2 * math.atan(((1 + s) / (1 - s)) ** (e / 2) * math.exp(lat_iso)) - math.pi / 2
-    return math.degrees(g / n) + 3, math.degrees(lat)
+def conique(phi0, phi1, phi2, x0, y0):
+    """Projection conique conforme (RGF93, méridien 3° Est) vers longitude et latitude"""
+    e = 0.0818191910428158
+    iso = lambda p: math.log(math.tan(math.pi / 4 + p / 2) * ((1 - e * math.sin(p)) / (1 + e * math.sin(p))) ** (e / 2))
+    rayon = lambda p: 6378137 * math.cos(p) / math.sqrt(1 - (e * math.sin(p)) ** 2)
+    p0, p1, p2 = map(math.radians, (phi0, phi1, phi2))
+    n = math.log(rayon(p2) / rayon(p1)) / (iso(p1) - iso(p2))
+    c = rayon(p1) / n * math.exp(n * iso(p1))
+    ys = y0 + c * math.exp(-n * iso(p0))
+    def inverse(x, y):
+        r, g = math.hypot(x - x0, y - ys), math.atan((x - x0) / (ys - y))
+        lat_iso, lat = -math.log(abs(r / c)) / n, 0.8
+        for _ in range(8):
+            s = e * math.sin(lat)
+            lat = 2 * math.atan(((1 + s) / (1 - s)) ** (e / 2) * math.exp(lat_iso)) - math.pi / 2
+        return math.degrees(g / n) + 3, math.degrees(lat)
+    return inverse
+
+lambert = conique(46.5, 44, 49, 700000, 6600000)                                      # Lambert 93
+zone_cc = lambda k: conique(k, k - .75, k + .75, 1700000, (k - 41) * 1000000 + 200000)      # coniques conformes par zone
 
 def simplifie(c, tol):
     """Douglas-Peucker, en mètres"""
@@ -200,6 +212,11 @@ def assemble(ways, bouts_max=40):
 
 def meme(a, b):
     """Deux tracés suivent-ils le même chemin ?"""
+    (a, ca, na), (b, cb, nb) = a, b
+    if na == nb and dist(a[0], b[0]) < 1500 and 0.75 < longueur(a) / longueur(b) < 1.33:       # même nom, même départ : deux versions du même parcours
+        return True
+    if any(abs(v - w) > .012 for v, w in zip(ca, cb)):       # cadres trop différents
+        return False
     la, lb = longueur(a), longueur(b)
     if not 0.85 < la / lb < 1.18:
         return False
@@ -261,6 +278,41 @@ def lignes(g, proj=None):
     parts = [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']
     return [w for w in ([proj(*c[:2]) if proj else (float(c[0]), float(c[1])) for c in p] for p in parts) if len(w) > 1]
 
+def shapefile(brut, nom='', proj=lambert):
+    """Lignes d'un shapefile dans un zip, avec leurs champs"""
+    z = zipfile.ZipFile(io.BytesIO(brut))
+    base = next(n for n in z.namelist() if n.lower().endswith(nom + '.shp'))[:-4]
+    d, champs, i = z.read(base + '.dbf'), [], 32
+    n, tete, large = struct.unpack('<IHH', d[4:12])
+    while d[i] != 13:
+        champs.append((d[i:i + 11].split(b'\0')[0].decode(), d[i + 16]))
+        i += 32
+    g, o = z.read(base + '.shp'), 100
+    for k in range(n):
+        p, r = tete + k * large + 1, {}
+        for nom_champ, l in champs:
+            r[nom_champ] = d[p:p + l].decode('utf-8', 'replace').strip('\0 ')
+            p += l
+        long = struct.unpack('>I', g[o + 4:o + 8])[0] * 2
+        c, parts = g[o + 8:o + 8 + long], []
+        o += 8 + long
+        if struct.unpack('<I', c[:4])[0] % 10 == 3:
+            np, nc = struct.unpack('<II', c[36:44])
+            debuts = [*struct.unpack(f'<{np}I', c[44:44 + 4 * np]), nc]
+            v = struct.unpack(f'<{2 * nc}d', c[44 + 4 * np:44 + 4 * np + 16 * nc])
+            parts = [[proj(v[2 * j], v[2 * j + 1]) for j in range(a, b)] for a, b in zip(debuts, debuts[1:]) if b - a > 1]
+        yield r, parts
+
+def gpx(brut):
+    """Fichiers GPX d'un zip : nom, tracés, lien"""
+    z = zipfile.ZipFile(io.BytesIO(brut))
+    for f in sorted(z.namelist()):
+        if f.lower().endswith('.gpx'):
+            t = z.read(f).decode('utf-8', 'replace')
+            nom, lien = re.search(r'<name>(.*?)</name>', t, re.S), re.search(r'<link href="([^"]+)"', t)
+            parts = [[(float(re.search(r'lon="([^"]+)"', a)[1]), float(re.search(r'lat="([^"]+)"', a)[1])) for a in re.findall(r'<(?:trkpt|rtept)\b([^>]*)>', bloc)] for bloc in re.split(r'</trkseg>|</rte>', t)]
+            yield nom[1].strip() if nom else '', [w for w in parts if len(w) > 1], lien[1] if lien else ''
+
 def geojson(brut):
     try:
         t = brut.decode('utf-8')
@@ -272,22 +324,28 @@ def dans_zip(brut, fin):
     z = zipfile.ZipFile(io.BytesIO(brut))
     return z.read(next(n for n in z.namelist() if n.lower().endswith(fin)))
 
-def wkb(b):
-    """Lignes d'une géométrie GeoPackage"""
-    i, out = 8 + (0, 32, 48, 48, 64)[b[3] >> 1 & 7], []
+def wkb(b, brute=False):
+    """Lignes d'une géométrie GeoPackage, ou d'une géométrie PostGIS (brute)"""
+    i, out = 0 if brute else 8 + (0, 32, 48, 48, 64)[b[3] >> 1 & 7], []
     def lire():
         nonlocal i
         o = '<' if b[i] else '>'
         typ, n = struct.unpack(o + 'II', b[i + 1:i + 9])
         i += 9
-        dim = 2 + {0: 0, 1: 1, 2: 1, 3: 2}[typ % 10000 // 1000] if typ < 10000 else 3
-        if typ % 1000 == 5:
+        if typ & 0x20000000:                  # PostGIS : le système de coordonnées est écrit devant
+            n = struct.unpack(o + 'I', b[i:i + 4])[0]
+            i += 4
+        typ, dim_ext = typ & 0xffff, bool(typ & 0x80000000) + bool(typ & 0x40000000)
+        dim = dim_ext + 2 + {0: 0, 1: 1, 2: 1, 3: 2}[typ % 10000 // 1000] if typ < 10000 else 3
+        if typ % 1000 in (5, 7):
             for _ in range(n):
                 lire()
         elif typ % 1000 == 2:
             v = struct.unpack(f'{o}{n * dim}d', b[i:i + 8 * n * dim])
             i += 8 * n * dim
             out.append([v[k:k + 2] for k in range(0, len(v), dim)])
+        elif typ % 1000 == 1:
+            i += 8 * dim - 4               # un point n'a pas de nombre d'éléments
         else:
             raise ValueError('géométrie inattendue')
     lire()
@@ -390,6 +448,112 @@ def haute_savoie(brut):
                     yield n, commune, [[lambert(*c) for c in w] for w in wkb(g) if len(w) > 1]
     return par_nom(tous())
 
+def ign(brut):
+    """Itinéraires de la BD TOPO : toute la France, mais un nom et un tracé seulement"""
+    for p, g in geojson(brut):
+        if p.get('nature') != 'Itinéraire de randonnée pédestre' or p.get('nature_detaillee') == 'Parcours sportif' or re.match(r'liaison|raccourci|variante', p.get('toponyme') or 'liaison', re.I):
+            continue
+        yield dict(id=p['cleabs'].replace('ITI_AUT_', '').lstrip('0'), nom=p['toponyme'], parts=lignes(g), intro=p.get('nature_detaillee'))
+
+def cotes_armor(brut):
+    csv.field_size_limit(10 ** 8)
+    for p in csv.DictReader(io.StringIO(brut.decode('utf-8-sig'))):
+        if p['pratique'].lower() == 'pédestre':
+            parts = [[lambert(*map(float, c.split()[:2])) for c in w.split(',')] for w in re.findall(r'\(([^()]+)\)', p['geometry'])]
+            yield dict(id=p['id_local'], nom=p['nom_itineraire'], parts=[w for w in parts if len(w) > 1], par=p['producteur'].replace('CDRP', ''), url=p['url'], balisage=p['balisage'], diff=p['difficulte'], duree=heures(p['duree']), depart=p['depart'],
+                       communes=p['communes_nom'].title(), intro=p['presentationcourte'] or p['presentation'], etapes=p['instructions'], conseils=p['recommandations'], acces=p['parking_info'])
+
+def nievre(brut):
+    for p in json.loads(brut.decode('latin-1'))['Randonnee']:
+        if str(p.get('pratique')).lower() == 'pédestre' and p.get('geometry'):
+            yield dict(id=p['id_local'], nom=re.sub(r"^(L|D)-", r"\1'", p.get('nom_itineraire') or ''), parts=[[lambert(*c) for c in w] for w in wkb(bytes.fromhex(p['geometry']), True) if len(w) > 1], balisage=p.get('balisage'), depart=str(p.get('depart') or '').title(), etapes=p.get('instructions'))
+
+def maine_et_loire(brut):
+    for p, g in geojson(brut):
+        if str(p.get('cpdipr_pratique_circuit')).lower().startswith(('pédestre', 'pedestre')):
+            yield dict(id=p['cpdipr_id_circuit'], nom=p.get('cpdipr_circuit_nom'), parts=lignes(g), depart=str(p.get('cpdipr_nom_commune_depart') or '').title())
+
+def puy_de_dome(brut):
+    for p, g in geojson(brut):
+        if p.get('type_iti') in ('PR', 'WE', 'Micro-Balade'):
+            yield dict(id=p.get('id_iti') or p['objectid'], nom=p.get('nom_itin'), parts=lignes(g), balisage=p.get('coul_balis'), duree=heures(p.get('duree_iti')), communes=p.get('coms_iti'), depart=re.sub(r'^Départ ?: ?', '', p.get('iti_lieu_d') or ''),
+                       acces=re.sub(r'^Accès au départ ?: ?', '', p.get('iti_acc_de') or ''))
+
+def herault(brut):
+    for p, g in geojson(brut):
+        if p.get('discipline') == 'Randonnée pédestre':
+            yield dict(id=p.get('id_sigrand'), nom=re.sub(r'^PR (?=.{4})', '', p.get('nom') or ''), parts=lignes(g), par=p.get('gestion'), communes=p.get('commune'))
+
+def pic_saint_loup(brut):
+    for p, g in geojson(brut):
+        yield dict(nom=p.get('nom'), parts=lignes(g), url=p.get('url'), balisage='PR', duree=heures(p.get('temps')))
+
+def tours(brut):
+    for p, g in geojson(brut):
+        yield dict(id=p.get('id_circuit'), nom=f"{p.get('libelle')} ({p.get('commune')})" if p.get('libelle') else '', parts=lignes(g), diff=p.get('niveau'), duree=heures(p.get('duree')), balisage=p.get('couleur_balisage'), depart=p.get('parking_depart'), communes=p.get('commune'), intro=p.get('description'))
+
+def paris(brut):
+    for p, g in geojson(brut):
+        yield dict(id=p.get('identifiant'), nom=p.get('titre_balade'), parts=lignes(g), intro=p.get('texte_intro'), conseils=p.get('quand'), communes='Paris')
+
+def ile_de_france(brut):
+    for p, g in geojson(brut):
+        yield dict(nom=p.get('nom_b'), parts=lignes(g))
+
+def rennes(brut):
+    for p, g in geojson(brut):
+        if p.get('type') == 'Chemin de randonnée':
+            yield dict(id=p.get('objectid'), nom=p.get('denomination'), parts=lignes(g), communes='Rennes')
+
+def toulouse(brut):
+    for p, g in geojson(brut):
+        yield dict(id=p.get('id'), nom=p.get('nom'), parts=lignes(g), url=p.get('lien'), depart=p.get('lieu'))
+
+def lyon_nature(brut):
+    for p, g in geojson(brut):
+        yield dict(id=p.get('gid'), nom=p.get('nom'), parts=lignes(g), balisage=p.get('balisage'), diff=p.get('difficulte'), duree=heures(p.get('duree')) / 60, depart=p.get('depart'), communes=p.get('commune'), intro=p.get('descriptif'), url=p.get('lien_web'))
+
+def port_cros(brut):
+    for p, g in geojson(brut):
+        yield dict(id=p.get('id'), nom=p.get('nom'), parts=lignes(g, lambert), communes=p.get('secteur'), url=p.get('lien_url'), conseils="L'accès aux massifs peut être fermé l'été selon le risque d'incendie." if p.get('incendie') == 'Oui' else '')
+
+def alpes_haute_provence(brut):
+    for p, parts in shapefile(brut):
+        if p.get('pratique') == 'Randonnée pédestre':
+            yield dict(id=p['id'], nom=p['nom'], parts=parts, balisage=p.get('reseaux'), diff=p.get('difficulte'), duree=heures(p.get('duree_form')), depart=p.get('depart'), communes=p.get('communes'), acces=p.get('acces_rout'))
+
+def saint_lo(brut):
+    for p, parts in shapefile(brut, proj=zone_cc(49)):
+        if 'pédestre' in p.get('type', '').lower():
+            yield dict(nom=p['nom'], parts=parts, diff=p.get('difficulte'), duree=heures(p.get('temps')) / 60, depart=p.get('depart'), url=p.get('lien'))
+
+def cahors(brut):
+    for p, parts in shapefile(brut):
+        yield dict(nom=p.get('nom'), parts=parts)
+
+def orange(brut):
+    for p, parts in shapefile(brut):
+        yield dict(nom=p.get('nom_circui'), parts=parts, duree=heures(p.get('duree')))
+
+def frontonnais(brut):
+    for p, parts in shapefile(brut, 'circuits', zone_cc(43)):
+        yield dict(id=p.get('code'), nom=p.get('nom_rando'), parts=parts, communes=p.get('commune1', '').title())
+
+def chatellerault(brut):
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 'a.gpkg')
+        with open(f, 'wb') as s:
+            s.write(brut)
+        c = sqlite3.connect(f)
+        rang = c.execute('select id, nom, commune, geom from chemins_rando').fetchall()
+        c.close()
+    for i, nom, commune, g in rang:
+        yield dict(id=i, nom=nom, communes=commune, parts=[[lambert(*c) for c in w] for w in wkb(g) if len(w) > 1])
+
+def traces_gpx(brut):
+    for nom, parts, lien in gpx(brut):
+        yield dict(nom=nom, parts=parts, url=lien)
+
 # clé, nom affiché, licence, adresse, lecture
 SOURCES = [
     ('ecrins', 'Parc national des Écrins', LO, 'https://data.ecrins-parcnational.fr/files/randos_pne_schema.geojson', schema),
@@ -408,14 +572,44 @@ SOURCES = [
     ('capatl', 'Cap Atlantique', LO, 'https://data.capatlantique.fr' + ODS + '244400610_circuits-rando/exports/geojson', cap_atlantique),
     ('mulhouse', 'Mulhouse Alsace Agglomération', LO, 'https://data.mulhouse-alsace.fr' + ODS + 'm2a_les-circuits-de-randonnees-pedestres_m2a/exports/geojson', mulhouse),
     ('lunel', 'Lunel Agglo', LO, 'https://www.data.gouv.fr/api/1/datasets/6110db6af270f0303f2f94c2/', lunel),
+    ('armor22', "Département des Côtes-d'Armor", LO, 'https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/itineraires-de-randonnee-inscrits-au-pdipr-du-departement-des-cotes-darmor/raw', cotes_armor),
+    ('nievre', 'Département de la Nièvre', LO, 'https://www.data.gouv.fr/api/1/datasets/departement-de-la-nievre-randonnees/', nievre),
+    ('maine49', 'Département de Maine-et-Loire', LO, 'https://data.maine-et-loire.fr' + ODS + '224900019_circuits-ditinerance-touristique-en-maine-et-loire/exports/geojson', maine_et_loire),
+    ('puy63', 'Département du Puy-de-Dôme', LO, 'https://opendata.clermontmetropole.eu' + ODS + 'les_circuits_des_itineraires_de_promenade_conseil-dep-63-kml-vcf/exports/geojson', puy_de_dome),
+    ('herault', "Département de l'Hérault", LO, 'https://www.herault-data.fr' + ODS + 'pdipr_circuits/exports/geojson', herault),
+    ('georando', "Géoparc Terres d'Hérault", LO, 'https://www.herault-data.fr' + ODS + 'georandos/exports/geojson', herault),
+    ('picloup', 'Grand Pic Saint-Loup', LO, 'https://www.herault-data.fr' + ODS + 'parcours-de-randonnees-communaute-de-communes-du-grand-pic-saint-loup/exports/geojson', pic_saint_loup),
+    ('alpes04', 'Département des Alpes de Haute-Provence', LO, 'https://www.datasud.fr/fr/dataset/datasets/1394/resource/1722/download/', alpes_haute_provence),
+    ('portcros', 'Parc national de Port-Cros', LO, 'https://www.data.gouv.fr/api/1/datasets/itineraires-pedestres-du-parc-national-de-port-cros/', port_cros),
+    ('ceyrat', 'Ceyrando, Ville de Ceyrat', LO, 'https://opendata.clermontmetropole.eu' + ODS + 'randonnees-ceyrando/exports/geojson', schema),
+    ('escapad', "L'Escapad', Clermont Auvergne Métropole", LO, 'https://opendata.clermontmetropole.eu' + ODS + 'liste-des-randonnees-de-lescapad/exports/geojson', lambda b: schema(b, ('pédestre', 'pédestre / vélo'))),
+    ('lyonens', 'Espaces naturels de la Métropole de Lyon', LO, 'https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:eco_ecologie.sentier_nature&outputFormat=application/json&SRSNAME=EPSG:4326', lyon_nature),
+    ('tours', 'Tours Métropole Val de Loire', LO, 'https://data.tours-metropole.fr' + ODS + 'circuit-de-randonnee-pedestre/exports/geojson', tours),
+    ('paris', 'Ville de Paris', ODBL, 'https://opendata.paris.fr' + ODS + 'paris-autrement-balades-dans-les-arrondissements-peripheriques-parcours/exports/geojson', paris),
+    ('idf', 'Île-de-France Nature', ODBL, 'https://data.iledefrance.fr' + ODS + 'itineraire_balade/exports/geojson', ile_de_france),
+    ('rennes', 'Rennes Métropole', ODBL, 'https://data.rennesmetropole.fr' + ODS + 'parcours-pedestres-sur-la-ville-de-rennes/exports/geojson', rennes),
+    ('toulouse', 'Toulouse Métropole', LO, 'https://data.toulouse-metropole.fr' + ODS + 'balade/exports/geojson', toulouse),
+    ('stlo', 'Saint-Lô Agglo', LO, 'https://dcat-server.azurewebsites.net/7b195c828aa74577afec7d6c223cddaa/ZwfwKQP3yKYIY2i9paULtVkWRypC0/download/cc9869d3b1a544ddbadad5b3beb6f532/601a3709e18549ea9868df9cde123e7d', saint_lo),
+    ('cahors', 'Grand Cahors', LO, STATIC + 'les-chemins-de-petites-randonnees-du-territoire-du-grand-cahors-format-shp/20170213-110409/petite_randonnee.zip', cahors),
+    ('orange', "Pays d'Orange en Provence", LO, 'https://www.datasud.fr/fr/dataset/datasets/3305/resource/4439/download/', orange),
+    ('fronton', 'Communauté de communes du Frontonnais', LO, STATIC + 'sentiers-de-randonnees-dans-le-frontonnais/20250516-110719/ccf-sentiersrandonnee.zip', frontonnais),
+    ('chatel', 'Grand Châtellerault', LO, STATIC + 'chemins-de-randonnees-ca-grand-chatellerault/20260309-092948/chemins-rando.gpkg', chatellerault),
+    ('besancon', 'Grand Besançon Métropole', LO, 'https://datasets.grandbesancon.fr/fichiers/randogbm/Fichiers_GPX_randonnees_Besancon_2024.zip', traces_gpx),
+    ('douai', 'Douaisis Agglo', LO, STATIC + 'chemin-de-randonnee-du-douaisis/20180329-103501/CAD_Boucles_GPX.zip', traces_gpx),
 ]
+# La BD TOPO se télécharge page par page
+IGN = ('ign', 'IGN, BD TOPO', LO, 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:itineraire_autre&SORTBY=cleabs&OUTPUTFORMAT=application/json&SRSNAME=CRS:84')
+IGN_PAGE = 1000
+# Métropole et Corse, Guadeloupe et Martinique, Guyane, La Réunion, Mayotte, Saint-Pierre-et-Miquelon
+FRANCE = [(-5.5, 41, 9.8, 51.5), (-61.9, 14.3, -60.7, 16.6), (-54.7, 2, -51.5, 5.9), (55.1, -21.5, 55.9, -20.8), (44.9, -13.1, 45.4, -12.5), (-56.5, 46.7, -56.1, 47.2)]
 
 def telecharge(url):
     for essai in range(3):
         try:
-            q = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; mise-a-jour-mensuelle)'})
+            q = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; mise-a-jour-mensuelle)', 'Accept-Encoding': 'gzip'})
             with urllib.request.urlopen(q, timeout=90) as r:
-                return r.read()
+                brut = r.read()
+                return gzip.decompress(brut) if r.headers.get('Content-Encoding') == 'gzip' else brut
         except Exception as e:
             err = e
             time.sleep(5 * (essai + 1))
@@ -428,7 +622,7 @@ def lit(cle, url, cache):
             return s.read()
     if '/api/1/datasets/' in url:              # adresse qui change à chaque publication : on la demande au catalogue
         fichiers = json.loads(telecharge(url))['resources']
-        url = next(r['url'] for r in fichiers if re.search(r'geojson|itineraires-rando-export\.json', r['url']))
+        url = next(r['url'] for r in fichiers if re.search(r'geojson|itineraires-rando-export\.json|cd58-randonnee[^/]*\.json', r['url']))
     brut = telecharge(url)
     if f:
         with open(f, 'wb') as s:
@@ -440,8 +634,7 @@ def randos(cle, brut, lecture, bilan):
     for r in lecture(brut):
         bilan['lues'] += 1
         nom = texte(r.get('nom'), 120)
-        if nom.isupper():
-            nom = nom.capitalize()
+        nom = nom.capitalize() if nom.isupper() else nom[:1].upper() + nom[1:]
         if not nom or re.fullmatch(r'[\d\s.,–-]+', nom):
             bilan['sans nom'] += 1
             continue
@@ -467,7 +660,7 @@ def randos(cle, brut, lecture, bilan):
         if not DIST_MIN <= l <= DIST_MAX:
             bilan['trop courtes ou trop longues'] += 1
             continue
-        if not all(-5.5 < x < 9.8 and 41 < y < 51.5 for x, y in c):
+        if not any(all(o < x < e and s < y < n for x, y in c) for o, s, e, n in FRANCE):
             bilan['hors de France'] += 1
             continue
         # Identifiant stable d'un mois sur l'autre : celui de la source, sinon le nom
@@ -482,6 +675,14 @@ def randos(cle, brut, lecture, bilan):
         h.update({k: v for k, v in suite.items() if v})
         yield h
 
+def traite(lot):
+    cle, url, k, cache = lot
+    bilan = Counter()
+    try:
+        return cle, list(randos('ign' if k < 0 else cle, lit(cle, url, cache), ign if k < 0 else SOURCES[k][4], bilan)), bilan, ''
+    except Exception as e:
+        return cle, [], bilan, f'{type(e).__name__} {str(e)[:120]}'
+
 def main():
     cache = sys.argv[1] if len(sys.argv) > 1 else None
     if cache:
@@ -491,17 +692,23 @@ def main():
         with open(f, encoding='utf-8') as s:
             for h in json.load(s):
                 avant[h['i'].split(':')[0]].append(h)
-    tout, sources, pannes = [], {}, []
-    for cle, nom, licence, url, lecture in SOURCES:
-        bilan = Counter()
-        try:
-            liste = list(randos(cle, lit(cle, url, cache), lecture, bilan))
-            # Un fichier soudain presque vide est sans doute abîmé
-            if not liste or len(liste) < 0.5 * len(avant[cle]):
-                raise ValueError(f'{len(liste)} randonnées au lieu de {len(avant[cle])}')
-        except Exception as e:
+    lots, pannes, sources, tout = [(s[0], s[3], k) for k, s in enumerate(SOURCES)], [], {}, []
+    try:
+        total = int(re.search(rb'numberMatched="(\d+)"', telecharge(IGN[3].replace('OUTPUTFORMAT=application/json&', '') + '&RESULTTYPE=hits'))[1])
+        lots += [(f'ign{k:03}', f'{IGN[3]}&COUNT={IGN_PAGE}&STARTINDEX={k * IGN_PAGE}', -1) for k in range(math.ceil(total / IGN_PAGE))]
+    except Exception as e:
+        print('!! ign', type(e).__name__, str(e)[:120])
+    recus = defaultdict(list)
+    with ProcessPoolExecutor() as ex:
+        for cle, liste, bilan, erreur in ex.map(traite, [(*l, cache) for l in lots]):
+            recus['ign' if cle.startswith('ign') else cle].append((liste, bilan, erreur))
+    for cle, nom, licence, *_ in [*SOURCES, IGN]:
+        lus, erreurs = recus[cle], [e for *_, e in recus[cle] if e]
+        liste, bilan = [h for l, *_ in lus for h in l], sum((b for _, b, _ in lus), Counter())
+        # Un fichier absent, incomplet ou soudain presque vide : on garde les randonnées de la fois précédente
+        if erreurs or not liste or len(liste) < 0.5 * len(avant[cle]):
             pannes.append(cle)
-            print(f'!! {cle} : {type(e).__name__} {str(e)[:120]} ; {len(avant[cle])} randonnées gardées')
+            print(f"!! {cle} : {erreurs[0] if erreurs else len(liste)} ; {len(avant[cle])} randonnées gardées")
             liste = avant[cle]
         print(f'{cle} : {len(liste)} gardées', dict(bilan))
         if liste:
@@ -512,12 +719,12 @@ def main():
     gardees, cases, doubles = [], defaultdict(list), 0
     for h in tout:
         c = decode(h['g'])
-        mx, my = sum(x for x, _ in c) / len(c), sum(y for _, y in c) / len(c)
-        kx, ky = int(mx * 50), int(my * 50)
-        if any(meme(c, a) for i in (-1, 0, 1) for j in (-1, 0, 1) for a in cases[kx + i, ky + j]):
+        cadre = [min(x for x, _ in c), min(y for _, y in c), max(x for x, _ in c), max(y for _, y in c)]
+        kx, ky, ici = int((cadre[0] + cadre[2]) * 25), int((cadre[1] + cadre[3]) * 25), (c, cadre, re.sub(r'^(les?|la|l)\b|\W+', '', h['n'].lower()))
+        if any(meme(ici, a) for i in (-1, 0, 1) for j in (-1, 0, 1) for a in cases[kx + i, ky + j]):
             doubles += 1
             continue
-        cases[kx, ky].append(c)
+        cases[kx, ky].append(ici)
         gardees.append((h, c))
     carres = defaultdict(list)
     for h, c in gardees:

@@ -8,7 +8,7 @@ photos et statistiques des randos, vidéo du survol.
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
 - `outils/securite.js` : recalcule les empreintes de la règle de sécurité.
-- `randos/` : randonnées des parcs et départements, par carrés d'un quart de degré. Fabriqué par `python3 -I outils/randos.py`, relancé le 1er de chaque mois par `.github/workflows/randos.yml` (ou à la main, onglet Actions).
+- `randos/` : randonnées publiées en France, par carrés d'un quart de degré. Fabriqué par `python3 -I outils/randos.py`, relancé le 1er de chaque mois par `.github/workflows/randos.yml` (ou à la main, onglet Actions).
 - `manifest.webmanifest` et `icons/` : nom, icône et couleurs pour l'installation.
 
 Pour publier une nouvelle version : remplacer `index.html` dans ce dépôt.
@@ -22,9 +22,9 @@ Photos hors de France : © swisstopo (Suisse), « Estratto dall'Ortofoto 2024 di
 ou EOxCloudless par EOX IT Services GmbH (données Copernicus Sentinel modifiées 2020) là où aucune photo officielle n'est prévue.
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours), ou BD TOPO de l'IGN s'il ne répond pas ;
 une version simplifiée du tracé, ou le cadre de la zone affichée, est envoyée à ces services.
-Trouver une randonnée, fichiers publics : parcs nationaux des Écrins et des Cévennes, parcs naturels régionaux de Provence-Alpes-Côte d'Azur,
-départements de la Haute-Savoie, de la Dordogne, de Loire-Atlantique, de la Haute-Garonne et du Gard, Lannion-Trégor Communauté, Métropole de Lyon, Clermont Auvergne Métropole,
-Saint-Nazaire Agglo, Cap Atlantique, Mulhouse Alsace Agglomération, Lunel Agglo (Licence Ouverte 2.0) et département du Doubs (ODbL : `randos/` contient ses données modifiées, réutilisables sous la même licence).
+Trouver une randonnée, fichiers publics : itinéraires de la BD TOPO de l'IGN pour toute la France, complétés par les fichiers plus détaillés d'une quarantaine de parcs, départements et villes.
+La liste des sources et leur licence sont au début de `randos/index.json` ; leur adresse est dans `outils/randos.py`. Toutes sont en Licence Ouverte,
+sauf le Doubs, Paris, l'Île-de-France et Rennes (ODbL : `randos/` contient leurs données modifiées, réutilisables sous la même licence).
 Tracés simplifiés et textes raccourcis ; la date des données est celle du dernier enregistrement du dossier `randos/`. Ces organismes ne cautionnent pas cette application.
 Trouver une randonnée, en direct : itinéraires balisés d'OpenStreetMap (licence ODbL), cherchés par Overpass dans le cadre affiché, qui lui est envoyé ;
 les points d'intérêt de la zone sont cherchés ensuite ; les GR et GR de pays, dont la FFRandonnée réserve la reproduction, sont écartés, comme les itinéraires avec un trou de plus de 200 m.

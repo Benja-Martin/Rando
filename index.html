@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-1Gw2xrot5IoUBza+sHqFb48rYZvo/AgJdN28oE/RR2U='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-cHOzEr429wgN43GCryAMs3dgrYq5y4wYPigNb8p9Ass='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -4218,7 +4218,7 @@ function endHome(t) {
 }
 $('homeBtn').onclick = showHome;
 
-/* ---------- Trouver une randonnée (parcs et départements, puis itinéraires balisés d'OpenStreetMap) ---------- */
+/* ---------- Trouver une randonnée (listes publiques, puis itinéraires balisés d'OpenStreetMap) ---------- */
 // La recherche se fait à la demande, dans la zone affichée ; rien n'est stocké ailleurs que sur l'appareil.
 // Un itinéraire est gardé s'il est assez complet : un trou de plus de HOLE_MAX mètres, ou des trous dépassant
 // HOLE_PART de la longueur, l'écartent. Sans nom, il doit aussi faire au moins NONAME_MIN mètres : en dessous, ce sont des bouts de sentier entre deux poteaux.
@@ -4304,7 +4304,7 @@ function toHikes(list) {
   return out.sort((a, b) => !a.name - !b.name || a.name.localeCompare(b.name, 'fr') || a.dist - b.dist);
 }
 
-/* Randonnées des parcs et des départements : fichiers du dossier randos/, un par quart de degré, fabriqués par outils/randos.py.
+/* Randonnées publiées par l'IGN, les parcs, les départements et les villes : fichiers du dossier randos/, un par quart de degré, fabriqués par outils/randos.py.
    Le service worker garde ceux déjà lus : ces endroits restent cherchables sans réseau. */
 let parkIndex = null; const parkCells = new Map();
 const INFO = { k: 24, l: 60, h: 0, d: 160, c: 160, p: 900, t: 5000, a: 900, r: 500, u: 220, src: 120, lic: 40 };       // champs d'une fiche et longueur maximale
@@ -4549,7 +4549,7 @@ async function searchHikes() {
   const start = () => { Object.assign(f, { hot: null, sel: null, top: 0, area: old?.box || wide, pois: old?.pois || null, poiOn: false, poiBusy: false, poiMsg: '', job: null }); renderPois(); };
   if (old || navigator.onLine === false) {
     if (old || parks?.length) { start(); show(mixHikes(parks || [], old?.list || []), false); }
-    if (!old) f.msg = parks?.length ? 'Sans réseau, seules les randonnées des parcs et départements sont montrées.' : 'Cette recherche demande du réseau, sauf dans une zone déjà cherchée.';
+    if (!old) f.msg = parks?.length ? 'Sans réseau, seules les randonnées des listes publiques sont montrées.' : 'Cette recherche demande du réseau, sauf dans une zone déjà cherchée.';
     f.busy = false; drawFind(); if (findSort.by === 'up') { f.ups = null; guessUps(); } return;
   }
   // Les randonnées des parcs s'affichent tout de suite ; celles d'OpenStreetMap, plus lentes, les rejoignent
@@ -4558,7 +4558,7 @@ async function searchHikes() {
   if (!on()) return;
   if (all) { if (!parks?.length) start(); show(mixHikes(parks || [], hikesIn(all, box)), false); }
   f.busy = f.wait = false;
-  if (!all) f.msg = parks?.length ? 'OpenStreetMap ne répond pas : seules les randonnées des parcs et départements sont montrées.' : 'Les serveurs d\'OpenStreetMap ne répondent pas pour le moment. Réessaie dans quelques minutes.';
+  if (!all) f.msg = parks?.length ? 'OpenStreetMap ne répond pas : seules les randonnées des listes publiques sont montrées.' : 'Les serveurs d\'OpenStreetMap ne répondent pas pour le moment. Réessaie dans quelques minutes.';
   if (!f.sel) drawFind(); else if (!all) f.msg = '';
   if (findSort.by === 'up') { f.ups = null; guessUps(); }
 }
