@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-5avb0jbnGVrIb5TIGKwMGCelwPnC0OiATPo+3VrGa3s='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-g82tfLn2zlZLgJUmd+b6n5Xofup3uMo/1zI49qP/go4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -3564,7 +3564,7 @@ new ResizeObserver(planInset).observe($('plan'));
 $('newRoute').onclick = () => startDraw(null);
 
 /* ---------- Noms des sommets, en 3D ---------- */
-// Les sommets viennent de la BD TOPO de l'IGN (OpenStreetMap hors de France), par carrés d'un dixième de degré gardés sur le téléphone.
+// Les sommets viennent de la BD TOPO de l'IGN, complétée par OpenStreetMap (seul hors de France), par carrés d'un dixième de degré gardés sur le téléphone.
 // Rang 1 à 6 : du plus connu au plus local. L'altitude vient d'OpenStreetMap : lue sur le relief, elle serait trop basse de 20 à 60 m sur une pointe.
 const PEAK_KEEP = 80;
 let peaksOn = true, peakCells = {}, peakBusy = new Set(), peakAlt = false, peakTimer = null;
@@ -3590,8 +3590,10 @@ function addPeakLayer() {
   document.fonts?.load('650 13px Rando').then(showPeaks, showPeaks);
 }
 function drawPeaks() {
-  const all = Object.values(peakCells).flatMap(c => c.p);
-  map.getSource('peaks')?.setData({ type: 'FeatureCollection', features: all.map(([name, x, y, r, h]) => ({ type: 'Feature', properties: { r, k: r * 10000 - (h || 0), img: `pk|${name}|${h ? fmtN(h) + ' m' : ''}` }, geometry: { type: 'Point', coordinates: [x, y] } })) });
+  const all = Object.values(peakCells).flatMap(c => c.p), t = fly?.t, b = t && t.bbox;
+  // Pendant un survol, un sommet au bord du tracé passe avant les autres quand les noms se gênent
+  const near = (x, y) => !!t && x > b[0] - .006 && x < b[2] + .006 && y > b[1] - .004 && y < b[3] + .004 && passes(t, [x, y], 0).off < 400;
+  map.getSource('peaks')?.setData({ type: 'FeatureCollection', features: all.map(([name, x, y, rank, h]) => [name, x, y, near(x, y) ? 0 : rank, h]).map(([name, x, y, r, h]) => ({ type: 'Feature', properties: { r, k: r * 10000 - (h || 0), img: `pk|${name}|${h ? fmtN(h) + ' m' : ''}` }, geometry: { type: 'Point', coordinates: [x, y] } })) });
 }
 function showPeaks() {
   $('peaksOn').checked = peaksOn; $('flyPeaks').setAttribute('aria-pressed', peaksOn);
@@ -3630,14 +3632,21 @@ async function loadPeaks([w, s, e, n]) {
       fresh.forEach((c, k) => { peakCells[k] = c; }); drawPeaks(); savePeaks();
     } catch (err) {} finally { need.forEach(c => peakBusy.delete(c[2])); }
   }
-  const bare = used.filter(c => peakCells[c[2]] && !peakCells[c[2]].o); if (!bare.length || peakAlt) return;
+  const bare = used.filter(c => peakCells[c[2]] && peakCells[c[2]].o !== 2); if (!bare.length || peakAlt) return;
   peakAlt = true;
   try {
-    const B = box(bare), l = await askOsm(`[out:json][timeout:25];node["natural"="peak"]["name"]["ele"](${[B[1], B[0], B[3], B[2]].map(v => v.toFixed(3)).join()});out 2000;`);
+    const B = box(bare), l = await askOsm(`[out:json][timeout:25];node["natural"="peak"]["name"](${[B[1], B[0], B[3], B[2]].map(v => v.toFixed(3)).join()});out 6000;`);
     if (l) {
-      const words = v => norm(v).split(/[^a-z0-9]+/).filter(x => x.length > 3), osm = l.flatMap(o => String(o.tags?.name).split(/\s+[-–/]\s+|\//).map(v => ({ c: [o.lon, o.lat], h: Math.round(parseFloat(o.tags?.ele)), w: words(v) }))).filter(o => o.h > 0);
-      bare.forEach(([, , k]) => { const cell = peakCells[k]; if (!cell) return; cell.o = 1;
+      const words = v => norm(v).split(/[^a-z0-9]+/).filter(x => x.length > 3), osm = l.filter(o => parseFloat(o.tags?.ele)).flatMap(o => String(o.tags?.name).split(/\s+[-–/]\s+|\//).map(v => ({ c: [o.lon, o.lat], h: Math.round(parseFloat(o.tags?.ele)), w: words(v) }))).filter(o => o.h > 0);
+      bare.forEach(([, , k]) => { const cell = peakCells[k]; if (!cell) return; cell.o = 2;
         cell.p.forEach(p => { const pw = words(p[0]), m = osm.map(o => ({ o, d: haversine(o.c, [p[1], p[2]]) })).filter(x => x.d < 250 && x.o.w.length === pw.length && x.o.w.every(v => pw.includes(v))).sort((a, b) => a.d - b.d)[0]; if (m) p[4] = m.o.h; }); });
+      // Sommets que l'IGN ne connaît pas, ou range parmi les crêtes et les rochers (Mont Julioz, Dômes de Miage) : ajoutés s'ils ne doublent aucun nom voisin
+      const cells = new Set(bare.map(c => c[2]));
+      l.forEach(o => {
+        const name = String(o.tags.name).replace(/\|/g, ' ').replace(/^./, c => c.toUpperCase()), at = [+o.lon.toFixed(5), +o.lat.toFixed(5)], k = peakKey(...at), cell = cells.has(k) && peakCells[k]; if (!cell) return;
+        const w = words(name), twin = bare.some(([x, y, id]) => Math.abs(x - at[0] * 10 + .5) < 1.6 && Math.abs(y - at[1] * 10 + .5) < 1.6 && peakCells[id]?.p.some(p => { const d = haversine(at, [p[1], p[2]]); return d < 150 || (d < 600 && words(p[0]).some(v => w.includes(v))); }));
+        if (!twin) cell.p.push([name, ...at, o.tags.wikidata || o.tags.wikipedia ? 3 : 4, Math.round(parseFloat(o.tags.ele)) || 0]);
+      });
       drawPeaks(); savePeaks();
     }
   } catch (err) {} finally { peakAlt = false; }
