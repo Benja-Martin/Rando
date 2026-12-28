@@ -6,9 +6,12 @@ zones téléchargeables pour un usage hors ligne.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
+- `outils/securite.js` : recalcule les empreintes de la règle de sécurité.
 - `manifest.webmanifest` et `icons/` : nom, icône et couleurs pour l'installation.
 
 Pour publier une nouvelle version : remplacer `index.html` dans ce dépôt.
+Après toute modification d'un script d'`index.html`, lancer `node outils/securite.js` : sans empreinte à jour, le navigateur refuse le script et l'application ne démarre pas.
+Tout nouveau site contacté doit être ajouté à la règle de sécurité (`Content-Security-Policy`, en haut d'`index.html`).
 Les zones et tracés enregistrés sur les téléphones sont conservés.
 
 Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI), Terrain Tiles (Mapzen/AWS) hors de France,
