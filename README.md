@@ -17,6 +17,8 @@ Les zones et tracés enregistrés sur les téléphones sont conservés.
 
 Données : © IGN (Plan IGN, photos aériennes, relief RGE ALTI), Terrain Tiles (Mapzen/AWS) hors de France,
 © contributeurs OpenStreetMap, OpenTopoMap, Waymarked Trails.
+Photos hors de France : © swisstopo (Suisse), « Estratto dall'Ortofoto 2024 di proprietà della Regione autonoma Valle d'Aosta » (CC BY 4.0),
+ou EOxCloudless par EOX IT Services GmbH (données Copernicus Sentinel modifiées 2020) là où aucune photo officielle n'est prévue.
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours), ou BD TOPO de l'IGN s'il ne répond pas ;
 une version simplifiée du tracé, ou le cadre de la zone affichée, est envoyée à ces services.
 Itinéraires : calcul à pied de la Géoplateforme de l'IGN ; les points placés sur la carte lui sont envoyés.

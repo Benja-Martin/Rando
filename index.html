@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCRT0wzkzJAFMnt1ePCa0MITlR1PuDDjo7XCh6r+odQ=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-JR3S3kkZ4k7QK0gWNODN+lxaBuUbJjk26FASFIhW6Dc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCRT0wzkzJAFMnt1ePCa0MITlR1PuDDjo7XCh6r+odQ=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ouDechA0oHDILTIkfqS5p68cqOqL6aaf8CHajFroM5E='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -395,13 +395,22 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   #photo .strip { position:absolute; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; touch-action:pan-x; } #photo .strip > div { flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; } #photo img { max-width:100%; max-height:100%; object-fit:contain; }
   #photo .bar { position:absolute; left:0; right:0; display:flex; gap:10px; align-items:center; padding:12px 16px; } #photo .top { top:var(--top); justify-content:space-between; } #photo .low { bottom:var(--tabgap); justify-content:center; }
   #photo button { border:0; border-radius:22px; height:44px; padding:0 18px; background:rgba(40,44,42,.82); color:#fff; font:inherit; font-weight:600; cursor:pointer; } #photo .count { background:rgba(40,44,42,.82); border-radius:16px; padding:5px 12px; font-size:14px; }
+  /* Vue carte d'un tracé : panneau réduit pour laisser la place à la carte */
+  #prof .sh { padding:2px 8px 0 16px; } #prof .sh b { font-size:18px !important; font-weight:650; } #prof .in { padding-bottom:8px; }
+  #prof .tiles b { font-size:14px; } #prof .tiles span { font-size:11px; } #prof #chart { height:78px; margin-top:4px; } #prof .grades { margin-top:2px; font-size:11px; }
+  #prof .acts { margin-top:6px; } #prof .acts .btn { padding:9px 10px; font-size:14px; } #prof .poi { padding:6px 0; font-size:14px; }
+  :root[data-theme=light] #prof { padding-top:18px; background:linear-gradient(rgba(243,245,242,0), rgba(243,245,242,.94) 26px, #f3f5f2 50px); }
+  #trkDetail .chart { pointer-events:none; }
+  .cutr { margin-top:14px; } .cutr input { width:100%; margin:8px 0 4px; } .cutr output { font-weight:600; }
+  /* Réglages de la vidéo */
+  #fly.setup #flyTouch { visibility:visible; } #flyFrame { position:absolute; pointer-events:none; border-radius:4px; box-shadow:0 0 0 2000px rgba(6,14,10,.5); overflow:hidden; } #flyFrame[hidden] { display:none; }
+  #fly { overflow:hidden; } #flyRec .fh { display:flex; align-items:center; } #flyRec .fh b { flex:1; } #flyRec .x { width:44px; height:44px; margin:-8px -6px -8px 0; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; }
+  #flyRec .seg { margin-top:10px; } #flyRec .info { margin-top:4px; } #fly.setup #flyRec { padding:14px 16px; } #flyRec .row { margin-top:4px; }
   /* Statistiques */
   .stl { display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:24px; background:var(--bg); box-shadow:var(--card); color:inherit; font:inherit; text-align:left; padding:14px 16px; margin:0 0 12px; cursor:pointer; } .stl span { flex:1; min-width:0; } .stl b { display:block; font-size:16px; font-weight:600; } .stl small { color:var(--muted); font-size:13px; } .stl svg { flex:none; color:var(--accent); } .stl i { font-style:normal; color:var(--grip); font-size:22px; }
   .stl[hidden] { display:none; } #statsView .chips { margin:4px 0 0; } #statsView .chips .btn { padding:8px 16px; } #statsView .chips .btn:not(.on) { background:var(--bg); color:var(--fg); }
   .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
   .bars { height:170px; margin-top:12px; touch-action:pan-y; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
-  .sheet .flyb { flex:none; height:38px; border:0; border-radius:19px; padding:0 14px 0 11px; background:var(--tint); color:var(--accent); font:inherit; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
-  #prof.mini .flyb { display:none; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
   #settings { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
   #settings[hidden] { display:none; }
@@ -480,7 +489,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
 <div id="legend" hidden><div id="legendIn"></div><button id="lockH"></button></div>
 
 <div id="prof" class="sheet" hidden>
-  <div class="sh"><span class="dot" id="profDot"></span><b id="profName"></b><button class="flyb" id="flyb" aria-label="Survoler le tracé en 3D"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Survol</button><button class="x" id="profX"></button></div>
+  <div class="sh"><span class="dot" id="profDot"></span><b id="profName"></b><button class="x" id="profX"></button></div>
   <div class="in">
     <div class="tiles" id="profTiles"></div>
     <div id="profMsg" role="status"></div>
@@ -649,6 +658,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   </div>
 </div>
 <div id="fly" hidden role="dialog" aria-label="Survol 3D du tracé">
+  <div id="flyFrame" hidden></div>
   <div id="flyTouch"></div>
   <div id="flyTop" class="panel"><div class="fh"><b class="n" id="flyName"></b><button id="flyX" aria-label="Quitter le survol">×</button></div><div class="tiles" id="flyTiles"></div><div id="flyMsg" role="status"></div></div>
   <div id="flyBot" class="panel">
@@ -827,6 +837,101 @@ async function getTile(src, z, x, y, signal) {
   try { const r = await fetch(tileUrl(src, z, x, y), { signal }); return r.ok ? await r.arrayBuffer() : null; }
   catch (e) { signal?.throwIfAborted(); return null; }
 }
+/* ---------- Photos aériennes hors de France ---------- */
+// À la frontière, les photos de l'IGN deviennent blanches à partir du zoom 13. Ces parties sont remplies, dans l'ordre, par les photos
+// officielles de la Vallée d'Aoste et de la Suisse, puis par une image satellite, moins nette.
+const MERC = 20037508.342789244;
+const ABROAD = [
+  { box: [6.78, 45.45, 7.96, 46.0], by: 'Estratto dall\'Ortofoto 2024 di proprietà della Regione autonoma Valle d\'Aosta', html: '<a href="https://geoportale.regione.vda.it/">Estratto dall\'Ortofoto 2024 di proprietà della Regione autonoma Valle d\'Aosta</a>',
+    url: (z, x, y) => { const s = 2 * MERC / 2 ** z; return `https://servizisct.regione.vda.it/ows/public/WMS_Ortofoto2024?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Ortofoto_2024&STYLES=&CRS=EPSG:3857&BBOX=${[x * s - MERC, MERC - (y + 1) * s, (x + 1) * s - MERC, MERC - y * s].map(v => v.toFixed(3))}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg`; } },
+  { box: [5.7, 45.4, 10.8, 47.95], by: '© swisstopo', html: '© <a href="https://www.swisstopo.admin.ch/">swisstopo</a>', url: (z, x, y) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/${z}/${x}/${y}.jpeg` },
+  { box: [-180, -85, 180, 85], by: 'EOxCloudless, Copernicus Sentinel 2020', html: '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)', url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg` }
+];
+const abroadUsed = new Set(), BLANK = 1700, blankCache = new Map();       // une image toute blanche pèse moins de 1 700 octets
+function creditAbroad(src) {
+  if (abroadUsed.has(src)) return; abroadUsed.add(src);
+  const s = map.getSource('ortho'); if (!s) return;
+  s.attribution = [ATTR_IGN, ...ABROAD.filter(a => abroadUsed.has(a)).map(a => a.html)].join(', ');
+  map.fire('sourcedata', { dataType: 'source', sourceDataType: 'metadata', sourceId: 'ortho', source: s });
+}
+async function pixels(buf) {
+  const bmp = await createImageBitmap(new Blob([buf])), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, 256, 256); bmp.close?.(); return { c, g, d: g.getImageData(0, 0, 256, 256) };
+}
+// Carrés de 8 pixels entièrement blancs, sur une grille de 32 × 32
+function blankBlocks({ data }) {
+  const m = new Uint8Array(1024); let n = 0;
+  for (let b = 0; b < 1024; b++) {
+    const x0 = (b & 31) * 8, y0 = (b >> 5) * 8; let ok = 1;
+    for (let y = y0; ok && y < y0 + 8; y++) for (let x = x0; x < x0 + 8; x++) { const i = (y * 256 + x) * 4; if (data[i] < 250 || data[i + 1] < 250 || data[i + 2] < 250) { ok = 0; break; } }
+    m[b] = ok; n += ok;
+  }
+  return { m, n };
+}
+function fillBlank(dst, src, m) {
+  const D = new Uint32Array(dst.data.buffer), S = new Uint32Array(src.data.buffer);
+  for (let b = 0; b < 1024; b++) {
+    const bx = b & 31, by = b >> 5; let near = 0;
+    if (!m[b]) for (let v = -1; v <= 1 && !near; v++) for (let u = -1; u <= 1; u++) if (bx + u >= 0 && bx + u < 32 && by + v >= 0 && by + v < 32 && m[(by + v) * 32 + bx + u]) { near = 1; break; }
+    if (!m[b] && !near) continue;
+    for (let y = by * 8; y < by * 8 + 8; y++) for (let x = bx * 8; x < bx * 8 + 8; x++) { const p = y * 256 + x, i = p * 4; if (m[b] || Math.min(dst.data[i], dst.data[i + 1], dst.data[i + 2]) > 225) D[p] = S[p]; }
+  }
+}
+// Où les photos de l'IGN manquent, vu sur la tuile de zoom 13 ; null si on ne peut pas le savoir
+function blankAt(x, y) {
+  const key = `${x}/${y}`; let job = blankCache.get(key);
+  if (!job) {
+    job = fetch(tileUrl('ortho', 13, x, y)).then(async r => {
+      if (r.status === 404) return { m: new Uint8Array(1024).fill(1), n: 1024 };
+      if (!r.ok) throw new Error('IGN');
+      const b = await r.arrayBuffer(); return b.byteLength < BLANK ? { m: new Uint8Array(1024).fill(1), n: 1024 } : blankBlocks((await pixels(b)).d);
+    }).catch(() => { blankCache.delete(key); return null; });
+    blankCache.set(key, job); if (blankCache.size > 400) blankCache.delete(blankCache.keys().next().value);
+  }
+  return job;
+}
+// Part blanche d'une tuile : 0 (aucune), 1 (en partie), 2 (toute)
+async function blankPart(z, x, y) {
+  if (z < 13) return 0;
+  const d = z - 13, g = await blankAt(x >> d, y >> d); if (!g || !g.n) return 0; if (g.n === 1024) return 2;
+  const k = 32 / 2 ** d, x0 = (x & (1 << d) - 1) * k, y0 = (y & (1 << d) - 1) * k; let any = 0, all = 1;
+  for (let v = Math.floor(y0) - 1; v <= Math.ceil(y0 + k); v++) for (let u = Math.floor(x0) - 1; u <= Math.ceil(x0 + k); u++) {
+    const w = g.m[Math.max(0, Math.min(31, v)) * 32 + Math.max(0, Math.min(31, u))]; any |= w; all &= w;
+  }
+  return all ? 2 : any;
+}
+async function abroadTile(src, z, x, y, signal) {
+  const late = new Promise(r => setTimeout(r, 8000, null));
+  const b = await Promise.race([fetch(src.url(z, x, y), { signal }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null), late]);
+  signal?.throwIfAborted(); return b && b.byteLength > BLANK ? b : null;
+}
+async function fillAbroad(buf, z, x, y, signal) {
+  const part = await blankPart(z, x, y); signal?.throwIfAborted(); if (!part) return buf;
+  if (part === 2 || (buf && buf.byteLength < BLANK)) buf = null;
+  const k = 2 ** z, lng = (x + 0.5) / k * 360 - 180, lat = tile2lat(y + 0.5, z);
+  let img = buf && await pixels(buf), left = img ? blankBlocks(img.d) : null, touched = false;
+  if (left && !left.n) return buf;
+  for (const src of ABROAD) {
+    const [w, s, e, n] = src.box; if (lng < w || lng > e || lat < s || lat > n) continue;
+    const b = await abroadTile(src, z, x, y, signal); if (!b) continue;
+    const more = await pixels(b), gap = blankBlocks(more.d); creditAbroad(src);
+    if (!img) { if (!gap.n) return b; img = more; left = gap; touched = true; continue; }
+    fillBlank(img.d, more.d, left.m); touched = true;
+    left = { m: left.m.map((v, i) => v & gap.m[i]) }; left.n = left.m.reduce((a, v) => a + v, 0);
+    if (!left.n) break;
+  }
+  if (!img) return null; if (!touched) return buf;
+  img.g.putImageData(img.d, 0, 0); return (await img.c.convertToBlob({ type: 'image/jpeg', quality: 0.88 })).arrayBuffer();
+}
+async function orthoTile(z, x, y, signal) {
+  const hit = await tileGet(`ortho/${z}/${x}/${y}`); signal?.throwIfAborted();
+  if (hit && (hit.size > BLANK || navigator.onLine === false)) return hit.arrayBuffer();
+  if (navigator.onLine === false) return null;
+  const part = await blankPart(z, x, y); signal?.throwIfAborted();
+  const buf = part === 2 ? null : await getTile('ortho', z, x, y, signal);
+  return part ? fillAbroad(buf, z, x, y, signal) : buf;
+}
+
 maplibregl.addProtocol('off', async (params, { signal }) => {
   const [src, z, x, y] = params.url.split('://')[1].split('/');
   let buf;
@@ -834,7 +939,7 @@ maplibregl.addProtocol('off', async (params, { signal }) => {
     const e = await demTile(+z, +x, +y, signal);
     buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y, signal))?.slice(0);
     if (!buf && e) buf = await encodeTerrarium(e);
-  } else buf = (src === 'ortho' && (await fly?.tiles.get(`${z}/${x}/${y}`)?.buf)?.slice(0)) || await getTile(src, +z, +x, +y, signal) || await cropAncestor(src, +z, +x, +y);
+  } else buf = (src === 'ortho' && (await fly?.tiles.get(`${z}/${x}/${y}`)?.buf)?.slice(0)) || await (src === 'ortho' ? orthoTile(+z, +x, +y, signal) : getTile(src, +z, +x, +y, signal)) || await cropAncestor(src, +z, +x, +y);
   if (!buf) throw new Error('tuile indisponible');   // MapLibre réutilise alors la tuile parente
   return { data: buf };
 });
@@ -1860,7 +1965,14 @@ function removeTrack(i) {
 }
 
 const norm = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-function setTrackVisible(t, on) { t.visible = on; vis(t.id, on); vis(t.id + '-casing', on); }
+// Quand un tracé est ouvert sur la carte, les autres et leurs points sont masqués
+const onMapNow = t => prof ? t === prof.t : t.visible;
+function showLines() {
+  if (fly) return;
+  tracks.forEach(t => { const v = onMapNow(t) ? 'visible' : 'none'; [t.id, t.id + '-casing'].forEach(id => { if (map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== v) map.setLayoutProperty(id, 'visibility', v); }); });
+  renderPois(); refreshTerrain();
+}
+function setTrackVisible(t, on) { t.visible = on; showLines(); }
 const EYE = '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const eyeSvg = on => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${EYE}${on ? '' : '<path d="M4 4l16 16"/>'}</svg>`;
 let trkFilter = '';       // carnet : '' (tous) | 'todo' | 'done'
@@ -1890,6 +2002,7 @@ function renderTracks() {
   view.forEach(({ t, i }) => {
     const li = document.createElement('div');
     li.className = 'item' + (t.visible ? '' : ' off') + (newIds.includes(t.id) ? ' new' : '');
+    li.dataset.id = t.id;
     li.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(t, 'wide')}</button><div class="ln">${canReorder ? '<span class="grip" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></span>' : ''}
       <button class="go"><b></b><span>${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m · ≈ ${fmtTime(t.dist, t.up)}${logText(t)}</span>${sparkSvg(t)}</button>
       <button class="eye" aria-pressed="${t.visible}" aria-label="${t.visible ? 'Masquer' : 'Afficher'} sur la carte">${eyeSvg(t.visible)}</button></div>`;
@@ -1944,10 +2057,10 @@ function drawTrackDetail() {
     <div class="sec"><label class="t">Photos</label><div class="phs"></div></div>
     <div class="sec"><label class="t">Hors ligne</label><div class="prep"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
-    <div class="sec"><label class="t">Étapes</label><div class="stg"></div></div>
     <div class="sec"><label class="t">Carnet</label><div class="seg log"><button data-v="">Aucun</button><button data-v="todo">À faire</button><button data-v="done">Faite</button></div>
       <div class="row day0"><label for="logDay" class="muted">Date</label><input type="date" id="logDay"></div><textarea id="logNote" placeholder="Mes notes sur cette rando" aria-label="Notes"></textarea></div>
-    <div class="sec">${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}<button class="btn ghost big rev">Inverser le sens</button><button class="btn ghost big gpx">Partager en GPX</button></div>
+    <div class="sec">${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}<button class="btn ghost big gpx">Partager en GPX</button></div>
+    <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button></div>
     <div class="sec"><label class="t">Couleur</label><div class="swatches"></div></div>
     <div class="sec"><button class="btn del big"></button></div>`;
   const q = c => box.querySelector(c);
@@ -1980,18 +2093,11 @@ function drawTrackDetail() {
   });
   const chart = q('.chart');
   const draw = () => {
-    drawCut(t);
-    q('.tiles').innerHTML = tilesHtml(d.at == null ? trackTiles(t) : pointTiles(t, d.at));
-    if (t.eles && chart.clientWidth && geom(t).total) chart.innerHTML = chartSvg(t, chart.clientWidth, chart.clientHeight, d.at == null ? [] : [[d.at, t.color]]);
+    q('.tiles').innerHTML = tilesHtml(trackTiles(t));
+    if (t.eles && chart.clientWidth && geom(t).total) chart.innerHTML = chartSvg(t, chart.clientWidth, chart.clientHeight, []);
   };
   const altitudes = () => { const [lo, hi] = t.eles.reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [Infinity, -Infinity]); q('.alt').textContent = `${fmtN(Math.round(lo))} à ${fmtN(Math.round(hi))} m`; };
   d.draw = draw;
-  const move = e => {
-    if (!t.eles || (e.pointerType !== 'mouse' && e.type === 'pointermove' && !e.isPrimary)) return;
-    const r = chart.getBoundingClientRect(), total = geom(t).total;
-    d.at = Math.max(0, Math.min(total, (e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r) * total)); draw();
-  };
-  chart.addEventListener('pointerdown', move); chart.addEventListener('pointermove', move);
   draw();
   if (t.eles) altitudes();
   else ensureEles(t).then(ok => {
@@ -2076,25 +2182,32 @@ function stages(t) {
 }
 const canCut = (t, d) => [0, ...(t.stops || []), geom(t).total].every(x => Math.abs(x - d) >= 300);
 function setStops(t, list) {
-  t.stops = list.sort((a, b) => a - b); saveTracks(); drawStages(t); detail?.draw?.();
+  t.stops = list.sort((a, b) => a - b); saveTracks(); if (detail) detail.at = null; drawStages(t); detail?.draw?.();
   if (prof && prof.t === t) drawProfile();
 }
 function drawStages(t) {
   const box = $('trkDetail').querySelector('.stg'); if (!box) return;
   const list = stages(t), huts = ptsOf(t).filter(p => p.kind === 'hut').flatMap(p => p.at.map(d => ({ p, d }))).filter(({ d }) => canCut(t, d)).slice(0, 8);
   box.innerHTML = list.length > 1 ? list.map((e, i) => `<div class="stage"><span><b>Étape ${i + 1}</b>, jusqu'à ${esc(e.to)}<small>${fmtDist(e.dist)} · +${fmtN(Math.round(e.up))} / −${fmtN(Math.round(e.down))} m · ≈ ${fmtTime(e.dist, e.up)}</small></span>${i < list.length - 1 ? `<button data-i="${i}" aria-label="Retirer la coupure à la fin de l'étape ${i + 1}">×</button>` : ''}</div>`).join('')
-    : '<div class="muted">Découpe ce tracé en journées. Touche un refuge ci-dessous, ou choisis un point sur le profil en haut de la fiche.</div>';
+    : '<div class="muted">Découpe ce tracé en journées : touche un refuge, ou choisis la distance avec le curseur.</div>';
   box.querySelectorAll('.stage button').forEach(b => b.onclick = () => setStops(t, t.stops.filter((_, i) => i !== +b.dataset.i)));
   const chips = document.createElement('div'); chips.className = 'chips';
   huts.forEach(({ p, d }) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = `${p.name} · ${fmtDist(d)}`; b.onclick = () => setStops(t, [...(t.stops || []), d]); chips.appendChild(b); });
   box.appendChild(chips);
-  const cut = document.createElement('button'); cut.className = 'btn ghost big cut'; box.appendChild(cut); drawCut(t);
+  box.insertAdjacentHTML('beforeend', '<div class="cutr"><output></output><input type="range" min="0" max="1000" aria-label="Endroit de la coupure"></div><button class="btn ghost big cut"></button>');
+  const total = geom(t).total, inp = box.querySelector('.cutr input'); 
+  if (detail.at == null || detail.at > total) {                         // par défaut, au milieu de la plus longue étape
+    const c = [0, ...(t.stops || []), total], i = c.slice(1).reduce((m, v, j) => v - c[j] > c[m + 1] - c[m] ? j : m, 0); detail.at = (c[i] + c[i + 1]) / 2;
+  }
+  inp.value = Math.round(detail.at / total * 1000); inp.oninput = () => { detail.at = inp.value / 1000 * total; drawCut(t); };
+  drawCut(t);
 }
 function drawCut(t) {
-  const b = $('trkDetail').querySelector('.cut'), at = detail?.at; if (!b) return;
-  const ok = at != null && canCut(t, at);
-  b.textContent = at == null ? 'Couper au point choisi sur le profil' : ok ? `Couper à ${fmtDist(at)}` : 'Trop près d\'une autre coupure';
-  b.disabled = !ok; b.onclick = () => { const d = detail.at; detail.at = null; setStops(t, [...(t.stops || []), d]); };
+  const b = $('trkDetail').querySelector('.cut'), at = detail?.at; if (!b || at == null) return;
+  const ok = canCut(t, at);
+  $('trkDetail').querySelector('.cutr output').textContent = `${fmtDist(at)} depuis le départ${t.eles ? `, à ${fmtN(Math.round(valueAt(geom(t), t.eles, at)))} m d'altitude` : ''}`;
+  b.textContent = ok ? 'Couper ici' : 'Trop près d\'une extrémité ou d\'une autre coupure';
+  b.disabled = !ok; b.onclick = () => setStops(t, [...(t.stops || []), at]);
 }
 
 /* Carnet : à faire ou faite, date et notes */
@@ -2255,6 +2368,7 @@ function drawProfileName() { $('profDot').style.background = prof.t.color; $('pr
 async function openProfile(t, at = null, mini = false) {
   clearTimeout(relTimer);
   const p = prof = { t, at, mini, poi: false };
+  showLines();
   drawProfileName();
   $('prof').hidden = false; $('chart').textContent = '';
   drawProfile();
@@ -2270,10 +2384,12 @@ async function openProfile(t, at = null, mini = false) {
 function closeProfile() {
   clearTimeout(relTimer);
   if (follow) { openProfile(follow.t, null, true); return; }
-  prof = null; $('prof').hidden = true; drawCursor();
+  prof = null; $('prof').hidden = true; drawCursor(); showLines();
 }
 $('profX').onclick = () => {
-  if (prof && follow && prof.t === follow.t && prof.mini) { prof.mini = false; drawProfile(); } else closeProfile();
+  if (prof && follow && prof.t === follow.t && prof.mini) { prof.mini = false; drawProfile(); return; }
+  const id = prof?.t.id, back = !follow; closeProfile();
+  if (back) { showTab('tracks'); document.querySelector(`#gpxinfo .item[data-id="${id}"]`)?.scrollIntoView({ block: 'center' }); }      // retour à la liste, à hauteur du tracé
 };
 
 // Pente du sentier, mesurée sur une centaine de mètres pour lisser le bruit du GPS
@@ -2288,7 +2404,7 @@ function drawProfile() {
   const { t, mini } = prof, fol = isFollowed();
   $('prof').classList.toggle('mini', mini);
   $('profX').textContent = fol ? (mini ? '⌃' : '⌄') : '×';
-  $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : 'Fermer');
+  $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : follow ? 'Revenir au suivi' : 'Revenir à la liste des tracés');
   $('followBtn').textContent = fol ? 'Arrêter le suivi' : 'Suivre ce tracé';
   $('followBtn').classList.toggle('ghost', fol); $('poiBtn').classList.add('ghost');
   $('profGrades').hidden = !gradeOn || mini;
@@ -2409,7 +2525,7 @@ map.on('click', async e => {
     const p = f && allPois().find(p => p.id === f.properties.id);
     if (p) { openPoi(p); return; }
   }
-  const ids = tracks.filter(t => t.visible).map(t => t.id);
+  const ids = tracks.filter(onMapNow).map(t => t.id);
   const hit = ids.length && map.queryRenderedFeatures(box(8), { layers: ids })[0];
   if (hit) {
     const t = tracks.find(t => t.id === hit.source);
@@ -2436,7 +2552,7 @@ const poiState = new Map();        // identifiant du tracé -> 'loading' | 'erro
 let poiOff = [];                   // catégories masquées
 try { poiOff = JSON.parse(localStorage.getItem('poi-masques')) || []; } catch (e) {}
 const ptsOf = t => [...(t.wpts || []), ...(t.pois || [])];
-const allPois = () => { const m = new Map(); areaPois.forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (t.visible) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
+const allPois = () => { const m = new Map(); areaPois.forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (onMapNow(t)) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
 
 function addPoiLayer() {
   map.addSource('pois', { type: 'geojson', attribution: ATTR_OSM, data: { type: 'FeatureCollection', features: [] } });
@@ -2763,11 +2879,12 @@ function smooth(arr, sigma) {
 const angleTo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;       // plus court chemin de l'angle a vers b
 const between = (arr, i) => { const a = Math.max(0, Math.min(arr.length - 1, Math.floor(i))), b = Math.min(arr.length - 1, a + 1); return arr[a] + (arr[b] - arr[a]) * Math.max(0, Math.min(1, i - a)); };
 
-async function flyPlan(t, exa) {
-  const g = geom(t), secs = Math.max(30, Math.min(150, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ);
-  const dist = Math.max(900, Math.min(3200, g.total / secs * 8));                    // recul de la caméra, selon la vitesse
+async function flyPlan(t, exa, film) {
+  const g = geom(t), secs = film || Math.max(30, Math.min(180, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ);
+  const v = g.total / secs, dist = Math.max(900, Math.min(4200, v * 8), film ? Math.min(30000, v * 2.5) : 0);      // recul de la caméra, selon la vitesse ;
+  // en vidéo, un long tracé défile en quelques secondes : on prend de la hauteur pour que l'image reste lisible et les photos légères
   const pts = Array.from({ length: n + 1 }, (_, i) => coordAt(t, g.total * i / n));
-  const lng = smooth(pts.map(p => p[0]), 1.5 * FLY_HZ), lat = smooth(pts.map(p => p[1]), 1.5 * FLY_HZ);
+  const high = dist > 4200, sg = (high ? 0.6 : 1.5) * FLY_HZ, lng = smooth(pts.map(p => p[0]), sg), lat = smooth(pts.map(p => p[1]), sg);
   const kx = 111320 * Math.cos(lat[0] * Math.PI / 180), ky = 110574, k = 3 * FLY_HZ;
   let last = 0;
   const raw = lng.map((_, i) => {
@@ -2776,7 +2893,8 @@ async function flyPlan(t, exa) {
     return last = i ? last + angleTo(last, to) : to;                                 // demi-tour : on tourne progressivement
   });
   const bearing = smooth(raw, 2.5 * FLY_HZ);
-  const ground = async (x, y) => { const h = await elevAt(x, y, 13); return h == null ? null : h * exa; };
+  const zg = 13 - Math.max(0, Math.ceil(Math.log2(dist / 4200)));                   // vu de haut, un relief moins fin suffit
+  const ground = async (x, y) => { const h = await elevAt(x, y, zg); return h == null ? null : h * exa; };
   const own = t.eles ? pts.map((_, i) => valueAt(g, t.eles, g.total * i / n) * exa) : null;
   const found = await Promise.all(lng.map((x, i) => ground(x, lat[i])));
   const elev = smooth(found.map((h, i) => h ?? own?.[i] ?? 0), 1.2 * FLY_HZ);
@@ -2784,7 +2902,7 @@ async function flyPlan(t, exa) {
   const RAY = 8, low = await Promise.all(lng.map(async (x, i) => {
     const a = bearing[i] * Math.PI / 180;
     const relief = await Promise.all(Array.from({ length: RAY }, (_, j) => { const d = dist * (j + 1) / RAY; return ground(x - Math.sin(a) * d / kx, lat[i] - Math.cos(a) * d / ky); }));
-    for (let p = 71; p > 20; p -= 4) {
+    for (let p = high ? 55 : 71; p > 20; p -= 4) {
       const s = Math.sin(p * Math.PI / 180), c = Math.cos(p * Math.PI / 180);
       if (relief.every((h, j) => { const f = (j + 1) / RAY / s; return h == null || f > 1.12 || elev[i] + f * dist * c > h + 30 + f * 90; })) return p;
     }
@@ -2798,18 +2916,19 @@ async function flyPlan(t, exa) {
 const lngLatTile = (lng, lat, z) => { const k = 2 ** z, r = lat * Math.PI / 180; return [Math.floor((lng + 180) / 360 * k), Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * k)]; };
 function flyAhead(f) {
   if (!f.ahead) return;
-  const z = Math.min(19, Math.round(f.zoom + 1)), i0 = f.s * f.plan.n;
-  for (let sec = 0; sec <= 6; sec++) {
-    const i = i0 + sec * FLY_HZ * f.speed;
-    if (i > f.plan.n + 1) break;
+  // un point tous les deux tiers de tuile, sur les six prochaines secondes : aucun trou, même à grande vitesse
+  const z = Math.min(19, Math.round(f.zoom + (f.coarse ? 0 : 1))), i0 = f.s * f.plan.n, size = 40075016 * Math.cos(f.plan.lat[0] * Math.PI / 180) / 2 ** z, perI = geom(f.t).total / f.plan.n;
+  const end = Math.min(f.plan.n, i0 + 6 * FLY_HZ * f.speed), step = Math.max(0.5, size * 0.66 / perI);
+  let busy = 0; f.tiles.forEach(j => { if (!j.done) busy++; });
+  for (let i = i0; i <= end + step && busy < 60; i += step) {
     for (const zz of [z, z - 2]) {
       const [x, y] = lngLatTile(between(f.plan.lng, i), between(f.plan.lat, i), zz);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
         const key = `${zz}/${x + dx}/${y + dy}`;
         if (f.tiles.has(key)) continue;
-        const job = { done: false }; f.tiles.set(key, job);
-        job.buf = getTile('ortho', zz, x + dx, y + dy).catch(() => null).finally(() => { job.done = true; });
-        if (f.tiles.size > 500) f.tiles.delete(f.tiles.keys().next().value);
+        const job = { done: false }; f.tiles.set(key, job); busy++;
+        job.buf = orthoTile( zz, x + dx, y + dy).catch(() => null).finally(() => { job.done = true; });
+        if (f.tiles.size > 700) f.tiles.delete(f.tiles.keys().next().value);
       }
     }
   }
@@ -2819,16 +2938,15 @@ function flyAhead(f) {
 
 // Fond du survol : les photos aériennes si elles sont disponibles, sinon ce qui est enregistré ; null s'il n'y a rien
 function flyBase(t) {
-  const [w, s, e, n] = t.bbox, x = (w + e) / 2, y = (s + n) / 2, has = l => trackCoverage(t, zonesCache.filter(z => z.layers.includes('dem') && z.layers.includes(l))) > 0.9;
-  if (navigator.onLine === false) return has('ortho') ? 'ortho' : has('plan') ? 'plan' : null;
-  return FRANCE.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) ? 'ortho' : $('base').value;
+  const has = l => trackCoverage(t, zonesCache.filter(z => z.layers.includes('dem') && z.layers.includes(l))) > 0.9;
+  return navigator.onLine !== false || has('ortho') ? 'ortho' : has('plan') ? 'plan' : null;
 }
 
 async function startFly(t) {
   if (fly || draw || !geom(t).total) return;
   const base = flyBase(t);
   if (!base) { toast('Sans réseau, le survol demande une zone téléchargée qui couvre ce tracé.'); return; }
-  if (base !== 'ortho') toast(navigator.onLine === false ? 'Survol sur le plan : les photos aériennes de ce tracé ne sont pas téléchargées.' : 'Survol sur ton fond de carte : les photos de l\'IGN ne couvrent que la France.');
+  if (base !== 'ortho') toast('Survol sur le plan : les photos aériennes de ce tracé ne sont pas téléchargées.');
   const from = { page: currentTab !== 'map', prof: prof && !follow ? { t: prof.t, at: prof.at } : null };
   const f = fly = { t, from, s: 0, k: 0, jump: 0, speed: 1, play: true, plan: null, tiles: new Map(), ahead: base === 'ortho' && navigator.onLine !== false, off: { b: 0, p: 0, z: 0 }, late: false, rate: 1, zoom: 14 };
   if (from.page) showTab('map');
@@ -2857,22 +2975,37 @@ async function startFly(t) {
   const fit = map.cameraForBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 40, bearing: plan.bearing[0], maxZoom: 14.5 });
   const mid = plan.elev.reduce((a, v) => a + v, 0) / plan.elev.length;
   f.wide = { lng: fit.center.lng, lat: fit.center.lat, elev: mid, zoom: fit.zoom - 0.4, pitch: 50, bearing: plan.bearing[0] };
+  f.wide = frameWide(f, f.free);
   drawFlyChart(); drawFlyStats(); flyCamera(f); flyAhead(f);
   // Vue d'ensemble, le temps que les premières images arrivent
   const t0 = performance.now();
   while (fly === f && performance.now() - t0 < 7000 && (performance.now() - t0 < 800 || f.late || !map.areTilesLoaded())) await new Promise(r => setTimeout(r, 200));
   if (fly !== f) return;
+  f.wide = frameWide(f, f.free);                       // le relief est là : le cadrage est exact
   document.querySelectorAll('#map .maplibregl-ctrl-attrib').forEach(a => { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); });      // mentions repliées derrière le « i »
   $('flyMsg').textContent = ''; f.at = performance.now(); f.raf = requestAnimationFrame(flyStep);
 }
 
+// Vue d'ensemble : règle le centre et le zoom pour que le tracé remplisse la partie libre de l'écran
+function frameWide(f, free) {
+  const w = { ...f.wide }, pts = simplify(f.t.coords, Math.max(20, geom(f.t).total / 1500)), W = free.right - free.left, H = free.bottom - free.top;
+  for (let i = 0; i < 6; i++) {
+    map.jumpTo({ center: [w.lng, w.lat], elevation: w.elev, zoom: w.zoom, pitch: w.pitch, bearing: w.bearing, padding: f.pad });
+    const P = pts.map(c => map.project(c)), X = P.map(p => p.x), Y = P.map(p => p.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
+    if (![a, b, c, d].every(Number.isFinite)) break;
+    const o = map.project([w.lng, w.lat]), n = map.unproject([o.x + (a + b) / 2 - (free.left + free.right) / 2, o.y + (c + d) / 2 - (free.top + free.bottom) / 2]);
+    if (Number.isFinite(n.lng) && Math.abs(n.lng - w.lng) < 3 && Math.abs(n.lat - w.lat) < 3) { w.lng = n.lng; w.lat = n.lat; }
+    w.zoom = Math.min(15, w.zoom + Math.max(-1.5, Math.min(1.5, Math.log2(Math.min(W * 0.84 / Math.max(b - a, 1), H * 0.8 / Math.max(d - c, 1))))));
+  }
+  return w;
+}
 function flyCamera(f) {
   const { plan: p, wide: w } = f, i = Math.max(0, Math.min(1, f.s + f.jump)) * p.n, k = f.k * f.k * (3 - 2 * f.k), mix = (a, b) => a + (b - a) * k;
   const lat = between(p.lat, i), near = Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * map.transform.cameraToCenterDistance / (512 * p.dist));
   const b = between(p.bearing, i);
-  f.zoom = near;
-  map.jumpTo({ center: [mix(w.lng, between(p.lng, i)), mix(w.lat, lat)], elevation: mix(w.elev, between(p.elev, i)), zoom: mix(w.zoom, near) + f.off.z,
-    bearing: b - (1 - k) * angleTo(w.bearing, b) + f.off.b, pitch: Math.max(5, Math.min(74, mix(w.pitch, between(p.pitch, i)) + f.off.p)), padding: f.pad });
+  f.zoom = near; const o = f.rec?.on ? k : 1;                                     // vidéo : la vue réglée ne s'applique qu'en vol
+  map.jumpTo({ center: [mix(w.lng, between(p.lng, i)), mix(w.lat, lat)], elevation: mix(w.elev, between(p.elev, i)), zoom: mix(w.zoom, near) + f.off.z * o,
+    bearing: b - (1 - k) * angleTo(w.bearing, b) + f.off.b * o, pitch: Math.max(5, Math.min(74, mix(w.pitch, between(p.pitch, i)) + f.off.p * o)), padding: f.pad });
   f.mark.setLngLat(coordAt(f.t, f.s * geom(f.t).total));
 }
 function flyStep(now) {
@@ -2895,7 +3028,7 @@ function flySeek(s) {
   drawFlyPos(); drawFlyStats();
 }
 function flyToggle() {
-  const f = fly; if (!f?.plan) return;
+  const f = fly; if (!f?.plan || f.rec) return;
   if (!f.play && f.s >= 1) { f.s = 0; f.jump = 0; f.k = 0; }
   f.play = !f.play;
   if (f.play && (f.off.b || f.off.p || f.off.z)) { f.off.b = angleTo(0, f.off.b); f.home = true; }      // relancer recentre la vue
@@ -2903,7 +3036,7 @@ function flyToggle() {
 }
 function stopFly() {
   const f = fly; if (!f) return;
-  if (f.rec) f.rec.stop = true; recPanel('');
+  if (f.rec) { f.rec.stop = true; videoEnd(f, false); } recPanel('');
   cancelAnimationFrame(f.raf); f.mark.remove(); try { f.wake?.release(); } catch (e) {}
   fly = null;
   $('fly').hidden = true; document.body.classList.remove('flying');
@@ -2925,6 +3058,7 @@ function drawFlyBtns() {
 function flyInsets() {       // le point suivi reste un peu sous le milieu de la partie libre, pour voir loin devant
   const H = innerHeight, top = $('flyTop').getBoundingClientRect().bottom, bottom = H - $('flyBot').getBoundingClientRect().top;
   document.documentElement.style.setProperty('--flyh', bottom + 'px');
+  fly.free = { top: top + 8, bottom: H - bottom - 8, left: 12, right: map.getContainer().clientWidth - 12 };
   fly.pad = { top: top + Math.max(0, H - top - bottom) * 0.3, bottom, left: 0, right: 0 };
 }
 function drawFlyChart() {
@@ -2948,7 +3082,6 @@ function drawFlyStats() {
 $('flyX').onclick = stopFly; $('flyPlay').onclick = flyToggle;
 $('flySpeed').onclick = () => { fly.speed = { 1: 2, 2: 4, 4: 0.5, 0.5: 1 }[fly.speed]; drawFlyBtns(); };
 $('flyBack').onclick = () => { fly.off.b = angleTo(0, fly.off.b); fly.home = true; drawFlyBtns(); };
-$('flyb').onclick = () => { if (prof) startFly(prof.t); };
 const flyAtX = e => { const r = $('flyChart').getBoundingClientRect(); flySeek((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r)); };
 $('flyChart').addEventListener('pointerdown', e => { if (!fly?.plan) return; fly.drag = true; if (!fly.play && fly.s >= 1) { fly.play = true; drawFlyBtns(); } try { $('flyChart').setPointerCapture(e.pointerId); } catch (err) {} flyAtX(e); });
 $('flyChart').addEventListener('pointermove', e => { if (fly?.drag) flyAtX(e); });
@@ -3372,12 +3505,20 @@ function drawBars(el, years, pick = -1) {
 }
 
 /* ---------- Vidéo du survol ---------- */
-// Chaque image est dessinée une fois ses photos chargées, puis compressée par le téléphone : la vidéo est fluide même si le réseau est lent
-const VID = { w: 720, h: 1280, fps: 30 };
-async function videoCodec() {
+// Chaque image est dessinée, puis compressée par le téléphone. La qualité choisit la définition, le nombre d'images par seconde,
+// la finesse des photos et le temps laissé à celles qui arrivent en retard.
+const VIDQ = {
+  fast: { label: 'Rapide', info: 'Définition réduite, photos moins fines', w: 540, h: 960, fps: 24, wait: 200, rate: 3.5e6, coarse: true },
+  std: { label: 'Standard', info: 'Bon équilibre pour partager', w: 720, h: 1280, fps: 25, wait: 700, rate: 6.5e6 },
+  max: { label: 'Maximum', info: 'Très haute définition, nettement plus long', w: 1080, h: 1920, fps: 30, wait: 2500, rate: 14e6 }
+};
+const VID_IN = 2, VID_OUT = 2.5;                                      // secondes de descente au départ et de recul à la fin
+const VID = { w: 720, h: 1280, fps: 25 };
+let vidPref = { q: 'std', len: 30 }; try { const v = JSON.parse(localStorage.getItem('video')); if (v && VIDQ[v.q] && [15, 30].includes(v.len)) vidPref = v; } catch (e) {}
+async function videoCodec(Q) {
   if (!('VideoEncoder' in window)) return null;
   for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e01f']) {
-    const c = { codec, width: VID.w, height: VID.h, bitrate: 8e6, framerate: VID.fps, avc: { format: 'avc' } };
+    const c = { codec, width: Q.w, height: Q.h, bitrate: Q.rate, framerate: Q.fps, avc: { format: 'avc' } };
     try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) {}
   }
   return null;
@@ -3399,8 +3540,11 @@ function mp4File(chunks, desc) {
 }
 // Habillage de la vidéo : nom, chiffres, profil et mention de l'IGN
 function videoPaint(g, f, src, crop) {
-  const { w, h } = VID, { t } = f, G = geom(t), k = w / crop.w, F = (px, wt = 600) => `${wt} ${px}px Rando, system-ui, sans-serif`;
+  g.setTransform(VID.w / 720, 0, 0, VID.w / 720, 0, 0);                  // dessin réglé pour 720 × 1280, agrandi ou réduit ensuite
+  const w = 720, h = 1280, { t } = f, G = geom(t), k = w / crop.w, F = (px, wt = 600) => `${wt} ${px}px Rando, system-ui, sans-serif`;
   const dpr = src.width / map.getContainer().clientWidth;
+  const night = document.documentElement.dataset.theme === 'dark', sky = g.createLinearGradient(0, 0, 0, h * 0.3);      // brume derrière le relief, là où la carte est transparente
+  sky.addColorStop(0, night ? '#10202e' : '#8db8e8'); sky.addColorStop(1, night ? '#2b3b46' : '#e4eef7'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
   g.drawImage(src, crop.x * dpr, crop.y * dpr, crop.w * dpr, crop.h * dpr, 0, 0, w, h);
   const at = map.project(coordAt(t, f.s * G.total)), x = (at.x - crop.x) * k, y = (at.y - crop.y) * k;
   g.beginPath(); g.arc(x, y, 17, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = t.color; g.fill();
@@ -3417,44 +3561,96 @@ function videoPaint(g, f, src, crop) {
     g.lineJoin = g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.45)'; path(0, 1); g.stroke(); g.strokeStyle = t.color; g.lineWidth = 7; path(0, f.s); g.stroke();
     g.beginPath(); g.arc(X(f.s), Y(f.s), 10, 0, 7); g.fillStyle = '#fff'; g.fill();
   }
-  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = F(18, 500); g.textAlign = 'right'; g.fillText(f.credit, w - 40, h - 22); g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = F(14, 500); g.textAlign = 'right';
+  const by = ABROAD.filter(a => abroadUsed.has(a)).map(a => a.by); g.fillText(['© IGN', ...by.slice(1)].join(', '), w - 40, by.length ? h - 32 : h - 20); if (by.length) g.fillText(by[0], w - 40, h - 14);
+  g.textAlign = 'left';
 }
-const recPanel = html => { $('flyRec').innerHTML = html; $('flyRec').hidden = !html; $('fly').classList.toggle('rec', !!html); };
-async function recordFly() {
+const recPanel = (html, mode = '') => { $('flyRec').innerHTML = html; $('flyRec').hidden = !html; $('fly').classList.toggle('rec', !!html); $('fly').classList.toggle('setup', mode === 'setup'); if (mode !== 'setup') $('flyFrame').hidden = true; };
+// Partie de l'écran gardée dans la vidéo, au format 9:16
+function videoCrop() {
+  const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight, w = Math.min(W, H * 9 / 16), h = w * 16 / 9;
+  return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+function videoEnd(f, resume = true) {
+  if (map.getLayer('pois')) map.setLayoutProperty('pois', 'visibility', 'visible');
+  if (fly !== f || !f.keep) return;
+  Object.assign(f, f.keep); f.keep = f.rec = null; recPanel(''); drawFlyBtns(); refreshTerrain();
+  if (resume) { cancelAnimationFrame(f.raf); f.at = performance.now(); f.raf = requestAnimationFrame(flyStep); }
+}
+// Avant la vidéo : on règle la vue avec les doigts, dans le cadre qui sera filmé
+async function videoSetup() {
   const f = fly; if (!f?.plan || !f.at || f.rec) return;
-  const cfg = await videoCodec();
-  if (fly !== f) return;
-  if (!cfg) { toast('Ce navigateur ne sait pas créer de vidéo. Sur iPhone, il faut iOS 16.4 ou plus récent.'); return; }
-  const rec = f.rec = { stop: false }, keep = { s: f.s, k: f.k, pad: f.pad, speed: f.speed }, chunks = []; let desc = null, fail = null, blob = null;
-  cancelAnimationFrame(f.raf); f.play = false; f.jump = 0; f.off = { b: 0, p: 0, z: 0 }; f.home = false;
-  recPanel('<b>Création de la vidéo…</b><progress max="1" value="0"></progress><div class="muted">Garde l\'appli ouverte et l\'écran allumé.</div><button class="btn ghost">Annuler</button>');
+  if (!await videoCodec(VIDQ.fast)) { toast('Ce navigateur ne sait pas créer de vidéo. Sur iPhone, il faut iOS 16.4 ou plus récent.'); return; }
+  if (fly !== f || f.rec) return;
+  const c = videoCrop(), fr = $('flyFrame');
+  f.keep = { s: f.s, k: f.k, pad: f.pad, speed: f.speed, wide: f.wide, plan: f.plan }; f.rec = { stop: false };
+  f.play = false; f.jump = 0; f.home = false; f.k = 1; if (f.s < 0.03 || f.s > 0.97) f.s = 0.4;
+  if (map.getLayer('pois')) map.setLayoutProperty('pois', 'visibility', 'none');
+  fr.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`; 
+  const seg = (name, list, cur) => `<div class="seg ${name}">${list.map(([v, l]) => `<button data-v="${v}" class="${v == cur ? 'on' : ''}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
+  // trajet de la caméra calculé pour la durée de la vidéo
+  const film = () => { const len = vidPref.len, job = (f.films = f.films || {})[len] ||= flyPlan(f.t, f.exa, len - VID_IN - VID_OUT); return job.then(p => { if (fly === f && f.keep && vidPref.len === len) f.plan = p; return p; }, () => { f.films[len] = null; }); };
+  const draw = () => {
+    f.film = film();
+    recPanel(`<div class="fh"><b>Vidéo du survol</b><button class="x" aria-label="Fermer">×</button></div><div class="muted">Tourne et zoome avec les doigts, la vidéo suivra.</div>
+      ${seg('vq', Object.entries(VIDQ).map(([k, v]) => [k, v.label]), vidPref.q)}<div class="muted info">${VIDQ[vidPref.q].info}</div>${seg('vl', [[15, '15 secondes'], [30, '30 secondes']], vidPref.len)}
+      <div class="row"><input type="checkbox" id="vidPeaks" ${peaksOn ? 'checked' : ''}><label for="vidPeaks">Noms des sommets</label></div><button class="btn go">Créer la vidéo</button>`, 'setup');
+    fr.hidden = false;
+    const free = $('flyRec').getBoundingClientRect().top; f.pad = { top: free * 0.24, bottom: map.getContainer().clientHeight - free, left: 0, right: 0 };      // le marcheur reste visible au-dessus des réglages
+    const q = s => $('flyRec').querySelector(s), keep = () => { try { localStorage.setItem('video', JSON.stringify(vidPref)); } catch (e) {} draw(); };
+    q('.x').onclick = () => videoEnd(f, false); q('.go').onclick = () => recordFly(f);
+    $('flyRec').querySelectorAll('.vq button').forEach(b => b.onclick = () => { vidPref.q = b.dataset.v; keep(); });
+    $('flyRec').querySelectorAll('.vl button').forEach(b => b.onclick = () => { vidPref.len = +b.dataset.v; keep(); });
+    $('vidPeaks').onchange = () => setPeaks($('vidPeaks').checked);
+  };
+  draw();
+}
+const fmtLeft = s => s < 50 ? `environ ${Math.max(5, Math.ceil(s / 5) * 5)} s` : `environ ${Math.round(s / 60) || 1} min`;
+async function recordFly(f) {
+  if (fly !== f || !f.keep || f.rec.on) return;
+  const Q = VIDQ[vidPref.q], cfg = await videoCodec(Q); if (fly !== f || !f.keep || f.rec.on) return;
+  if (!cfg) { toast('Ce téléphone ne permet pas cette qualité. Choisis-en une plus légère.'); return; }
+  Object.assign(VID, { w: Q.w, h: Q.h, fps: Q.fps });
+  const rec = f.rec; rec.on = true; const chunks = [], began = performance.now(); let desc = null, fail = null, blob = null;
+  cancelAnimationFrame(f.raf);
+  recPanel('<b>Création de la vidéo…</b><progress max="1" value="0"></progress><div class="muted">Garde l\'appli ouverte et l\'écran allumé.</div><button class="btn ghost">Annuler</button>', 'busy');
   $('flyRec').querySelector('.btn').onclick = () => { rec.stop = true; };
-  const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight, cw = Math.min(W, H * VID.w / VID.h), ch = cw * VID.h / VID.w, crop = { x: (W - cw) / 2, y: (H - ch) / 2, w: cw, h: ch };
-  f.pad = { top: crop.y + ch * 0.3, bottom: crop.y + ch * 0.24, left: 0, right: 0 };
-  f.credit = map.getLayoutProperty('base-ortho', 'visibility') !== 'none' || $('base').value === 'plan' ? '© IGN' : '© OpenStreetMap';
+  const crop = videoCrop(); f.pad = { top: crop.y + crop.h * 0.3, bottom: crop.y + crop.h * 0.24, left: 0, right: 0 };
+  const nap = ms => new Promise(r => setTimeout(r, ms)), ortho = map.getLayoutProperty('base-ortho', 'visibility') !== 'none', dpr = map.getPixelRatio();
   if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
   const c = document.createElement('canvas'); c.width = VID.w; c.height = VID.h; const g = c.getContext('2d', { alpha: false });
   const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); chunks.push({ data, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
-  const fade = map.getPaintProperty('base-ortho', 'raster-fade-duration'), nap = ms => new Promise(r => setTimeout(r, ms));
+  const check = () => { if (rec.stop || fly !== f) throw new Error('stop'); if (document.hidden) throw new Error('cache'); if (fail) throw fail; };
+  const loaded = async max => { let waited = false; for (const t0 = performance.now(); !map.areTilesLoaded() && performance.now() - t0 < max && !rec.stop && fly === f; waited = true) await nap(20); return waited; };
   try {
-    enc.configure(cfg); map.setPaintProperty('base-ortho', 'raster-fade-duration', 0);
-    const body = Math.max(18, Math.min(30, f.plan.secs * 0.5)), IN = 2.5, OUT = 3.5, total = Math.round((IN + body + OUT) * VID.fps); f.speed = f.plan.secs / body;
+    enc.configure(cfg);
+    map.setPixelRatio(VID.w / crop.w);                                  // la carte dessine juste les pixels que la vidéo garde
+    map.setPaintProperty('base-ortho', 'raster-fade-duration', 0);
+    if (ortho && Q.coarse) {                                            // photos un cran moins fines : quatre fois moins à charger
+      map.addSource('ortho-x', { type: 'raster', tiles: ['off://ortho/{z}/{x}/{y}'], tileSize: 512, maxzoom: 19 });
+      map.addLayer({ id: 'ortho-x', type: 'raster', source: 'ortho-x', paint: { 'raster-fade-duration': 0 } }, 'base-ortho');
+      map.setLayoutProperty('base-ortho', 'visibility', 'none'); f.coarse = true; refreshTerrain();
+    }
+    f.plan = await f.film || f.plan; check();
+    const IN = VID_IN, OUT = VID_OUT, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
+    const free = { top: crop.y + crop.h * 0.12, bottom: crop.y + crop.h * 0.77, left: crop.x, right: crop.x + crop.w };
+    f.s = 0; f.k = 0; f.wide = frameWide(f, free); flyCamera(f); map.redraw(); await loaded(6000); check(); f.wide = frameWide(f, free);
     for (let i = 0; i < total; i++) {
-      if (rec.stop || fly !== f) throw new Error('stop');
-      if (document.hidden) throw new Error('cache');
-      if (fail) throw fail;
-      const s = i / VID.fps; f.s = Math.max(0, Math.min(1, (s - IN) / body)); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / 2.5);
-      flyCamera(f); if (i % 8 === 0) flyAhead(f);
-      map.redraw();
-      let waited = false;
-      for (const t0 = performance.now(); !map.areTilesLoaded() && performance.now() - t0 < (i ? 1500 : 8000) && !rec.stop && fly === f; waited = true) await nap(25);
-      if (fly !== f) throw new Error('stop');
-      if (waited) map.redraw();                                       // l'image doit être lue juste après avoir été dessinée
+      check();
+      const s = i / VID.fps; f.s = Math.max(0, Math.min(1, (s - IN) / body)); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / 2);
+      flyCamera(f); if (i % 6 === 0) flyAhead(f);
+      // des photos ou du relief qui arrivent peuvent en appeler d'autres : on redessine jusqu'à ce que rien ne manque, dans la limite du temps prévu
+      const end = performance.now() + (!i ? 6000 : f.k < 1 ? Math.max(Q.wait, 1500) : Q.wait);
+      map.redraw(); while (await loaded(end - performance.now())) { check(); map.redraw(); }      // l'image doit être lue juste après avoir été dessinée
       videoPaint(g, f, map.getCanvas(), crop);
       const frame = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / VID.fps), duration: Math.round(1e6 / VID.fps) });
       enc.encode(frame, { keyFrame: i % (VID.fps * 2) === 0 }); frame.close();
-      while (enc.encodeQueueSize > 4 && !fail) await nap(5);
-      if (i % 4 === 0) { const p = $('flyRec').querySelector('progress'), done = i / total; if (p) { p.value = done; $('flyRec').querySelector('b').textContent = `Création de la vidéo… ${Math.round(done * 100)} %`; } await nap(0); }
+      while (enc.encodeQueueSize > 4 && !fail) await nap(4);
+      if (i % 5 === 0) {
+        const p = $('flyRec').querySelector('progress'), done = (i + 1) / total, spent = (performance.now() - began) / 1000;
+        if (p) { p.value = done; $('flyRec').querySelector('b').textContent = `Création de la vidéo… ${Math.round(done * 100)} %`; if (done > 0.08) $('flyRec').querySelector('.muted').textContent = `Encore ${fmtLeft(spent / done - spent)}. Garde l'appli ouverte et l'écran allumé.`; }
+        await nap(0);
+      }
     }
     await enc.flush(); if (fail) throw fail; if (!desc || !chunks.length) throw new Error('vide');
     blob = mp4File(chunks, desc);
@@ -3463,17 +3659,16 @@ async function recordFly() {
     else if (e.message !== 'stop') { console.error(e); toast('La vidéo n\'a pas pu être créée.'); }
   }
   try { enc.close(); } catch (e) {}
-  if (map.getLayer('base-ortho')) map.setPaintProperty('base-ortho', 'raster-fade-duration', fade);
-  if (fly !== f) return;
-  Object.assign(f, keep); f.rec = null;
-  const back = () => { recPanel(''); drawFlyBtns(); f.at = performance.now(); f.raf = requestAnimationFrame(flyStep); };
-  if (!blob) { back(); return; }
-  const url = URL.createObjectURL(blob);
-  recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`);
+  if (map.getLayer('ortho-x')) { map.removeLayer('ortho-x'); map.removeSource('ortho-x'); if (fly === f) map.setLayoutProperty('base-ortho', 'visibility', 'visible'); }
+  f.coarse = false; map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
+  if (!blob || fly !== f) { videoEnd(f); return; }
+  const url = URL.createObjectURL(blob), took = Math.round((performance.now() - began) / 1000);
+  recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo, créée en ${took < 60 ? `${took} s` : `${Math.floor(took / 60)} min ${String(took % 60).padStart(2, '0')}`}</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`, 'done');
   const [a, b] = $('flyRec').querySelectorAll('.btn');
-  a.onclick = () => shareFile(blob, `Survol ${fileName(f.t.name)}.mp4`, 'video/mp4'); b.onclick = () => { URL.revokeObjectURL(url); back(); };
+  a.onclick = () => shareFile(blob, `Survol ${fileName(f.t.name)}.mp4`, 'video/mp4'); b.onclick = () => { URL.revokeObjectURL(url); videoEnd(f); };
 }
-$('flyVid').onclick = recordFly; $('flyPeaks').onclick = () => setPeaks(!peaksOn);
+$('flyVid').onclick = videoSetup;
+$('flyPeaks').onclick = () => setPeaks(!peaksOn);
 
 /* ---------- Urgence : ma position, lisible sans réseau ---------- */
 let lastPos = null, sosWatch = null, sosErr = '';
@@ -3531,7 +3726,7 @@ function shotStore(mode, fn) {
   }));
 }
 const shotKey = (o, size) => `${o.id}/${size}`;
-const shotSig = o => o.coords ? `${o.coords.length}|${[o.coords[0], o.coords[o.coords.length - 1]].map(String).sort().join('|')}` : o.bbox.join();
+const shotSig = o => o.coords ? `2|${o.coords.length}|${[o.coords[0], o.coords[o.coords.length - 1]].map(String).sort().join('|')}` : `2|${o.bbox.join()}`;
 function dropShots(id) {
   Object.keys(SHOT).forEach(size => {
     const k = `${id}/${size}`, s = shots.get(k); if (s) { URL.revokeObjectURL(s.url); shots.delete(k); }
@@ -3630,6 +3825,7 @@ async function takeShot(o, size) {
     m.jumpTo({ center: m.unproject(f.mid), zoom: Math.max(8, Math.min(15.5, m.getZoom() + Math.log2(f.k))) });
     await shotReady(m);
   }
+  m.jumpTo({ bearing: bearing + 0.01 }); await shotReady(m);                  // le relief a pu découvrir une tuile de plus : sans ce passage, elle manquerait sur l'image
   if (!m.good || m.bad > m.good) throw new Error('photos indisponibles');
   const blob = await new Promise(r => m.getCanvas().toBlob(r, 'image/jpeg', 0.8)); if (!blob) throw new Error('image vide');
   return { blob, d: o.coords ? pts.map((c, i) => { const [x, y] = px(c); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('') : '' };
@@ -3955,7 +4151,9 @@ async function downloadZone(zone, layers, refresh) {
           for (let attempt = 0; attempt < 3 && !blob; attempt++) {
             try {
               if (src === 'rel') { blob = await relBlob(z, x, y); continue; }
-              const r = await fetch(tileUrl(src, z, x, y), refresh ? { cache: 'no-cache' } : {}); if (r.ok) blob = await r.blob(); else if (r.status === 404) break;
+              const r = await fetch(tileUrl(src, z, x, y), refresh ? { cache: 'no-cache' } : {}); if (r.ok) blob = await r.blob();
+              if (src === 'ortho' && (r.ok || r.status === 404) && await blankPart(z, x, y)) { const b = await fillAbroad(blob && await blob.arrayBuffer(), z, x, y); blob = b && new Blob([b], { type: 'image/jpeg' }); }
+              if (r.status === 404) break;
             }
             catch (e) { await new Promise(r => setTimeout(r, 800)); }
           }
