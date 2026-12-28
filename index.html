@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ilG9K26R5Z+ktHG3H/Iq63czgIM1DDqQSyf/bP3X7Eg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-lWq66PODa9bD2WohnGgci/bwMFOCS+FiNhptVp/jyrU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -1319,6 +1319,8 @@ map.addControl({
 const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true,
                                              showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 14 } });
 map.addControl(geo, 'top-right');
+// Pendant un survol ou une vidéo, une nouvelle position ne doit pas déplacer la caméra
+const geoCamera = geo._updateCamera; geo._updateCamera = p => { if (!fly) geoCamera(p); };
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'top-left');
 
 /* En 3D, le relief plus fin attend la fin du zoom pour s'afficher : d'ici là, celui qui est déjà là suffit.
@@ -2016,7 +2018,6 @@ function renderTracks() {
   view.forEach(({ t, i }) => {
     const li = document.createElement('div');
     li.className = 'item' + (t.visible ? '' : ' off') + (newIds.includes(t.id) ? ' new' : '');
-    li.dataset.id = t.id;
     li.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(t, 'wide')}</button><div class="ln">${canReorder ? '<span class="grip" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></span>' : ''}
       <button class="go"><b></b><span>${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m · ≈ ${fmtTime(t.dist, t.up)}${logText(t)}</span>${sparkSvg(t)}</button>
       <button class="eye" aria-pressed="${t.visible}" aria-label="${t.visible ? 'Masquer' : 'Afficher'} sur la carte">${eyeSvg(t.visible)}</button></div>`;
@@ -2403,7 +2404,7 @@ function closeProfile() {
 $('profX').onclick = () => {
   if (prof && follow && prof.t === follow.t && prof.mini) { prof.mini = false; drawProfile(); return; }
   const id = prof?.t.id, back = !follow; closeProfile();
-  if (back) { showTab('tracks'); document.querySelector(`#gpxinfo .item[data-id="${id}"]`)?.scrollIntoView({ block: 'center' }); }      // retour à la liste, à hauteur du tracé
+  if (back) openDetail('track', id);                                   // retour à la fiche du tracé
 };
 
 // Pente du sentier, mesurée sur une centaine de mètres pour lisser le bruit du GPS
@@ -2418,7 +2419,7 @@ function drawProfile() {
   const { t, mini } = prof, fol = isFollowed();
   $('prof').classList.toggle('mini', mini);
   $('profX').textContent = fol ? (mini ? '⌃' : '⌄') : '×';
-  $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : follow ? 'Revenir au suivi' : 'Revenir à la liste des tracés');
+  $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : follow ? 'Revenir au suivi' : 'Revenir à la fiche du tracé');
   $('followBtn').textContent = fol ? 'Arrêter le suivi' : 'Suivre ce tracé';
   $('followBtn').classList.toggle('ghost', fol); $('poiBtn').classList.add('ghost');
   $('profGrades').hidden = !gradeOn || mini;
@@ -2988,7 +2989,7 @@ async function startFly(t) {
   f.plan = plan;
   const fit = map.cameraForBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 40, bearing: plan.bearing[0], maxZoom: 14.5 });
   const mid = plan.elev.reduce((a, v) => a + v, 0) / plan.elev.length;
-  f.wide = { lng: fit.center.lng, lat: fit.center.lat, elev: mid, zoom: fit.zoom - 0.4, pitch: 50, bearing: plan.bearing[0] };
+  f.fit = { lng: fit.center.lng, lat: fit.center.lat, elev: mid, zoom: fit.zoom - 0.4, pitch: 50, bearing: plan.bearing[0] };
   f.wide = frameWide(f, f.free);
   drawFlyChart(); drawFlyStats(); flyCamera(f); flyAhead(f);
   // Vue d'ensemble, le temps que les premières images arrivent
@@ -3001,14 +3002,20 @@ async function startFly(t) {
 }
 
 // Vue d'ensemble : règle le centre et le zoom pour que le tracé remplisse la partie libre de l'écran
+// Tout est calculé avec l'altitude connue du tracé : map.project et map.unproject dépendent du relief déjà chargé, et sur un tracé
+// court et raide la vue partait à plusieurs kilomètres quand il manquait encore.
 function frameWide(f, free) {
-  const w = { ...f.wide }, pts = simplify(f.t.coords, Math.max(20, geom(f.t).total / 1500)), W = free.right - free.left, H = free.bottom - free.top;
-  for (let i = 0; i < 6; i++) {
+  const w = { ...f.fit }, { plan: p, t } = f, total = geom(t).total, W = free.right - free.left, H = free.bottom - free.top, N = Math.min(p.n, 300);
+  const pts = Array.from({ length: N + 1 }, (_, i) => [new maplibregl.LngLat(...coordAt(t, total * i / N)), { getElevationForLngLat: () => between(p.elev, i / N * p.n) }]);
+  const [x0, y0, x1, y1] = t.bbox, dx = x1 - x0 + 0.005, dy = y1 - y0 + 0.005, flat = maplibregl.MercatorCoordinate.fromLngLat([w.lng, w.lat], w.elev).z;
+  for (let i = 0; i < 12; i++) {
     map.jumpTo({ center: [w.lng, w.lat], elevation: w.elev, zoom: w.zoom, pitch: w.pitch, bearing: w.bearing, padding: f.pad });
-    const P = pts.map(c => map.project(c)), X = P.map(p => p.x), Y = P.map(p => p.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
+    const tr = map.transform, P = pts.map(([c, h]) => tr.locationToScreenPoint(c, h)), X = P.map(q => q.x), Y = P.map(q => q.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
     if (![a, b, c, d].every(Number.isFinite)) break;
-    const o = map.project([w.lng, w.lat]), n = map.unproject([o.x + (a + b) / 2 - (free.left + free.right) / 2, o.y + (c + d) / 2 - (free.top + free.bottom) / 2]);
-    if (Number.isFinite(n.lng) && Math.abs(n.lng - w.lng) < 3 && Math.abs(n.lat - w.lat) < 3) { w.lng = n.lng; w.lat = n.lat; }
+    const o = tr.locationToScreenPoint(new maplibregl.LngLat(w.lng, w.lat), { getElevationForLngLat: () => w.elev }), ground = (x, y) => tr.screenPointToMercatorCoordinateAtZ(new maplibregl.Point(x, y), flat).toLngLat();
+    const from = ground(o.x, o.y), to = ground(o.x + (a + b) / 2 - (free.left + free.right) / 2, o.y + (c + d) / 2 - (free.top + free.bottom) / 2);
+    const lng = w.lng + to.lng - from.lng, lat = w.lat + to.lat - from.lat;
+    if (Number.isFinite(lng) && Number.isFinite(lat)) { w.lng = Math.max(x0 - dx, Math.min(x1 + dx, lng)); w.lat = Math.max(y0 - dy, Math.min(y1 + dy, lat)); }      // jamais loin du tracé
     w.zoom = Math.min(15, w.zoom + Math.max(-1.5, Math.min(1.5, Math.log2(Math.min(W * 0.84 / Math.max(b - a, 1), H * 0.8 / Math.max(d - c, 1))))));
   }
   return w;
@@ -3883,13 +3890,28 @@ async function askCompass() {
     window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onCompass);
   } catch (e) {}
 }
-// Position déjà suivie : le premier appui ajoute la direction, au lieu d'arrêter le suivi
-map.getContainer().addEventListener('click', e => {
-  if (compassOn || !e.target.closest('.maplibregl-ctrl-geolocate')) return;
-  if (geo._watchState === 'ACTIVE_LOCK' && DeviceOrientationEvent?.requestPermission && !askedCompass) { e.stopPropagation(); e.preventDefault(); }
-  askedCompass = true; askCompass();
-}, true);
-let askedCompass = false;
+// Le bouton ramène toujours à ma position. D'origine, il coupait la localisation un appui sur deux ou après une erreur de GPS,
+// et restait bloqué jusqu'à la réouverture de l'appli après un refus.
+const geoBtn = geo._container.querySelector('button') || geo._geolocateButton;
+function geoRestart() {
+  if (geo._watchState !== 'OFF') { if (geo._watchState === 'BACKGROUND') geo._watchState = 'ACTIVE_LOCK'; geo.trigger(); }      // arrêt
+  geo.trigger();                                                                                                               // nouvelle recherche
+}
+function locate() {
+  askCompass();
+  if (!navigator.geolocation) { toast('Localisation non disponible sur cet appareil.'); return; }
+  const p = geo._lastKnownPosition, fresh = p && Date.now() - p.timestamp < 30000;
+  if (p) geo._updateCamera(p);
+  if (geo._watchState === 'BACKGROUND' && fresh) geo.trigger();
+  else if (!(geo._watchState === 'ACTIVE_LOCK' && fresh)) { if (!p) toast('Recherche de ta position…'); geoRestart(); }
+}
+geo.on('error', e => {
+  if (e.code !== 1) return;
+  geo._watchState = 'ACTIVE_ERROR'; geo._geolocationWatchID = -1; geo.trigger();                 // remise à zéro complète, pour pouvoir réessayer
+  toast('Localisation non autorisée : active-la dans les réglages du téléphone.');
+});
+new MutationObserver(() => { if (geoBtn.disabled) geoBtn.disabled = false; }).observe(geoBtn, { attributes: true, attributeFilter: ['disabled'] });
+map.getContainer().addEventListener('click', e => { if (e.target.closest('.maplibregl-ctrl-geolocate')) { e.stopPropagation(); e.preventDefault(); locate(); } }, true);
 if (typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) askCompass();       // Android : pas d'autorisation à demander
 
 /* ---------- Téléchargement de zones ---------- */
