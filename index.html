@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-KAeB1GpT+DzfJc3vcUOoGH8lj54SpYgL9z4fcCPU168='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-i7kV5U9vORln5xdcFOuteFK0pc9CrJFEhYr6UlTyiv8='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -405,7 +405,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #find { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
   #find[hidden], #find [hidden] { display:none; } #find .fh { display:flex; align-items:center; gap:8px; } #find .fh b { flex:1; min-width:0; font-size:19px; font-weight:650; line-height:1.2; } #find .fh button { flex:none; width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; margin-right:-6px; } #find .fh .bk:not([hidden]) { margin:0 0 0 -8px; display:grid; place-items:center; }
   #findMsg { font-size:14px; color:var(--muted); margin:6px 0 10px; } #findMsg:empty { display:none; } #find .btn.big { width:100%; margin:10px 0 0; } #find p { margin:8px 0 0; } .fnote { font-size:14px; line-height:1.4; max-height:7em; overflow:auto; } #findCredit { margin-top:8px; font-size:12px; }
-  .flist { max-height:32vh; overflow:auto; overscroll-behavior:contain; } .flist .poi { padding:10px 0; font-size:16px; } .flist .poi small { font-size:13px; }
+  .flist { max-height:27vh; overflow:auto; overscroll-behavior:contain; } .flist .poi { padding:10px 0; font-size:16px; } .flist .poi small { font-size:13px; }
+  .flist .poi i { flex:none; width:12px; height:12px; border-radius:50%; background:#7a00e4; } .flist .poi.hot { background:var(--tint); } .flist .poi.hot i { background:#ff5a00; } .flist .poi { padding-left:8px; padding-right:8px; border-radius:10px; }
+  #find .chart { height:104px; margin-top:8px; pointer-events:none; } #find .acts { display:flex; gap:8px; margin-top:10px; } #find .acts .btn { flex:1; padding:14px 8px; font-size:16px; } #findPois { margin-top:8px; }
   #page .newr { margin:8px 0 12px; } .newr2 .newr + .newr { margin-top:0 !important; } .seg[hidden] { display:none; }
   /* Photos d'une rando */
   .phg { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; } .phg button { position:relative; aspect-ratio:1; border:0; padding:0; border-radius:14px; overflow:hidden; background:var(--bg2); cursor:pointer; } .phg img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -720,6 +722,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   <div class="fh"><button id="findBack" class="bk" aria-label="Retour à la liste"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><b id="findTitle"></b><button id="findX" aria-label="Quitter la recherche">×</button></div>
   <div id="findMsg" role="status"></div>
   <div id="findBody"></div>
+  <div id="findPois" class="muted" role="status"></div>
   <button class="btn big" id="findGo"></button>
   <div id="findCredit" class="muted">© contributeurs OpenStreetMap. Vérifie le balisage et l'état du sentier sur place.</div>
 </div>
@@ -2665,7 +2668,7 @@ $('chart').addEventListener('keydown', e => {
 new ResizeObserver(() => { if (prof) drawChart(); }).observe($('chart'));
 
 /* ---------- Toucher la carte : point d'intérêt, tracé, sinon altitude ---------- */
-let bubble = null;
+let bubble = null, find = null;      // find : recherche d'une randonnée en cours, voir startFind
 function openBubble(lngLat, html, offset = 0) {
   bubble?.remove();
   bubble = new maplibregl.Popup({ className: 'bub', closeOnClick: false, focusAfterOpen: false, maxWidth: '260px', offset }).setLngLat(lngLat).setHTML(html).addTo(map);
@@ -2674,7 +2677,11 @@ function openBubble(lngLat, html, offset = 0) {
 }
 map.on('click', async e => {
   if (draw) { drawTap(e); return; }
-  if (find) { findTap(e); return; }
+  if (find) {
+    const f = map.getLayer('pois') && map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['pois'] })[0], p = f && allPois().find(p => p.id === f.properties.id);
+    if (p) openPoi(p); else { bubble?.remove(); findTap(e); }
+    return;
+  }
   if ($('results').childElementCount) { clearResults(); $('q').blur(); return; }
   $('q').blur();
   const { x, y } = e.point, box = r => [[x - r, y - r], [x + r, y + r]];
@@ -2710,7 +2717,7 @@ const poiState = new Map();        // identifiant du tracé -> 'loading' | 'erro
 let poiOff = [];                   // catégories masquées
 try { poiOff = JSON.parse(localStorage.getItem('poi-masques')) || []; } catch (e) {}
 const ptsOf = t => [...(t.wpts || []), ...(t.pois || [])];
-const allPois = () => { const m = new Map(); areaPois.forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (onMapNow(t)) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
+const allPois = () => { const m = new Map(); [...areaPois, ...(find?.pois || [])].forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (onMapNow(t)) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind)); };
 
 function addPoiLayer() {
   map.addSource('pois', { type: 'geojson', attribution: ATTR_OSM, data: { type: 'FeatureCollection', features: [] } });
@@ -2859,20 +2866,26 @@ function setArea(list) {
   try { localStorage.setItem('poi-zone', JSON.stringify(list)); } catch (e) {}
   renderPois();
 }
+const boxPois = ([w, s, e, n]) => osmQuery(() => `(${[s, w, n, e].map(v => v.toFixed(5)).join()})`);
+const areaList = async f => (await Promise.all(f.list.map(el => toPoi(null, el)))).filter(Boolean).sort((a, b) => (a.kind === 'parking') - (b.kind === 'parking')).slice(0, 500);
+function poiCount(list) {
+  const count = k => list.filter(p => p.kind === k).length;
+  return [[count('hut'), 'refuge ou abri', 'refuges et abris'], [count('water'), 'point d\'eau', 'points d\'eau'], [count('peak'), 'sommet ou col', 'sommets et cols'], [count('parking'), 'parking', 'parkings']].filter(([c]) => c).map(([c, one, many]) => `${c} ${c > 1 ? many : one}`).join(', ');
+}
 async function searchArea() {
   if (areaBusy) return;
   if (navigator.onLine === false) { toast('Cette recherche demande du réseau.'); return; }
   const box = viewBBox(), [w, s, e, n] = box, km2 = (e - w) * 111.32 * Math.cos((s + n) / 2 * Math.PI / 180) * (n - s) * 111.32;
   if (km2 > 900) { toast('Zone trop grande : zoome un peu, puis relance la recherche.'); return; }
   areaBusy = true; $('areaGo').disabled = true; showLayers(false); toast('Recherche des points d\'intérêt…', 90000);
-  const take = async f => { const l = (await Promise.all(f.list.map(el => toPoi(null, el)))).filter(Boolean); l.sort((a, b) => (a.kind === 'parking') - (b.kind === 'parking')); setArea(l.slice(0, 500)); return areaPois; };
+  const take = async f => { setArea(await areaList(f)); return areaPois; };
   let mine = null;
   try {
-    const f = await findPois(osmQuery(() => `(${[s, w, n, e].map(v => v.toFixed(5)).join()})`), box, f2 => { if (areaPois === mine) take(f2).catch(() => {}); });
+    const f = await findPois(boxPois(box), box, f2 => { if (areaPois === mine) take(f2).catch(() => {}); });
     if (!f) { toast('Les serveurs ne répondent pas pour le moment. Réessaie dans quelques minutes.'); return; }
     mine = await take(f);
-    const count = k => mine.filter(p => p.kind === k).length, parts = [[count('hut'), 'refuge ou abri', 'refuges et abris'], [count('water'), 'point d\'eau', 'points d\'eau'], [count('peak'), 'sommet ou col', 'sommets et cols'], [count('parking'), 'parking', 'parkings']].filter(([c]) => c).map(([c, one, many]) => `${c} ${c > 1 ? many : one}`);
-    toast(parts.length ? `Trouvés : ${parts.join(', ')}.` : 'Aucun point d\'intérêt connu dans cette zone.');
+    const parts = poiCount(mine);
+    toast(parts ? `Trouvés : ${parts}.` : 'Aucun point d\'intérêt connu dans cette zone.');
   } catch (err) { toast('La recherche a échoué. Réessaie dans quelques minutes.'); }
   finally { areaBusy = false; $('areaGo').disabled = false; }
 }
@@ -4129,7 +4142,7 @@ function toHikes(list) {
     let dist = 0; for (let i = 1; i < j.coords.length; i++) dist += haversine(j.coords[i - 1], j.coords[i]);
     const raw = String(g.name || (g.from && g.to ? `${g.from} – ${g.to}` : g.ref) || '').trim().slice(0, 120), name = /^[\d\s–-]+$/.test(raw) ? '' : raw, hole = Math.max(0, ...j.holes), sum = j.holes.reduce((a, v) => a + v, 0);
     if (hole > HOLE_MAX || sum > dist * HOLE_PART || dist < (name ? 300 : NONAME_MIN)) return;
-    out.push({ osm: r.id, name, dist, hole: Math.round(sum), coords: j.coords.map(([x, y]) => [+x.toFixed(6), +y.toFixed(6)]), bbox: bboxOf(j.coords), loop: haversine(j.coords[0], j.coords[j.coords.length - 1]) < 300,
+    out.push({ osm: r.id, name, ends: name && !g.name && g.from && g.to ? [String(g.from), String(g.to)] : null, dist, hole: Math.round(sum), coords: j.coords.map(([x, y]) => [+x.toFixed(6), +y.toFixed(6)]), bbox: bboxOf(j.coords), loop: haversine(j.coords[0], j.coords[j.coords.length - 1]) < 300,
       by: String(g.operator || '').slice(0, 80), note: String(g['description:fr'] || g.description || '').slice(0, 400) });
   });
   return out.sort((a, b) => !a.name - !b.name || a.name.localeCompare(b.name, 'fr') || a.dist - b.dist);
@@ -4153,19 +4166,23 @@ async function oldHikes([w, s, e, n]) {
   try {
     const all = await hikeStore('readonly', st => st.getAll()), limit = navigator.onLine === false ? 0 : Date.now() - HIKE_DAYS * 864e5;
     const hit = all.filter(z => z.when > limit && z.box[0] <= w && z.box[1] <= s && z.box[2] >= e && z.box[3] >= n).sort((a, b) => b.when - a.when)[0];
-    return hit ? hikesIn(hit.list, [w, s, e, n]) : null;
+    return hit ? { key: hit.key, box: hit.box, list: hikesIn(hit.list, [w, s, e, n]), pois: hit.pois } : null;
   } catch (err) { return null; }
+}
+const hikeKey = box => box.map(v => v.toFixed(4)).join();
+async function keepPois(key, pois) {
+  try { const z = await hikeStore('readonly', st => st.get(key)); if (z) await hikeStore('readwrite', st => st.put({ ...z, pois })); } catch (err) {}
 }
 async function keepHikes(box, list) {
   try {
-    await hikeStore('readwrite', st => st.put({ key: box.map(v => v.toFixed(4)).join(), box, when: Date.now(), list }));
+    await hikeStore('readwrite', st => st.put({ key: hikeKey(box), box, when: Date.now(), list }));
     const all = await hikeStore('readonly', st => st.getAll()); all.sort((a, b) => b.when - a.when);
     for (const z of all.slice(HIKE_KEEP)) await hikeStore('readwrite', st => st.delete(z.key));
   } catch (err) {}
 }
 const hikeQuery = ([w, s, e, n]) => `[out:json][timeout:50];relation["route"~"^(hiking|foot)$"]["ref"!~"^GR"]["operator"!~"FF ?R"]${inFrance((w + e) / 2, (s + n) / 2) ? '["network"!~"^[ni]wn$"]' : ''}(${[s, w, n, e].map(v => v.toFixed(5)).join()});out geom;`;
 
-let find = null;          // { list, sel : randonnée ouverte, busy, msg, top : défilement de la liste }
+// find = { list, hot : randonnée en couleur, sel : randonnée ouverte, busy, msg, top : défilement de la liste, pois, poiMsg }
 const hikeName = h => h.name || `Sentier balisé de ${fmtDist(h.dist)}`;
 const hikeKind = h => h.loop ? 'retour au départ' : 'aller simple';
 const hikeMine = h => tracks.find(t => t.osm?.id === h.osm);
@@ -4174,17 +4191,24 @@ function startFind() {
   if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
-  find = { list: null, sel: null, busy: false, msg: '', top: 0 };
+  find = { list: null, hot: null, sel: null, busy: false, msg: '', top: 0, pois: [], poiMsg: '', marks: [] };
   document.body.classList.add('finding'); $('find').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
   map.addSource('find', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATTR_OSM });
   const on = ['boolean', ['get', 'on'], false], look = { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['case', on, 1, 0] };
   map.addLayer({ id: 'find-casing', type: 'line', source: 'find', paint: { 'line-color': '#fff', 'line-width': ['case', on, 9, 6] }, layout: look });
   map.addLayer({ id: 'find', type: 'line', source: 'find', paint: { 'line-color': ['case', on, '#ff5a00', '#7a00e4'], 'line-width': ['case', on, 5, 3] }, layout: look });
+  if (!map.hasImage('sens')) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 36;
+    g.lineCap = g.lineJoin = 'round'; [['#ff5a00', 13], ['#fff', 6]].forEach(([col, w]) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(13, 8); g.lineTo(24, 18); g.lineTo(13, 28); g.stroke(); });
+    map.addImage('sens', g.getImageData(0, 0, 36, 36), { pixelRatio: 2 });
+  }
+  map.addLayer({ id: 'find-dir', type: 'symbol', source: 'find', filter: ['==', ['get', 'dir'], true], layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'sens', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+  if (map.getLayer('pois')) map.moveLayer('pois');
   drawFind(); findInset();
 }
 function stopFind() {
-  if (!find) return; find = null;
-  ['find', 'find-casing'].forEach(id => map.removeLayer(id)); map.removeSource('find');
+  if (!find) return; find.marks.forEach(m => m.remove()); find = null; bubble?.remove(); renderPois();
+  ['find-dir', 'find', 'find-casing'].forEach(id => map.removeLayer(id)); map.removeSource('find');
   document.body.classList.remove('finding'); $('find').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
   map.setPadding(sheetPad()); refreshTerrain();
 }
@@ -4195,53 +4219,86 @@ function findInset() {
 }
 function drawFindLines() {
   const f = find, show = f.sel ? [f.sel] : f.list || [];
-  map.getSource('find')?.setData({ type: 'FeatureCollection', features: show.map(h => ({ type: 'Feature', properties: { osm: h.osm, on: h === f.sel }, geometry: { type: 'LineString', coordinates: h.coords } })) });
+  map.getSource('find')?.setData({ type: 'FeatureCollection', features: show.map(h => ({ type: 'Feature', properties: { osm: h.osm, on: h === (f.sel || f.hot), dir: h === f.sel }, geometry: { type: 'LineString', coordinates: h.coords } })) });
+  f.marks.splice(0).forEach(m => m.remove());
+  if (f.sel) (f.sel.loop ? [['D', f.sel.coords[0]]] : [['D', f.sel.coords[0]], ['A', f.sel.coords[f.sel.coords.length - 1]]]).forEach(([txt, c]) => {
+    const el = document.createElement('div'); el.className = 'wp end'; el.style.cursor = 'default'; el.style.pointerEvents = 'none'; el.textContent = txt; el.setAttribute('aria-label', txt === 'D' ? 'Départ' : 'Arrivée');
+    f.marks.push(new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map));
+  });
   refreshTerrain();
 }
 function drawFind() {
   const f = find; if (!f) return; const h = f.sel, box = $('findBody'); drawFindLines();
   $('findBack').hidden = !h; $('findTitle').textContent = h ? hikeName(h) : f.list ? f.list.length ? `${f.list.length} randonnée${f.list.length > 1 ? 's' : ''}` : 'Aucune randonnée' : 'Trouver une randonnée';
-  $('findMsg').textContent = f.busy ? 'Recherche en cours… Cela peut prendre une minute.' : f.msg || (h ? '' : !f.list ? 'Déplace la carte sur l\'endroit voulu, puis lance la recherche.' : f.list.length ? 'Touche une randonnée dans la liste ou sur la carte.' : 'Aucun itinéraire assez complet n\'est connu ici. Essaie un autre endroit, ou une zone plus large.');
-  $('findGo').hidden = !!h; $('findGo').disabled = f.busy; $('findGo').textContent = f.list ? 'Chercher dans cette zone' : 'Chercher dans la zone affichée';
-  $('findGo').classList.toggle('ghost', !!f.list?.length);
-  $('findCredit').hidden = !f.list; box.innerHTML = '';
+  $('findMsg').textContent = f.busy ? 'Recherche en cours… Cela peut prendre une minute.' : f.msg || (h ? '' : !f.list ? 'Déplace la carte sur l\'endroit voulu, puis lance la recherche.' : !f.list.length ? 'Aucun itinéraire assez complet n\'est connu ici. Essaie un autre endroit, ou une zone plus large.' : f.hot ? 'Touche-la encore une fois pour l\'ouvrir.' : 'Touche une randonnée ici ou sur la carte pour la voir en orange.');
+  $('findPois').hidden = !!h || f.busy || !f.poiMsg; $('findPois').textContent = f.poiMsg;
+  $('findGo').classList.toggle('ghost', !!f.list?.length); drawFindGo();
+  $('findCredit').hidden = !h; box.innerHTML = '';
   if (h) {
     const el = h.eles, mine = hikeMine(h), notes = [hikeKind(h).replace(/^./, c => c.toUpperCase()), h.by && `balisage : ${h.by}`].filter(Boolean).join(' · ');
     box.innerHTML = `<div class="tiles">${tilesHtml([[fmtDist(h.dist), 'distance'], [el ? `+${fmtN(Math.round(h.up))} / −${fmtN(Math.round(h.down))} m` : f.eleWhy ? 'inconnu' : '…', 'dénivelé'], [el ? `≈ ${fmtTime(h.dist, h.up)}` : f.eleWhy ? 'inconnue' : '…', 'de marche']])}</div>
+      <div class="chart"><p class="muted">${f.eleWhy ? 'Altitudes indisponibles pour le moment.' : 'Lecture des altitudes…'}</p></div>
       <p class="muted">${esc(notes)}</p>${h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données : ce passage est en ligne droite.</p>` : ''}
-      <button class="btn big"></button>`;
-    const b = box.querySelector('.btn'); b.textContent = mine ? 'Voir dans mes tracés' : 'Ajouter à mes tracés';
+      <div class="acts">${mine ? '' : '<button class="btn ghost rev">Inverser le sens</button>'}<button class="btn add"></button></div>`;
+    const c = box.querySelector('.chart'), b = box.querySelector('.add'), rev = box.querySelector('.rev');
+    if (el) { const t = { coords: h.line, eles: el }; if (geom(t).total) c.innerHTML = chartSvg(t, c.clientWidth, c.clientHeight, []); }
+    if (rev) { rev.disabled = !el && !f.eleWhy; rev.onclick = () => { flipHike(h); drawFind(); }; }
+    b.textContent = mine ? 'Voir dans mes tracés' : 'Ajouter';
     b.onclick = () => { if (mine) { stopFind(); openDetail('track', mine.id); } else addHike(h); };
   } else if (f.list?.length) {
     const l = document.createElement('div'); l.className = 'flist';
     f.list.forEach(h => {
-      const b = document.createElement('button'); b.className = 'poi';
-      b.innerHTML = `<span>${esc(h.name || 'Sentier sans nom')}<small>${[hikeKind(h), h.by && esc(h.by), hikeMine(h) && '✓ dans tes tracés'].filter(Boolean).join(' · ')}</small></span><em>${fmtDist(h.dist)}</em>`;
-      b.onclick = () => pickHike(h); l.appendChild(b);
+      const b = document.createElement('button'), hot = h === f.hot; b.className = 'poi' + (hot ? ' hot' : ''); b.setAttribute('aria-pressed', hot);
+      b.innerHTML = `<i></i><span>${esc(h.name || 'Sentier sans nom')}<small>${[hikeKind(h), h.by && esc(h.by), hikeMine(h) && '✓ dans tes tracés'].filter(Boolean).join(' · ')}</small></span><em>${fmtDist(h.dist)}${hot ? ' ›' : ''}</em>`;
+      b.onclick = () => touchHike(h); l.appendChild(b);
     });
     box.appendChild(l); l.scrollTop = f.top; l.onscroll = () => { f.top = l.scrollTop; };
   }
 }
+// Premier appui : la randonnée passe en orange. Second appui : son volet s'ouvre
+function touchHike(h) {
+  if (find.busy) return;
+  if (find.hot === h) { pickHike(h); return; }
+  find.hot = h; drawFind(); $('findBody').querySelector('.hot')?.scrollIntoView({ block: 'nearest' });
+}
+function flipHike(h) {
+  h.coords = [...h.coords].reverse(); if (h.line) h.line = [...h.line].reverse(); if (h.eles) h.eles = [...h.eles].reverse();
+  [h.up, h.down] = [h.down, h.up]; if (h.ends) { h.ends = [...h.ends].reverse(); h.name = h.ends.join(' – ').slice(0, 120); }
+}
+const findArea = ([w, s, e, n]) => (e - w) * 111.32 * Math.cos((s + n) / 2 * Math.PI / 180) * (n - s) * 111.32;
+function drawFindGo() {
+  const f = find, b = $('findGo'), big = findArea(viewBBox()) > 500;
+  b.hidden = !!f.sel; b.disabled = f.busy || big; b.textContent = big && !f.busy ? 'Zone trop grande : zoome un peu' : f.list ? 'Chercher dans cette zone' : 'Chercher dans la zone affichée';
+}
+map.on('move', () => { if (find) drawFindGo(); });
 async function searchHikes() {
   const f = find; if (!f || f.busy) return;
-  const box = viewBBox(), [w, s, e, n] = box, km2 = (e - w) * 111.32 * Math.cos((s + n) / 2 * Math.PI / 180) * (n - s) * 111.32;
-  if (km2 > 500) { f.msg = 'Zone trop grande : zoome un peu, puis relance la recherche.'; drawFind(); return; }
+  const box = viewBBox(), [w, s, e, n] = box; if (findArea(box) > 500) { drawFindGo(); return; }
+  const mx = (e - w) * 0.15, my = (n - s) * 0.15, wide = [w - mx, s - my, e + mx, n + my];      // un peu plus large : la recherche resservira si la carte bouge à peine
   f.busy = true; f.msg = ''; drawFind();
-  let list = await oldHikes(box), why = '';
+  const old = await oldHikes(box); let list = old?.list, why = '';
   if (!list && navigator.onLine === false) why = 'Cette recherche demande du réseau, sauf dans une zone déjà cherchée.';
   else if (!list) {
-    const mx = (e - w) * 0.15, my = (n - s) * 0.15, wide = [w - mx, s - my, e + mx, n + my];      // un peu plus large : la recherche resservira si la carte bouge à peine
     const got = await askOsm(hikeQuery(wide), 7);
-    if (got) { const all = toHikes(got); keepHikes(wide, all); list = hikesIn(all, box); } else why = 'Les serveurs d\'OpenStreetMap ne répondent pas pour le moment. Réessaie dans quelques minutes.';
+    if (got) { const all = toHikes(got); await keepHikes(wide, all); list = hikesIn(all, box); } else why = 'Les serveurs d\'OpenStreetMap ne répondent pas pour le moment. Réessaie dans quelques minutes.';
   }
   if (find !== f) return;
-  f.busy = false; f.msg = why; if (list) { f.list = list; f.top = 0; }
+  f.busy = false; f.msg = why; if (list) { f.list = list; f.hot = null; f.top = 0; }
   drawFind();
+  // Les points d'intérêt viennent ensuite : le serveur refuse deux demandes à la fois
+  const job = f.job = {}, area = old?.box || wide, show = (pois, keep) => { if (keep) keepPois(hikeKey(area), pois); if (find !== f || f.job !== job) return; f.pois = pois; f.poiMsg = poiCount(pois) || 'Aucun point d\'intérêt connu ici'; renderPois(); drawFind(); };
+  if (old?.pois) { show(old.pois); return; }
+  f.pois = []; renderPois(); f.poiMsg = ''; if (navigator.onLine === false) { drawFind(); return; }
+  f.poiMsg = 'Recherche des points d\'intérêt…'; drawFind();
+  try {
+    const got = await findPois(boxPois(area), area, async l => { try { show(await areaList(l), true); } catch (err) {} });
+    if (got) show(await areaList(got), got.src === 'osm'); else throw new Error('pois');
+  } catch (err) { if (find === f && f.job === job) { f.poiMsg = 'Points d\'intérêt indisponibles pour le moment'; drawFind(); } }
 }
 async function pickHike(h) {
   const f = find; if (!f || f.busy) return;
   f.sel = h; f.msg = ''; f.eleWhy = false; drawFind(); findInset();
-  const [w, s, e, n] = h.bbox; map.fitBounds([[w, s], [e, n]], { padding: { top: $('search').getBoundingClientRect().bottom + 20, bottom: 30, left: 40, right: 60 }, maxZoom: 15, ...keepView(), duration: 900 });
+  const [w, s, e, n] = h.bbox; map.fitBounds([[w, s], [e, n]], { padding: { top: $('search').getBoundingClientRect().bottom + 24, bottom: 56, left: 40, right: 60 }, maxZoom: 15, ...keepView(), duration: 900 });
   if (h.eles) return;
   const line = densify(h.coords), raw = fillGaps(await Promise.all(line.map(c => elevAt(c[0], c[1]))));
   if (raw) { const eles = smooth(raw, 1.5).map(v => +v.toFixed(1)), c = climb(eles); Object.assign(h, { line, eles, up: c.up, down: c.down }); }
@@ -4255,10 +4312,10 @@ function addHike(h) {
   toast('Randonnée ajoutée à tes tracés.', 4000);
 }
 function findTap(e) {
-  if (find.busy || !find.list) return;
-  const { x, y } = e.point, ids = [...new Set(map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['find'] }).map(f => f.properties.osm))];
-  const hit = find.list.filter(h => ids.includes(h.osm) && h !== find.sel).sort((a, b) => a.dist - b.dist)[0];
-  if (hit) pickHike(hit);
+  if (find.busy || find.sel || !find.list) return;
+  const { x, y } = e.point, ids = new Set(map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['find'] }).map(f => f.properties.osm));
+  const hits = find.list.filter(h => ids.has(h.osm)).sort((a, b) => a.dist - b.dist);
+  if (hits.length) touchHike(hits.includes(find.hot) ? find.hot : hits[0]);
 }
 $('findGo').onclick = searchHikes;
 $('findX').onclick = stopFind;

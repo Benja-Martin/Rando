@@ -22,7 +22,7 @@ ou EOxCloudless par EOX IT Services GmbH (données Copernicus Sentinel modifiée
 Points d'intérêt : OpenStreetMap, interrogé par Overpass (private.coffee, dresel.systems en secours), ou BD TOPO de l'IGN s'il ne répond pas ;
 une version simplifiée du tracé, ou le cadre de la zone affichée, est envoyée à ces services.
 Trouver une randonnée : itinéraires balisés d'OpenStreetMap (licence ODbL), cherchés par Overpass dans le cadre affiché, qui lui est envoyé ;
-les GR et GR de pays, dont la FFRandonnée réserve la reproduction, sont écartés, comme les itinéraires avec un trou de plus de 200 m.
+les points d'intérêt de la zone sont cherchés ensuite ; les GR et GR de pays, dont la FFRandonnée réserve la reproduction, sont écartés, comme les itinéraires avec un trou de plus de 200 m.
 Itinéraires : calcul à pied de la Géoplateforme de l'IGN ; les points placés sur la carte lui sont envoyés.
 Sommets : noms de la BD TOPO de l'IGN, altitudes d'OpenStreetMap ; le cadre de la vue 3D ou du tracé est envoyé à ces services.
 Photos : réduites puis gardées sur l'appareil, jamais envoyées, et absentes de la sauvegarde.
