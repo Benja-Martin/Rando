@@ -1,0 +1,34 @@
+name: Randonnées des parcs et départements
+
+on:
+  schedule:
+    - cron: '17 4 1 * *'      # le 1er de chaque mois
+  workflow_dispatch:           # ou à la main, depuis l'onglet Actions
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: randos
+
+jobs:
+  mise-a-jour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger, trier et découper
+        run: python3 -I outils/randos.py
+      - name: Enregistrer ce qui a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A randos
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Randonnées des parcs et départements : mise à jour mensuelle"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Un envoi fait par une Action ne republie pas le site de lui-même
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
