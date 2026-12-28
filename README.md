@@ -1,7 +1,7 @@
 # Carte relief & pentes
 
 Carte de randonnée installable sur téléphone : relief 3D, pentes et altitude en couleurs,
-tracés GPX avec profil altimétrique, suivi pendant la rando et météo, points d'intérêt,
+tracés GPX avec profil altimétrique, survol 3D animé sur les photos aériennes, suivi pendant la rando et météo, points d'intérêt,
 zones téléchargeables pour un usage hors ligne.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).

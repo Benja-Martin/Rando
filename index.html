@@ -348,6 +348,27 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
   #baseGrid button { border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:left; } #baseGrid i { display:block; border-radius:18px; background-size:cover; background-position:center; margin-bottom:7px; }
   #baseGrid .on { color:var(--accent); font-weight:650; } #baseGrid .on i { box-shadow:0 0 0 2px var(--page), 0 0 0 5px var(--accent); }
   /* Fenêtre des réglages */
+  /* Survol 3D d'un tracé : la carte occupe tout l'écran, avec les chiffres en haut et la lecture en bas */
+  .flying #search, .flying #tabs, .flying #prof, .flying #legend, .flying #zoneBar, .flying .maplibregl-ctrl-top-right, .flying .maplibregl-ctrl-top-left { visibility:hidden; }
+  .flying .maplibregl-ctrl-bottom-right, .flying .maplibregl-ctrl-bottom-left { bottom:var(--flyh, 200px); z-index:4; }
+  #fly { position:absolute; inset:0; z-index:5; } #fly[hidden] { display:none; }
+  #flyTouch { position:absolute; inset:0 0 40px; touch-action:none; }
+  #fly .panel { position:absolute; left:12px; right:12px; max-width:560px; margin:0 auto; background:var(--glass); border-radius:24px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  #flyTop { top:calc(10px + var(--top)); padding:8px 8px 12px 16px; }
+  #flyTop .fh { display:flex; align-items:center; gap:8px; } #flyTop b.n { flex:1; min-width:0; font-size:18px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #flyTop .tiles { padding-right:8px; margin-top:2px; }
+  #flyX { flex:none; width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; }
+  #flyBot { bottom:var(--tabgap); padding:12px 14px; }
+  #flyChart { position:relative; height:84px; touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none; outline-offset:2px; }
+  #flyChart text { font-size:11px; fill:var(--muted); } #flyChart .rest { position:absolute; top:0; bottom:18px; right:8px; background:var(--bg); opacity:.55; }
+  #flyChart .pos { position:absolute; top:4px; bottom:18px; left:0; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--fg); }
+  #flyBot .fc { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  #flyPlay { flex:none; width:52px; height:52px; border:0; border-radius:26px; background:var(--accent); color:var(--on); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  #flySpeed, #flyBack { flex:none; min-width:58px; height:44px; border:0; border-radius:22px; padding:0 14px; background:var(--bg2); color:var(--fg); font:inherit; font-weight:600; cursor:pointer; }
+  #flyMsg { flex:1; min-width:0; font-size:13px; color:var(--muted); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .sheet .flyb { flex:none; height:38px; border:0; border-radius:19px; padding:0 14px 0 11px; background:var(--tint); color:var(--accent); font:inherit; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  #prof.mini .flyb { display:none; }
+  .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
   #settings { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
   #settings[hidden] { display:none; }
   #settings .win { width:100%; max-width:460px; max-height:100%; overflow:auto; background:var(--page); border-radius:32px; padding:18px 18px 22px; box-shadow:0 12px 48px rgba(0,0,0,.4); }
@@ -423,7 +444,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
 <div id="legend" hidden><div id="legendIn"></div><button id="lockH"></button></div>
 
 <div id="prof" class="sheet" hidden>
-  <div class="sh"><span class="dot" id="profDot"></span><b id="profName"></b><button class="x" id="profX"></button></div>
+  <div class="sh"><span class="dot" id="profDot"></span><b id="profName"></b><button class="flyb" id="flyb" aria-label="Survoler le tracé en 3D"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Survol</button><button class="x" id="profX"></button></div>
   <div class="in">
     <div class="tiles" id="profTiles"></div>
     <div id="profMsg" role="status"></div>
@@ -585,6 +606,14 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';</script>
     </div>
 
     </div>
+  </div>
+</div>
+<div id="fly" hidden role="dialog" aria-label="Survol 3D du tracé">
+  <div id="flyTouch"></div>
+  <div id="flyTop" class="panel"><div class="fh"><b class="n" id="flyName"></b><button id="flyX" aria-label="Quitter le survol">×</button></div><div class="tiles" id="flyTiles"></div></div>
+  <div id="flyBot" class="panel">
+    <div id="flyChart" tabindex="0" role="slider" aria-label="Avancement du survol" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="fc"><button id="flyPlay"></button><button id="flySpeed"></button><span id="flyMsg" role="status"></span><button id="flyBack" hidden>Recentrer</button></div>
   </div>
 </div>
 <div id="settings" hidden>
@@ -756,7 +785,7 @@ maplibregl.addProtocol('off', async (params, { signal }) => {
     const e = await demTile(+z, +x, +y, signal);
     buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y, signal))?.slice(0);
     if (!buf && e) buf = await encodeTerrarium(e);
-  } else buf = await getTile(src, +z, +x, +y, signal) || await cropAncestor(src, +z, +x, +y);
+  } else buf = (src === 'ortho' && (await fly?.tiles.get(`${z}/${x}/${y}`)?.buf)?.slice(0)) || await getTile(src, +z, +x, +y, signal) || await cropAncestor(src, +z, +x, +y);
   if (!buf) throw new Error('tuile indisponible');   // MapLibre réutilise alors la tuile parente
   return { data: buf };
 });
@@ -1153,7 +1182,7 @@ function holdRelief() {
       return retain.call(this, [...show.values()], zoom);
     };
   }
-  for (const end of ['zoomend', 'moveend']) map.on(end, () => { if (map.terrain) map._update(true); });
+  for (const end of ['zoomend', 'moveend']) map.on(end, () => { if (map.terrain && !fly) map._update(true); });
 }
 if (map.isStyleLoaded()) holdRelief(); else map.once('style.load', holdRelief);
 
@@ -1320,7 +1349,7 @@ function applyRange(r, force = false) {
   refreshTerrain();
 }
 async function updateRange() {
-  if (colorMode !== 'hypso' || !$('autoH').checked) return;   // décoché = échelle figée
+  if (fly || colorMode !== 'hypso' || !$('autoH').checked) return;   // décoché = échelle figée
   const job = ++rangeJob, b = map.getBounds();
   const w = b.getWest(), e = b.getEast(), s = Math.max(b.getSouth(), -85), n = Math.min(b.getNorth(), 85);
   const z = Math.max(5, Math.min(13, Math.floor(Math.log2(360 / Math.max(e - w, 1e-6))) + 2));
@@ -1859,6 +1888,7 @@ function drawTrackDetail() {
     <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
       <dt>Importé le</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
+    <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
     <div class="sec"><label class="t">Hors ligne</label><div class="prep"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
     <div class="sec"><label class="t">Étapes</label><div class="stg"></div></div>
@@ -1870,6 +1900,7 @@ function drawTrackDetail() {
   const q = c => box.querySelector(c);
   watchShots(box); q('.tn b').textContent = t.name;
   q('.ren').onclick = () => renameRow(q('.tn'), t.name, async name => { t.name = name; await saveTracks(); }, () => { renderTracks(); if (prof) drawProfileName(); if (detail === d) drawTrackDetail(); });
+  q('.fly').onclick = () => startFly(t);
   q('.see').onclick = () => { showTab('map'); focusTrack(t); };
   q('.pc').textContent = `Durée calculée à ${paceText()}. Modifier`;
   q('.pc').onclick = () => { openDetail('pace'); detail.from = t.id; drawPage(); };
@@ -2146,6 +2177,7 @@ let curMarker = null, relTimer = null;
 // position et vue 3D en tiennent compte. (geolocateSource : ce décalage n'interrompt pas le suivi de la position)
 const sheetPad = () => ({ top: 0, left: 0, right: 0, bottom: prof ? sheetH($('prof')) + $('tabs').offsetHeight : 0 });
 function syncPadding() {
+  if (fly) return;
   if (Math.abs(map.getPadding().bottom - sheetPad().bottom) < 2) return;
   if (map.isMoving()) { map.once('idle', syncPadding); return; }
   map.easeTo({ padding: sheetPad(), duration: 250 }, { geolocateSource: true });
@@ -2650,6 +2682,234 @@ function resumeFollow() {
 }
 setInterval(() => { if (follow && !document.hidden) drawFollow(); }, 60000);      // l'heure d'arrivée avance aussi pendant une pause
 document.addEventListener('visibilitychange', () => { if (follow && document.visibilityState === 'visible') { keepAwake(); watchPos(); } });
+
+/* ---------- Survol 3D d'un tracé ---------- */
+// La caméra suit le tracé par l'arrière, au-dessus des photos aériennes. Tout son trajet est calculé avant le départ :
+// il est ainsi régulier (ni lacets brusques, ni sauts d'altitude) et passe au-dessus des crêtes.
+const FLY_HZ = 4;                  // points calculés par seconde de vol
+const FLY_ICONS = { play: 'M7 4.5v15l12-7.5z', pause: 'M6.5 5h4v14h-4zM13.5 5h4v14h-4z', again: 'M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z' };
+const flyIcon = (k, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${FLY_ICONS[k]}"/></svg>`;
+let fly = null;
+
+// Moyenne pondérée des voisins ; sigma en nombre de points
+function smooth(arr, sigma) {
+  const r = Math.ceil(sigma * 2.5), w = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma)));
+  return arr.map((_, i) => {
+    let s = 0, n = 0;
+    for (let k = -r; k <= r; k++) { const v = arr[Math.max(0, Math.min(arr.length - 1, i + k))]; s += v * w[k + r]; n += w[k + r]; }
+    return s / n;
+  });
+}
+const angleTo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;       // plus court chemin de l'angle a vers b
+const between = (arr, i) => { const a = Math.max(0, Math.min(arr.length - 1, Math.floor(i))), b = Math.min(arr.length - 1, a + 1); return arr[a] + (arr[b] - arr[a]) * Math.max(0, Math.min(1, i - a)); };
+
+async function flyPlan(t, exa) {
+  const g = geom(t), secs = Math.max(30, Math.min(150, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ);
+  const dist = Math.max(900, Math.min(3200, g.total / secs * 8));                    // recul de la caméra, selon la vitesse
+  const pts = Array.from({ length: n + 1 }, (_, i) => coordAt(t, g.total * i / n));
+  const lng = smooth(pts.map(p => p[0]), 1.5 * FLY_HZ), lat = smooth(pts.map(p => p[1]), 1.5 * FLY_HZ);
+  const kx = 111320 * Math.cos(lat[0] * Math.PI / 180), ky = 110574, k = 3 * FLY_HZ;
+  let last = 0;
+  const raw = lng.map((_, i) => {
+    const a = Math.max(0, i - k), b = Math.min(n, i + k), dx = (lng[b] - lng[a]) * kx, dy = (lat[b] - lat[a]) * ky;
+    const to = Math.hypot(dx, dy) < dist * 0.03 && i ? last : Math.atan2(dx, dy) * 180 / Math.PI;
+    return last = i ? last + angleTo(last, to) : to;                                 // demi-tour : on tourne progressivement
+  });
+  const bearing = smooth(raw, 2.5 * FLY_HZ);
+  const ground = async (x, y) => { const h = await elevAt(x, y, 13); return h == null ? null : h * exa; };
+  const own = t.eles ? pts.map((_, i) => valueAt(g, t.eles, g.total * i / n) * exa) : null;
+  const found = await Promise.all(lng.map((x, i) => ground(x, lat[i])));
+  const elev = smooth(found.map((h, i) => h ?? own?.[i] ?? 0), 1.2 * FLY_HZ);
+  // Inclinaison la plus rasante qui laisse la vue dégagée entre la caméra et le tracé
+  const RAY = 8, low = await Promise.all(lng.map(async (x, i) => {
+    const a = bearing[i] * Math.PI / 180;
+    const relief = await Promise.all(Array.from({ length: RAY }, (_, j) => { const d = dist * (j + 1) / RAY; return ground(x - Math.sin(a) * d / kx, lat[i] - Math.cos(a) * d / ky); }));
+    for (let p = 71; p > 20; p -= 4) {
+      const s = Math.sin(p * Math.PI / 180), c = Math.cos(p * Math.PI / 180);
+      if (relief.every((h, j) => { const f = (j + 1) / RAY / s; return h == null || f > 1.12 || elev[i] + f * dist * c > h + 30 + f * 90; })) return p;
+    }
+    return 20;
+  }));
+  const w = 2 * FLY_HZ, pitch = smooth(low.map((_, i) => Math.min(...low.slice(Math.max(0, i - w), i + w + 1))), 1.5 * FLY_HZ);
+  return { secs, n, dist, lng, lat, elev, bearing, pitch };
+}
+
+// Photos chargées un peu avant que la caméra n'arrive ; servies ensuite à la carte par le protocole « off »
+const lngLatTile = (lng, lat, z) => { const k = 2 ** z, r = lat * Math.PI / 180; return [Math.floor((lng + 180) / 360 * k), Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * k)]; };
+function flyAhead(f) {
+  if (!f.ahead) return;
+  const z = Math.min(19, Math.round(f.zoom + 1)), i0 = f.s * f.plan.n;
+  for (let sec = 0; sec <= 6; sec++) {
+    const i = i0 + sec * FLY_HZ * f.speed;
+    if (i > f.plan.n + 1) break;
+    for (const zz of [z, z - 2]) {
+      const [x, y] = lngLatTile(between(f.plan.lng, i), between(f.plan.lat, i), zz);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const key = `${zz}/${x + dx}/${y + dy}`;
+        if (f.tiles.has(key)) continue;
+        const job = { done: false }; f.tiles.set(key, job);
+        job.buf = getTile('ortho', zz, x + dx, y + dy).catch(() => null).finally(() => { job.done = true; });
+        if (f.tiles.size > 500) f.tiles.delete(f.tiles.keys().next().value);
+      }
+    }
+  }
+  const [x, y] = lngLatTile(between(f.plan.lng, i0), between(f.plan.lat, i0), z), here = f.tiles.get(`${z}/${x}/${y}`);
+  f.late = !!here && !here.done;
+}
+
+// Fond du survol : les photos aériennes si elles sont disponibles, sinon ce qui est enregistré ; null s'il n'y a rien
+function flyBase(t) {
+  const [w, s, e, n] = t.bbox, x = (w + e) / 2, y = (s + n) / 2, has = l => trackCoverage(t, zonesCache.filter(z => z.layers.includes('dem') && z.layers.includes(l))) > 0.9;
+  if (navigator.onLine === false) return has('ortho') ? 'ortho' : has('plan') ? 'plan' : null;
+  return FRANCE.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) ? 'ortho' : $('base').value;
+}
+
+async function startFly(t) {
+  if (fly || !geom(t).total) return;
+  const base = flyBase(t);
+  if (!base) { toast('Sans réseau, le survol demande une zone téléchargée qui couvre ce tracé.'); return; }
+  if (base !== 'ortho') toast(navigator.onLine === false ? 'Survol sur le plan : les photos aériennes de ce tracé ne sont pas téléchargées.' : 'Survol sur ton fond de carte : les photos de l\'IGN ne couvrent que la France.');
+  const from = { page: currentTab !== 'map', prof: prof && !follow ? { t: prof.t, at: prof.at } : null };
+  const f = fly = { t, from, s: 0, k: 0, jump: 0, speed: 1, play: true, plan: null, tiles: new Map(), ahead: base === 'ortho' && navigator.onLine !== false, off: { b: 0, p: 0, z: 0 }, late: false, rate: 1, zoom: 14 };
+  if (from.page) showTab('map');
+  showLayers(false); clearResults(); bubble?.remove();
+  if (from.prof) closeProfile();
+  map.stop();
+  f.before = { view: { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: map.getPadding() }, is3D,
+    shown: map.getStyle().layers.filter(l => l.type !== 'symbol').map(l => [l.id, map.getLayoutProperty(l.id, 'visibility') !== 'none']) };
+  document.body.classList.add('flying'); $('fly').hidden = false;
+  ['map', 'search', 'tabs', 'prof', 'legend'].forEach(id => { $(id).inert = true; });
+  const keep = ['base-' + base, t.id, t.id + '-casing'];
+  f.before.shown.forEach(([id, on]) => { if (keep.includes(id) !== on) map.setLayoutProperty(id, 'visibility', keep.includes(id) ? 'visible' : 'none'); });
+  BASES.forEach(b => map.setPaintProperty('base-' + b, 'raster-brightness-max', 1));
+  const exa = f.exa = +$('exa').value;
+  is3D = true; map.setMaxPitch(75); map.setTerrain({ source: 'demT', exaggeration: exa }); map.setCenterClampedToGround(false);
+  refreshTerrain();
+  $('flyName').textContent = t.name; $('flyMsg').textContent = 'Préparation du survol…'; $('flyTiles').innerHTML = tilesHtml(trackTiles(t)); $('flyChart').innerHTML = '';
+  drawFlyBtns(); flyInsets(); $('flyX').focus({ preventScroll: true });
+  const el = document.createElement('div'); el.className = 'cur'; el.style.background = t.color;
+  f.mark = new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(t.coords[0]).addTo(map);
+  try { navigator.wakeLock?.request('screen').then(w => { if (fly === f) f.wake = w; else w.release(); }, () => {}); } catch (e) {}
+  const [, plan] = await Promise.all([ensureEles(t).catch(() => {}), flyPlan(t, exa)]).catch(() => []);
+  if (fly !== f) return;
+  if (!plan) { stopFly(); toast('Le survol n\'a pas pu être préparé. Réessaie.'); return; }
+  f.plan = plan;
+  const fit = map.cameraForBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 40, bearing: plan.bearing[0], maxZoom: 14.5 });
+  const mid = plan.elev.reduce((a, v) => a + v, 0) / plan.elev.length;
+  f.wide = { lng: fit.center.lng, lat: fit.center.lat, elev: mid, zoom: fit.zoom - 0.4, pitch: 50, bearing: plan.bearing[0] };
+  drawFlyChart(); drawFlyStats(); flyCamera(f); flyAhead(f);
+  // Vue d'ensemble, le temps que les premières images arrivent
+  const t0 = performance.now();
+  while (fly === f && performance.now() - t0 < 7000 && (performance.now() - t0 < 800 || f.late || !map.areTilesLoaded())) await new Promise(r => setTimeout(r, 200));
+  if (fly !== f) return;
+  document.querySelectorAll('#map .maplibregl-ctrl-attrib').forEach(a => { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); });      // mentions repliées derrière le « i »
+  $('flyMsg').textContent = ''; f.at = performance.now(); f.raf = requestAnimationFrame(flyStep);
+}
+
+function flyCamera(f) {
+  const { plan: p, wide: w } = f, i = Math.max(0, Math.min(1, f.s + f.jump)) * p.n, k = f.k * f.k * (3 - 2 * f.k), mix = (a, b) => a + (b - a) * k;
+  const lat = between(p.lat, i), near = Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * map.transform.cameraToCenterDistance / (512 * p.dist));
+  const b = between(p.bearing, i);
+  f.zoom = near;
+  map.jumpTo({ center: [mix(w.lng, between(p.lng, i)), mix(w.lat, lat)], elevation: mix(w.elev, between(p.elev, i)), zoom: mix(w.zoom, near) + f.off.z,
+    bearing: b - (1 - k) * angleTo(w.bearing, b) + f.off.b, pitch: Math.max(5, Math.min(74, mix(w.pitch, between(p.pitch, i)) + f.off.p)), padding: f.pad });
+  f.mark.setLngLat(coordAt(f.t, f.s * geom(f.t).total));
+}
+function flyStep(now) {
+  const f = fly; if (!f) return;
+  f.raf = requestAnimationFrame(flyStep);
+  const dt = Math.min(0.1, (now - f.at) / 1000); f.at = now;
+  const moving = f.play && !f.drag;
+  if (moving) f.k = Math.max(0, Math.min(1, f.k + (f.s >= 1 ? -1 : 1) * dt / 3));       // descente au départ, retour à la vue d'ensemble à la fin
+  f.rate += ((f.late ? 0.3 : 1) - f.rate) * Math.min(1, dt * 2);                        // photos en retard : on ralentit un peu
+  if (moving && f.k > 0.8 && f.s < 1) f.s = Math.min(1, f.s + dt * f.speed * f.rate / f.plan.secs);
+  if (moving && f.s >= 1 && f.k === 0) { f.play = false; drawFlyBtns(); }
+  f.jump *= Math.exp(-dt * 4);
+  if (f.home) { const q = Math.exp(-dt * 6); for (const a in f.off) f.off[a] *= q; if (Math.abs(f.off.b) + Math.abs(f.off.p) + Math.abs(f.off.z) < 0.05) { f.off = { b: 0, p: 0, z: 0 }; f.home = false; } }
+  flyCamera(f); drawFlyPos();
+  if (!(now - f.told < 150)) { f.told = now; flyAhead(f); drawFlyStats(); }
+}
+function flySeek(s) {
+  const f = fly, to = Math.max(0, Math.min(1, s)); if (!f?.plan) return;
+  f.jump += f.s - to; f.s = to; if (to < 1) f.k = Math.max(f.k, 0.01);
+  drawFlyPos(); drawFlyStats();
+}
+function flyToggle() {
+  const f = fly; if (!f?.plan) return;
+  if (!f.play && f.s >= 1) { f.s = 0; f.jump = 0; f.k = 0; }
+  f.play = !f.play; drawFlyBtns();
+}
+function stopFly() {
+  const f = fly; if (!f) return;
+  cancelAnimationFrame(f.raf); f.mark.remove(); try { f.wake?.release(); } catch (e) {}
+  fly = null;
+  $('fly').hidden = true; document.body.classList.remove('flying');
+  ['map', 'search', 'tabs', 'prof', 'legend'].forEach(id => { $(id).inert = false; });
+  f.before.shown.forEach(([id, on]) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  applyTheme();
+  map.setCenterClampedToGround(true);
+  is3D = f.before.is3D; if (!is3D) map.setTerrain(null);
+  map.jumpTo(f.before.view); lockPitch(); refreshTerrain();
+  if (f.from.page) openDetail('track', f.t.id); else if (f.from.prof) openProfile(f.from.prof.t, f.from.prof.at);
+}
+
+function drawFlyBtns() {
+  const f = fly, k = f.play ? 'pause' : f.s >= 1 ? 'again' : 'play';
+  $('flyPlay').innerHTML = flyIcon(k); $('flyPlay').setAttribute('aria-label', { play: 'Lire', pause: 'Mettre en pause', again: 'Revoir' }[k]);
+  $('flySpeed').textContent = `× ${f.speed}`; $('flySpeed').setAttribute('aria-label', `Vitesse × ${f.speed}, toucher pour changer`);
+  $('flyBack').hidden = f.home || !(f.off.b || f.off.p || f.off.z);
+}
+function flyInsets() {       // le point suivi reste un peu sous le milieu de la partie libre, pour voir loin devant
+  const H = innerHeight, top = $('flyTop').getBoundingClientRect().bottom, bottom = H - $('flyBot').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--flyh', bottom + 'px');
+  fly.pad = { top: top + Math.max(0, H - top - bottom) * 0.3, bottom, left: 0, right: 0 };
+}
+function drawFlyChart() {
+  const c = $('flyChart'); flyInsets();
+  c.innerHTML = fly.t.eles ? chartSvg(fly.t, c.clientWidth, c.clientHeight, []) + '<div class="rest"></div><div class="pos"></div>' : '<div class="rest"></div><div class="pos"></div>';
+  drawFlyPos();
+}
+function drawFlyPos() {
+  const c = $('flyChart'), bar = c.querySelector('.pos'); if (!bar) return;
+  fly.cw = fly.cw || c.clientWidth; const x = PAD.l + fly.s * (fly.cw - PAD.l - PAD.r);
+  bar.style.transform = `translateX(${x}px)`; c.querySelector('.rest').style.left = x + 'px';
+}
+function drawFlyStats() {
+  const f = fly, { t } = f, g = geom(t), d = f.s * g.total, up = g.up ? valueAt(g, g.cu, d) * t.up / g.up : 0, [h, , slope] = t.eles ? pointTiles(t, d) : [];
+  const html = tilesHtml([...(h ? [h] : []), [fmtDist(d), `sur ${fmtDist(t.dist)}`], ...(h ? [[`+${fmtN(Math.round(up))} m`, 'de montée'], [slope[0], 'pente']] : [])]);
+  if (html !== f.html) $('flyTiles').innerHTML = f.html = html;
+  $('flyChart').setAttribute('aria-valuenow', Math.round(f.s * 100)); $('flyChart').setAttribute('aria-valuetext', `${fmtDist(d)} sur ${fmtDist(t.dist)}`);
+  const near = f.plan && f.k > 0.5 ? ptsOf(t).filter(p => !poiOff.includes(p.kind) && p.name !== p.type).map(p => [p, Math.min(...p.at.map(a => Math.abs(a - d)))]).filter(x => x[1] < Math.max(150, f.plan.dist / 6)).sort((a, b) => a[1] - b[1])[0] : null;
+  if (f.plan && f.at) { const m = near ? near[0].name + (near[0].ele == null ? '' : ` · ${fmtN(near[0].ele)} m`) : ''; if (m !== $('flyMsg').textContent) $('flyMsg').textContent = m; }
+}
+$('flyX').onclick = stopFly; $('flyPlay').onclick = flyToggle;
+$('flySpeed').onclick = () => { fly.speed = { 1: 2, 2: 4, 4: 0.5, 0.5: 1 }[fly.speed]; drawFlyBtns(); };
+$('flyBack').onclick = () => { fly.off.b = angleTo(0, fly.off.b); fly.home = true; drawFlyBtns(); };
+$('flyb').onclick = () => { if (prof) startFly(prof.t); };
+const flyAtX = e => { const r = $('flyChart').getBoundingClientRect(); flySeek((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r)); };
+$('flyChart').addEventListener('pointerdown', e => { if (!fly?.plan) return; fly.drag = true; if (!fly.play && fly.s >= 1) { fly.play = true; drawFlyBtns(); } try { $('flyChart').setPointerCapture(e.pointerId); } catch (err) {} flyAtX(e); });
+$('flyChart').addEventListener('pointermove', e => { if (fly?.drag) flyAtX(e); });
+['pointerup', 'pointercancel'].forEach(n => $('flyChart').addEventListener(n, () => { if (fly) fly.drag = false; }));
+$('flyChart').addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k && fly) { e.preventDefault(); flySeek(fly.s + k * 0.02); } });
+// Un doigt tourne et incline la vue, deux doigts l'approchent ou l'éloignent ; toucher met en pause
+const flyFingers = new Map(); let flyMoved = 0;
+$('flyTouch').addEventListener('pointerdown', e => { if (!flyFingers.size) flyMoved = 0; flyFingers.set(e.pointerId, [e.clientX, e.clientY]); if (flyFingers.size > 1) flyMoved = 99; try { $('flyTouch').setPointerCapture(e.pointerId); } catch (err) {} });
+$('flyTouch').addEventListener('pointermove', e => {
+  const was = flyFingers.get(e.pointerId); if (!was || !fly?.plan) return;
+  const at = [e.clientX, e.clientY], o = fly.off, other = [...flyFingers].find(([id]) => id !== e.pointerId)?.[1];
+  flyMoved += Math.hypot(at[0] - was[0], at[1] - was[1]); flyFingers.set(e.pointerId, at);
+  if (flyMoved < 8) return;
+  fly.home = false;
+  if (other) o.z = Math.max(-2.5, Math.min(2, o.z + Math.log2(Math.max(20, Math.hypot(at[0] - other[0], at[1] - other[1])) / Math.max(20, Math.hypot(was[0] - other[0], was[1] - other[1])))));
+  else { o.b += (at[0] - was[0]) * 0.35; o.p = Math.max(-50, Math.min(40, o.p - (at[1] - was[1]) * 0.2)); }
+  drawFlyBtns();
+});
+$('flyTouch').addEventListener('pointerup', e => { if (flyFingers.delete(e.pointerId) && !flyFingers.size && flyMoved < 8 && fly) flyToggle(); });
+$('flyTouch').addEventListener('pointercancel', e => flyFingers.delete(e.pointerId));
+$('flyTouch').addEventListener('wheel', e => { if (!fly?.plan) return; fly.home = false; fly.off.z = Math.max(-2.5, Math.min(2, fly.off.z - e.deltaY / 400)); drawFlyBtns(); }, { passive: true });
+document.addEventListener('keydown', e => { if (!fly) return; if (e.key === 'Escape') stopFly(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flyToggle(); } });
+document.addEventListener('visibilitychange', () => { if (fly && document.hidden && fly.play && fly.plan) { fly.play = false; drawFlyBtns(); } });
+window.addEventListener('resize', () => { if (fly?.plan) { fly.cw = 0; drawFlyChart(); } });
 
 /* ---------- Urgence : ma position, lisible sans réseau ---------- */
 let lastPos = null, sosWatch = null, sosErr = '';
