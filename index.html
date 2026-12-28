@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-bjOOUchckrihc1bhgTVWmvi0mmN14w51YVKOvpQDwqQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-kCB+NvEcTcJS6Pf9hZaKpqegVp6Zp/b0DEWiMl4J8Vg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -162,7 +162,11 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
              background:var(--bg); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.25); padding:10px 12px; font-size:13px; }
   #zoneBar[hidden] { display:none; }
   #zoneBar .row { margin:8px 0 0; }
-  #zoneBar .btn { flex:1; }
+  #zoneBar .btn { flex:1; } #zoneBarTxt { min-height:4em; line-height:1.35; }
+  /* Cadre de la zone à télécharger : la carte bouge dessous, tout ce qu'il contient est visible */
+  #zoneFrame { position:absolute; z-index:1; pointer-events:none; border:3px dashed #ff7a00; border-radius:6px; box-shadow:0 0 0 2000px rgba(8,14,11,.38); } #zoneFrame[hidden] { display:none; }
+  .framing #legend, .framing .maplibregl-ctrl-top-left, .framing .maplibregl-ctrl-group:has(> .dim) { display:none; }
+  #zoneListView.form #offList, #zoneListView.form #offShowRow, #zoneListView.form #offPrep, #zoneListView:not(.form) #offForm, #offShowRow[hidden] { display:none; }
   #banner { position:absolute; left:50%; bottom:calc(var(--dock) + 14px); transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:10px;
             background:#1d2621; color:#fff; padding:10px 14px; border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.3); font-size:14px; max-width:calc(100% - 20px); }
   #banner button { border:0; border-radius:7px; padding:6px 10px; font:inherit; cursor:pointer; }
@@ -643,8 +647,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div id="zoneListView">
       <div id="netState"></div>
       <div id="offQuota"></div>
-      <div id="offForm" style="display:none; margin-top:8px">
-        <div class="muted">La zone en pointillés orange sera enregistrée dans ce navigateur.</div>
+      <div id="offForm" style="margin-top:8px">
+        <div class="muted">La zone encadrée en orange sur la carte sera enregistrée sur ton téléphone.</div>
         <div class="row"><span class="muted" style="width:44px">Nom</span><input type="text" id="offName"></div>
         <div class="row"><input type="checkbox" id="offPlan" checked><label for="offPlan">Plan IGN</label></div>
         <div class="row"><input type="checkbox" id="offOrtho"><label for="offOrtho">Photos aériennes IGN</label></div>
@@ -658,13 +662,13 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
             <option value="17">Maximum</option>
           </select></div>
         <div id="offEst" class="muted" style="margin:6px 0"></div>
-        <div class="row"><button class="btn ghost" id="offAdjust" style="width:100%"></button></div>
+        <div class="row"><button class="btn ghost" id="offAdjust" style="width:100%">Choisir la zone sur la carte</button></div>
         <div class="muted">Les fonds OpenStreetMap, OpenTopoMap et les sentiers balisés ne sont pas téléchargeables : leurs conditions d'usage l'interdisent.</div>
         <div class="row"><button class="btn" id="offGo">Télécharger</button><button class="btn ghost" id="offCancel">Annuler</button></div>
       </div>
       <div id="offList"></div>
-      <div class="row"><input type="checkbox" id="offShow" checked><label for="offShow">Montrer les zones sur la carte</label></div>
-      <button class="btn" id="offPrep" style="width:100%; margin-top:10px">Télécharger la zone affichée…</button>
+      <div class="row" id="offShowRow"><input type="checkbox" id="offShow" checked><label for="offShow">Montrer les zones sur la carte</label></div>
+      <button class="btn" id="offPrep" style="width:100%; margin-top:10px">Télécharger une zone</button>
     </div>
 
     </div>
@@ -4018,16 +4022,20 @@ function bboxFeature(b, props) {
   return { type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } };
 }
 let zonesCache = [];
-async function renderZones() {
-  zonesCache = (await zonesAll()).sort((a, b) => b.date - a.date);
+function drawZoneShapes() {
   const feats = $('offShow').checked ? zonesCache.map(z => bboxFeature(z.bbox, { preview: false })) : [];
-  if (previewBox) feats.push(bboxFeature(previewBox, { preview: true }));
+  if (previewBox && !framing) feats.push(bboxFeature(previewBox, { preview: true }));
   map.getSource('zones')?.setData({ type: 'FeatureCollection', features: feats });
   refreshTerrain();
+}
+async function renderZones() {
+  zonesCache = (await zonesAll()).sort((a, b) => b.date - a.date);
+  $('offShowRow').hidden = !zonesCache.length;
+  drawZoneShapes();
 
   const list = $('offList'); list.innerHTML = '';
   $('nZones').textContent = zonesCache.length || '';
-  if (!zonesCache.length) list.innerHTML = '<p class="empty">Aucune zone enregistrée. Cadre la carte sur ta prochaine sortie, puis télécharge-la ci-dessus.</p>';
+  if (!zonesCache.length) list.innerHTML = '<p class="empty">Aucune zone enregistrée. Télécharge celle de ta prochaine sortie pour avoir la carte sans réseau.</p>';
   zonesCache.forEach(zone => {
     const el = document.createElement('div'); el.className = 'item';
     el.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(zone, 'wide')}</button><div class="ln"><button class="go"><b></b><span>${zoneLayers(zone)} · ${fmtMB(zone.bytes)}${zone.missing ? ' · <span class="cov part">incomplète</span>' : ''}</span></button>${zone.missing ? '<span class="chev" aria-hidden="true">›</span>' : '<span class="ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Zone complète"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span>'}</div>`;
@@ -4154,20 +4162,59 @@ function updateEstimate() {
   $('offEst').innerHTML = `Zone d'environ ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ${n.toLocaleString('fr-FR')} tuiles · <b>≈ ${fmtMB(bytes)}</b>` +
     (tooBig ? `<br><span style="color:var(--red)">Trop grand : zoome sur une zone plus petite ou baisse le niveau de détail.</span>` : '');
   $('offGo').disabled = tooBig;
-  $('offAdjust').textContent = 'Ajuster la zone sur la carte';
   $('zoneBarTxt').innerHTML = `<b>Zone à télécharger</b> · ${kmW.toFixed(0)} × ${kmH.toFixed(0)} km · ` +
     (tooBig ? '<span style="color:var(--red)">trop grande</span>' : `≈ ${fmtMB(bytes)}`) +
-    '<br><span class="muted">Déplace ou zoome la carte pour changer la zone.</span>';
+    '<br><span class="muted">Déplace ou zoome la carte pour changer ce que contient le cadre.</span>';
 }
-// Visible seulement sur la carte, tant que la zone n'est ni téléchargée ni annulée
-function updateZoneBar() { $('zoneBar').hidden = currentTab !== 'map' || !previewBox || !!downloading; }
+/* Choix de la zone sur la carte : un cadre fixe, entre les boutons du haut et le panneau du bas */
+let framing = false, viewBefore = null;      // viewBefore : vue 3D ou tournée à rendre après le choix
+const zoneFrame = document.createElement('div'); zoneFrame.id = 'zoneFrame'; zoneFrame.hidden = true; map.getContainer().appendChild(zoneFrame);
+function frameRect() {
+  const bar = $('zoneBar'), was = bar.hidden, M = map.getContainer().getBoundingClientRect(), box = el => el.getBoundingClientRect();
+  bar.hidden = false; const bottom = box(bar).top - M.top - 14; bar.hidden = was;
+  const ctrl = box(document.querySelector('#map .maplibregl-ctrl-top-right')), tall = ctrl.height > ctrl.width;      // boutons en colonne ou en ligne, selon le style
+  const top = Math.max(box($('search')).bottom, tall ? 0 : ctrl.bottom) - M.top + 14, right = (tall ? ctrl.left - M.left : M.width) - 14;
+  return { left: 14, top, right, bottom: Math.max(top + 80, bottom) };
+}
+// Vue à plat et nord en haut : le cadre à l'écran est alors exactement la zone
+function frameBBox() {
+  const f = frameRect(), a = map.unproject([f.left, f.bottom]), b = map.unproject([f.right, f.top]);
+  return [a.lng, a.lat, b.lng, b.lat];
+}
+function flatView() {
+  if (!is3D && !map.getBearing()) return;
+  viewBefore = viewBefore || { is3D, pitch: map.getPitch(), bearing: map.getBearing() };
+  if (is3D) setView3D(false);
+  map.jumpTo({ pitch: 0, bearing: 0 }); lockPitch();
+}
+function giveViewBack() {
+  const v = viewBefore; viewBefore = null; if (!v) return;
+  if (v.is3D) setView3D(true);
+  map.jumpTo({ pitch: v.pitch, bearing: v.bearing });
+}
+// Panneau et cadre : seulement sur la carte, tant que la zone n'est ni téléchargée ni annulée
+function updateZoneBar() {
+  const on = currentTab === 'map' && !!previewBox && !downloading; $('zoneBar').hidden = !on;
+  if (on === framing) return;
+  framing = on; document.body.classList.toggle('framing', on); zoneFrame.hidden = !on;
+  map.touchZoomRotate[on ? 'disableRotation' : 'enableRotation'](); map.dragRotate[on ? 'disable' : 'enable']();
+  if (on) { flatView(); placeFrame(); }
+  drawZoneShapes();
+}
+function placeFrame() {                      // la carte se remet sur la zone déjà choisie
+  const f = frameRect(), M = map.getContainer(), p = map.getPadding(), [w, s, e, n] = previewBox;
+  Object.assign(zoneFrame.style, { left: f.left + 'px', top: f.top + 'px', width: f.right - f.left + 'px', height: f.bottom - f.top + 'px' });
+  map.fitBounds([[w, s], [e, n]], { padding: { left: f.left - p.left, top: f.top - p.top, right: M.clientWidth - f.right - p.right, bottom: M.clientHeight - f.bottom - p.bottom }, animate: false });
+}
+map.on('resize', () => { if (framing) placeFrame(); });
+const zoneForm = on => $('zoneListView').classList.toggle('form', on);
 function prepareZone() {
   if (downloading) { toast('Un téléchargement est déjà en cours.'); return; }
   if (!follow) closeProfile();
-  showTab('zones');
-  previewBox = viewBBox();
+  showTab('zones'); flatView();
+  previewBox = frameBBox();
   $('offName').value = 'Zone du ' + new Date().toLocaleDateString('fr-FR');
-  $('offForm').style.display = 'block'; $('offPrep').style.display = 'none';
+  zoneForm(true);
   $('offForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   updateEstimate(); renderZones();
 }
@@ -4180,15 +4227,14 @@ function trackZoneBox(t) {
 $('offPrep').onclick = () => prepareZone();
 $('offAdjust').onclick = $('zoneBarGo').onclick = () => showTab(currentTab === 'map' ? 'zones' : 'map');
 $('zoneBarNo').onclick = () => $('offCancel').onclick();
-// Si on bouge la carte pendant la préparation, la zone suit la vue
-map.on('moveend', () => { if (previewBox && !downloading && $('offForm').style.display === 'block') { previewBox = viewBBox(); updateEstimate(); renderZones(); } });
+map.on('moveend', () => { if (framing) { previewBox = frameBBox(); updateEstimate(); } });
 ['offPlan', 'offOrtho', 'offZ'].forEach(id => $(id).addEventListener('change', updateEstimate));
-$('offCancel').onclick = () => { previewBox = null; $('offForm').style.display = 'none'; $('offPrep').style.display = 'block'; updateZoneBar(); renderZones(); };
+$('offCancel').onclick = () => { previewBox = null; zoneForm(false); updateZoneBar(); giveViewBack(); renderZones(); };
 $('offShow').onchange = renderZones;
 
 $('offGo').onclick = () => {
   const zone = { id: 'z' + Date.now(), name: $('offName').value.trim() || 'Zone', bbox: previewBox, layers: [], maxZ: +$('offZ').value, date: Date.now(), bytes: 0, missing: 0, rel: 2 };
-  $('offForm').style.display = 'none';
+  zoneForm(false); giveViewBack();
   downloadZone(zone, formLayers(), false);
 };
 // Télécharge des fonds d'une zone, nouvelle ou déjà enregistrée. refresh : remplace aussi les tuiles déjà présentes.
@@ -4212,9 +4258,9 @@ async function dropOldRelief(zone) {
 }
 async function downloadZone(zone, layers, refresh) {
   if (downloading) return;
-  if (navigator.onLine === false) { toast('Pas de connexion : téléchargement impossible pour le moment.'); $('offPrep').style.display = 'block'; previewBox = null; renderZones(); return; }
+  if (navigator.onLine === false) { toast('Pas de connexion : téléchargement impossible pour le moment.'); previewBox = null; renderZones(); return; }
   const isNew = !zonesCache.some(z => z.id === zone.id), job = { ...zone, layers, rel: 2 }, total = zoneEstimate(job).n;
-  const dl = downloading = { stop: false };
+  const dl = downloading = { stop: false }; $('offPrep').disabled = true;
   $('offProg').style.display = 'block'; $('offStop').style.display = '';
   if (currentTab === 'zones') $('page').scrollTop = 0;
   if (!isNew) renderZones();
@@ -4253,7 +4299,7 @@ async function downloadZone(zone, layers, refresh) {
   tick();
   await Promise.all(Array.from({ length: 6 }, worker));
   tick();
-  downloading = null;
+  downloading = null; $('offPrep').disabled = false;
   const complete = !dl.stop && !quotaErr && !failed;
   if (done > 0) {
     // une mise à jour interrompue garde les anciennes tuiles : rien ne manque, mais la date ne change pas
@@ -4270,7 +4316,7 @@ async function downloadZone(zone, layers, refresh) {
     : failed ? `Terminé, mais ${fmtN(failed)} tuiles n'ont pas pu être téléchargées.` : `Terminé : « ${zone.name} » est ${refresh ? 'à jour' : 'disponible hors ligne'}.`;
   $('offStop').style.display = 'none';
   setTimeout(() => { if (!downloading) $('offProg').style.display = 'none'; }, 6000);
-  if (isNew) { previewBox = null; $('offPrep').style.display = 'block'; }
+  if (isNew) previewBox = null;
   await renderZones();
   if (detail && detail.kind === 'track') drawPage();
 }
