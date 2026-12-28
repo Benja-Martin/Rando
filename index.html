@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-kCB+NvEcTcJS6Pf9hZaKpqegVp6Zp/b0DEWiMl4J8Vg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-Q7BNeCodDhsFZc3J1pG6Vz6n9E6+fpfzvNVgMd1Vx/I='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -1295,6 +1295,8 @@ const map = new maplibregl.Map({
       ortho: raster('off://ortho/{z}/{x}/{y}', ATTR_IGN),
       otm:   raster('https://tile.opentopomap.org/{z}/{x}/{y}.png', ATTR_OSM + ', © <a href="https://opentopomap.org">OpenTopoMap</a>', 17),
       osm:   raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png', ATTR_OSM),
+      // Routes et sentiers IGN sur fond transparent ; les sentiers n'y figurent qu'à partir du niveau 16, affiché ici dès le zoom 14
+      paths: { ...raster('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=TRANSPORTNETWORKS.ROADS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}', ATTR_IGN, 18), tileSize: 128, minzoom: 16 },
       trails: raster('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', '<a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a>', 18),
       demT:  { type: 'raster-dem', tiles: ['off://dem/{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: ATTR_DEM },
       demH:  { type: 'raster-dem', tiles: ['off://dem/{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 15 },
@@ -1312,6 +1314,7 @@ const map = new maplibregl.Map({
         paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#2b3a33', 'hillshade-highlight-color': '#ffffff' } },
       { id: 'slope', type: 'raster', source: 'slope', layout: { visibility: 'none' },
         paint: { 'raster-opacity': 0.6, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
+      { id: 'paths', type: 'raster', source: 'paths', layout: { visibility: 'none' }, paint: { 'raster-brightness-min': 0.45 } },
       { id: 'trails', type: 'raster', source: 'trails', layout: { visibility: 'none' } }
     ]
   },
@@ -1477,11 +1480,14 @@ function toast(msg, ms = 6000) {
 }
 
 const markBase = () => document.querySelectorAll('#baseGrid button').forEach(b => { const on = b.dataset.v === $('base').value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-$('base').onchange = e => { ['plan','ortho','otm','osm'].forEach(b => vis('base-' + b, b === e.target.value)); markBase(); };
+$('base').onchange = e => { ['plan','ortho','otm','osm'].forEach(b => vis('base-' + b, b === e.target.value)); markBase(); showTrails(); };
 document.querySelectorAll('#baseGrid button').forEach(b => b.onclick = () => { $('base').value = b.dataset.v; $('base').dispatchEvent(new Event('change')); });
 markBase();
 $('hill').onchange = e => vis('hill', e.target.checked);
-$('trails').onchange = e => vis('trails', e.target.checked);
+$('trails').onchange = () => showTrails();
+// Pendant la création d'un itinéraire, les sentiers sont toujours affichés, sans toucher au réglage de la carte.
+// Sur les photos aériennes, où ils ne se voient pas, on ajoute ceux de l'IGN.
+function showTrails() { vis('trails', !!draw || $('trails').checked); vis('paths', !!draw && $('base').value === 'ortho'); }
 
 document.querySelectorAll('#colors button').forEach(btn => btn.onclick = () => {
   colorMode = btn.dataset.v;
@@ -3324,7 +3330,7 @@ function startDraw(t) {
     const s = JSON.parse(localStorage.getItem('itineraire'));
     if (s && Array.isArray(s.coords) && goodVia(s.via, s.coords.length)) { loadPlan(s.coords, s.via); draw.note = 'Ton itinéraire non enregistré a été repris.'; }
   } catch (e) {}
-  drawPlan(); planInset();
+  showTrails(); drawPlan(); planInset();
   if (draw.pts.length > 1) { const [w, s, e, n] = bboxOf(draw.now.coords); map.fitBounds([[w, s], [e, n]], { padding: 60, maxZoom: 15, ...keepView(), duration: 900 }); }
   else if (map.getZoom() < 12) draw.note = '', $('planMsg').textContent = 'Zoome sur le départ, puis touche la carte pour le placer.';
 }
@@ -3339,7 +3345,7 @@ function stopDraw() {
   ['draw', 'draw-casing'].forEach(id => map.removeLayer(id)); map.removeSource('draw');
   if (d.t) { setTrackVisible(d.t, d.t.visible); }
   document.body.classList.remove('drawing'); $('plan').hidden = true; ['tabs', 'prof', 'legend'].forEach(id => { $(id).inert = false; });
-  map.setPadding(sheetPad()); refreshTerrain();
+  map.setPadding(sheetPad()); showTrails();
 }
 async function savePlan() {
   const d = draw, p = d.now; if (!p || p.busy || p.dist <= 0) return;
