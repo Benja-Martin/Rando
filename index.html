@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-Q7BNeCodDhsFZc3J1pG6Vz6n9E6+fpfzvNVgMd1Vx/I='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-w8OzGL/AKbhlXR6yU5k+1N8lsh6GO8GNKKrDkIWWozU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -437,6 +437,18 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #look .mini svg { display:block; width:100%; height:100%; --m1:#cfe0ea; --m2:#7d9079; --m3:#4f7358; --m4:#fff; } #look svg[data-look=crep] { --m1:#f7d9cf; --m2:#a59bc4; --m3:#6d6a98; }
   :root[data-theme=dark] #look svg { --m1:#1d3038; --m2:#41574c; --m3:#254334; } :root[data-theme=dark] #look svg[data-look=crep] { --m1:#2b3353; --m2:#4a4a6b; --m3:#2c3a4e; --m4:#ffd9cb; }
 
+  /* Plan de marche */
+  .wkf { display:grid; grid-template-columns:1.25fr 1fr 1.1fr; gap:8px; } .wkf label { font-size:13px; color:var(--muted); min-width:0; } .wkf input, .wkf select { display:block; width:100%; min-width:0; height:44px; margin-top:4px; padding:8px 10px; font-size:15px; -webkit-appearance:none; appearance:none; }
+  input[type=time] { border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--fg); font:inherit; }
+  .wkd { font-weight:650; margin-top:14px; } .wkw { background:rgba(196,0,0,.12); border-radius:14px; padding:10px 12px; margin-top:10px; font-size:14px; } .wkn { margin:8px 0 12px; }
+  .wkr { display:flex; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); } .wkr > b { flex:none; width:64px; font-variant-numeric:tabular-nums; } .wkr > span { flex:1; min-width:0; overflow-wrap:anywhere; } .wkr small { display:block; color:var(--muted); font-size:13px; } .wkr small.hot { color:var(--red); font-weight:600; }
+  .wkr em { flex:none; font-style:normal; text-align:center; font-size:14px; } .wkr svg { display:block; margin:0 auto; } .wkr .w-sun { color:var(--sun); } .wkr .w-wet { color:var(--rain); }
+  #tell textarea { margin:10px 0 12px; font-size:16px; line-height:1.4; } #tell .row2 { display:flex; gap:10px; } #tell .btn { flex:1; padding:14px; font-size:16px; }
+  /* Rentrer au plus court */
+  #homeBtn { display:block; width:100%; margin-top:8px; padding:9px 10px; font-size:14px; } #homeBtn[hidden], #prof.mini #homeBtn { display:none; }
+  #homeList { background:var(--bg); border-radius:20px; overflow:hidden; margin-top:10px; } #homeList button { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:9px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+  #homeList button + button { border-top:1px solid var(--line); } #homeList span { flex:1; min-width:0; overflow-wrap:anywhere; } #homeList small { display:block; color:var(--muted); font-size:13px; } #homeList em { flex:none; font-style:normal; font-weight:650; text-align:right; } #homeList em small { color:var(--accent); font-weight:600; } #homeList button:disabled { opacity:.6; }
+
   /* Fonds et détail d'une randonnée */
   .lvls { background:var(--bg); border-radius:20px; overflow:hidden; } .lvls button { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:8px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
   .lvls button + button { border-top:1px solid var(--line); } .lvls span { flex:1; } .lvls small { color:var(--muted); font-size:14px; } .lvls i { width:18px; font-style:normal; font-weight:700; color:var(--accent); } .lvls button:disabled { opacity:.45; }
@@ -513,6 +525,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div id="chart" tabindex="0" role="slider" aria-label="Profil altimétrique : position sur le tracé" aria-valuemin="0"></div>
     <div class="grades" id="profGrades" hidden></div>
     <div class="acts"><button class="btn" id="followBtn"></button><button class="btn ghost" id="poiBtn"></button></div>
+    <button class="btn ghost" id="homeBtn" hidden>Rentrer au plus court</button>
     <div id="poiList" hidden></div>
   </div>
 </div>
@@ -717,6 +730,21 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div class="lvls" id="tripLvls"></div>
     <div class="tot" id="tripSum" role="status"></div>
     <button class="btn" id="tripGo">Préparer la sortie</button>
+  </div>
+</div>
+<div id="tell" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="tellT">
+    <div class="sh"><h2 id="tellT">Prévenir un proche</h2><button class="hb" id="tellX" aria-label="Revenir au tracé"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="muted">Relis et modifie le message, puis choisis l'application qui l'enverra.</p>
+    <textarea id="tellTxt" rows="11" aria-label="Message"></textarea>
+    <div class="row2"><button class="btn ghost" id="tellCopy">Copier</button><button class="btn" id="tellGo">Envoyer</button></div>
+  </div>
+</div>
+<div id="home" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="homeT">
+    <div class="sh"><h2 id="homeT">Rentrer au plus court</h2><button class="hb" id="homeX" aria-label="Revenir au suivi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="muted" id="homeMsg" role="status"></p>
+    <div id="homeList"></div>
   </div>
 </div>
 <div id="blocked" role="alertdialog" aria-labelledby="blockedT" aria-describedby="blockedTxt" hidden><b id="blockedT"></b><p id="blockedTxt"></p>
@@ -1948,7 +1976,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2098,6 +2126,7 @@ function drawTrackDetail() {
       <dt>${t.via ? 'Créé le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
+    <div class="sec"><label class="t">Plan de marche</label><div class="walk"></div></div>
     <div class="sec"><label class="t">Photos</label><div class="phs"></div></div>
     <div class="sec"><label class="t">Hors ligne</label><div class="prep"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
@@ -2122,7 +2151,7 @@ function drawTrackDetail() {
     reverseTrack(t); d.at = null; drawTrackDetail(); $('page').scrollTop = 0;
     toast('Sens inversé : profil, étapes et suivi partent maintenant de l\'autre bout.', 4000);
   };
-  drawPrep(); drawStages(t); drawLog(t); drawPhotos(t);
+  drawPrep(); drawStages(t); drawLog(t); drawPhotos(t); drawWalk(t);
   if (t.via) q('.edit').onclick = () => startDraw(t);
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
@@ -2146,7 +2175,7 @@ function drawTrackDetail() {
   if (t.eles) altitudes();
   else ensureEles(t).then(ok => {
     if (!chart.isConnected) return;
-    if (ok) { draw(); altitudes(); } else { chart.innerHTML = '<p class="muted">Altitudes indisponibles sans connexion pour ce tracé.</p>'; q('.alt').textContent = 'inconnue'; }
+    if (ok) { draw(); altitudes(); drawWalk(t); } else { chart.innerHTML = '<p class="muted">Altitudes indisponibles sans connexion pour ce tracé.</p>'; q('.alt').textContent = 'inconnue'; }
   });
 }
 /* Préparer la sortie : carte, relief, points d'intérêt et météo d'un coup, puis l'état de chacun */
@@ -2215,7 +2244,7 @@ async function prepareTrip(t) {
   prep = { id: t.id, step: '' }; drawPrep();
   try {
     prepStep('Altitudes du tracé…'); await ensureEles(t);
-    prepStep('Météo…'); await loadWeather(t, true).catch(() => {});
+    prepStep('Météo…'); await loadWeather(t, true).catch(() => {}); await loadWalkWx(t, true).catch(() => {});
     prepStep('Noms des sommets…'); flyPeaksLoad(t);
     prepStep('Points d\'intérêt…'); if (!t.pois) { poiState.delete(t.id); loadPois(t); await poiQueue; }
     const zone = trackZone(t), left = tripLeft(zone);
@@ -2260,7 +2289,7 @@ function stages(t) {
 }
 const canCut = (t, d) => [0, ...(t.stops || []), geom(t).total].every(x => Math.abs(x - d) >= 300);
 function setStops(t, list) {
-  t.stops = list.sort((a, b) => a - b); saveTracks(); if (detail) detail.at = null; drawStages(t); detail?.draw?.();
+  t.stops = list.sort((a, b) => a - b); saveTracks(); if (detail) detail.at = null; drawStages(t); drawWalk(t); detail?.draw?.();
   if (prof && prof.t === t) drawProfile();
 }
 function drawStages(t) {
@@ -2485,7 +2514,7 @@ function drawProfile() {
   $('profX').setAttribute('aria-label', fol ? (mini ? 'Afficher le profil' : 'Réduire') : follow ? 'Revenir au suivi' : 'Revenir à la fiche du tracé');
   $('followBtn').textContent = fol ? 'Arrêter le suivi' : 'Suivre ce tracé';
   $('followBtn').classList.toggle('ghost', fol); $('poiBtn').classList.add('ghost');
-  $('profGrades').hidden = !gradeOn || mini;
+  $('homeBtn').hidden = !fol; $('profGrades').hidden = !gradeOn || mini;
   drawTiles(); drawChart(); drawCursor(); drawPoiList();
 }
 const tilesHtml = tiles => tiles.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -2768,7 +2797,7 @@ function loadPois(t) {
 }
 function refreshPois(t) {
   if (prof && prof.t === t) { drawPoiList(); drawTiles(); }
-  if (detail?.kind === 'track' && detail.id === t.id) { drawPrep(); drawStages(t); }
+  if (detail?.kind === 'track' && detail.id === t.id) { drawPrep(); drawStages(t); drawWalk(t); }
 }
 
 /* Points d'intérêt de la zone affichée, sans tracé. Seule la dernière recherche est gardée */
@@ -2925,7 +2954,7 @@ function stopFollow() {
   try { localStorage.removeItem('suivi'); } catch (e) {}
   if (prof) { prof.mini = false; drawProfile(); }
 }
-$('followBtn').onclick = () => { if (!prof) return; if (isFollowed()) stopFollow(); else { unlockAudio(); startFollow(prof.t); } };
+$('followBtn').onclick = () => { if (!prof) return; if (isFollowed()) { if (prof.t.ret) endHome(prof.t); else stopFollow(); } else { unlockAudio(); startFollow(prof.t); } };
 // L'iPhone peut fermer l'application en arrière-plan : on reprend le suivi en cours à la réouverture
 function resumeFollow() {
   let s = null; try { s = JSON.parse(localStorage.getItem('suivi')); } catch (e) {}
@@ -3791,6 +3820,183 @@ function watchSos(on) {
 async function copyPos() { try { await navigator.clipboard.writeText(posText(lastPos)); toast('Position copiée.', 3000); } catch (e) { toast('Copie impossible : garde le doigt appuyé sur les coordonnées.'); } }
 $('sosCopy').onclick = copyPos;
 $('sosShare').onclick = async () => { if (!navigator.share) { copyPos(); return; } try { await navigator.share({ text: posText(lastPos) }); } catch (e) { if (e.name !== 'AbortError') copyPos(); } };
+
+/* ---------- Plan de marche : heures de passage, météo à ces heures, coucher du soleil ---------- */
+const RESTS = [[0, 'Sans pause'], [30, '30 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h'], [180, '3 h']];
+const HOUR = 3600e3, DAY_MAX = 14 * HOUR;
+// Marche entre deux distances du tracé, au rythme choisi
+function legMs(t, a, b) {
+  const g = geom(t), up = t.eles && g.up ? Math.max(0, valueAt(g, g.cu, b) - valueAt(g, g.cu, a)) * t.up / g.up : 0;
+  return walkMs(b - a, up);
+}
+function walkOf(t) {
+  if (!t.walk || t.walk.day < dayKey(new Date())) {
+    const d = new Date(); if (d.getHours() >= 10) d.setDate(d.getDate() + 1);
+    const long = Math.max(...stages(t).map(s => legMs(t, s.a, s.b)));
+    t.walk = { at: 480, rest: long > 4 * HOUR ? 60 : long > 2 * HOUR ? 30 : 0, ...t.walk, day: dayKey(d) };
+  }
+  return t.walk;
+}
+// Une journée par étape : [{ start, end, sun, rows: [{ name, kind, d, c, ele, ms }] }]
+function walkPlan(t) {
+  const w = walkOf(t), [y, m, d] = w.day.split('-').map(Number), g = geom(t), top = t.eles ? t.eles.reduce((b, v, i) => v > t.eles[b] ? i : b, 0) : -1;
+  const rank = { hut: 0, peak: 1, wpt: 2, high: 3 }, all = ptsOf(t).filter(p => p.kind in rank && (p.off || 0) <= 100).flatMap(p => p.at.map(x => ({ name: p.name, kind: p.kind, d: x })));
+  if (top >= 0) all.push({ name: 'Point le plus haut', kind: 'high', d: g.cum[top] });
+  return stages(t).map((s, i, list) => {
+    const start = new Date(y, m - 1, d + i, Math.floor(w.at / 60), w.at % 60).getTime(), walk = legMs(t, s.a, s.b), ratio = walk ? 1 + w.rest * 60e3 / walk : 1;
+    const kept = [];
+    all.filter(p => p.d > s.a + 150 && p.d < s.b - 150).sort((a, b) => rank[a.kind] - rank[b.kind]).forEach(p => { if (kept.length < 7 && kept.every(k => Math.abs(k.d - p.d) > 250)) kept.push(p); });
+    const rows = [{ name: i ? `Départ de l'étape ${i + 1}` : 'Départ', d: s.a }, ...kept.sort((a, b) => a.d - b.d), { name: i === list.length - 1 ? 'Arrivée' : `Fin d'étape : ${s.to}`, d: s.b }]
+      .map(r => ({ ...r, c: coordAt(t, r.d), ele: t.eles ? Math.round(valueAt(g, t.eles, r.d)) : null, ms: start + legMs(t, s.a, r.d) * ratio }));
+    return { start, end: start + walk * ratio, walk, sun: sunTimes(new Date(start), coordAt(t, s.b)), rows };
+  });
+}
+// Prévisions heure par heure aux points de passage ; gardées avec le tracé, donc lisibles sans réseau
+const wxKey = rows => rows.map(r => `${r.c[0].toFixed(3)},${r.c[1].toFixed(3)},${r.ele}`).join(';');
+const wxRows = days => days.flatMap(p => p.rows).slice(0, 40);
+async function loadWalkWx(t, force) {
+  await ensureEles(t);
+  const rows = wxRows(walkPlan(t)), key = wxKey(rows);
+  if (!force && t.wx?.key === key && Date.now() - t.wx.date < HOUR) return;
+  const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 15000);
+  try {
+    const q = new URLSearchParams({ latitude: rows.map(r => r.c[1].toFixed(3)).join(), longitude: rows.map(r => r.c[0].toFixed(3)).join(), models: 'meteofrance_seamless',
+      hourly: 'temperature_2m,precipitation,weather_code,wind_gusts_10m', timeformat: 'unixtime', forecast_days: '4' });
+    if (rows.every(r => r.ele != null)) q.set('elevation', rows.map(r => r.ele).join());
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ab.signal }), j = r.ok ? await r.json() : null;
+    if (!Array.isArray(j) || j.length !== rows.length || j.some(p => !Array.isArray(p.hourly?.time))) throw new Error('météo');
+    t.wx = { key, date: Date.now(), t0: j[0].hourly.time[0], pts: j.map(({ hourly: h }) => ({ T: h.temperature_2m, P: h.precipitation, C: h.weather_code, G: h.wind_gusts_10m })) };
+    if (tracks.includes(t)) saveTracks();
+  } finally { clearTimeout(timer); }
+}
+function wxAt(t, k, ms) {
+  const p = t.wx?.pts?.[k], i = p ? Math.round((ms / 1000 - t.wx.t0) / 3600) : -1; if (i < 0 || p.T?.[i] == null) return null;
+  return { temp: p.T[i], wet: p.P?.[i] || 0, code: p.C?.[i], gust: p.G?.[i] || 0 };
+}
+function drawWalk(t, state) {
+  const box = $('trkDetail').querySelector('.walk'); if (!box || detail?.id !== t.id) return;
+  const w = walkOf(t);
+  if (!box.firstChild) {
+    box.innerHTML = `<div class="wkf"><label>Jour<input type="date" class="wd"></label><label>Départ<input type="time" class="wt"></label><label>Pauses<select class="wr">${RESTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label></div><div class="wo"></div>
+      <button class="btn ghost big tell">Prévenir un proche</button>`;
+    const q = c => box.querySelector(c), save = () => { saveTracks(); drawWalk(t); };
+    q('.wd').onchange = e => { if (e.target.value >= dayKey(new Date())) walkOf(t).day = e.target.value; else toast('Choisis aujourd\'hui ou un jour à venir.'); save(); };
+    q('.wt').onchange = e => { const [h, m] = e.target.value.split(':').map(Number); if (Number.isFinite(h + m)) walkOf(t).at = h * 60 + m; save(); };
+    q('.wr').onchange = e => { walkOf(t).rest = +e.target.value; save(); };
+    q('.tell').onclick = () => showTell(t);
+  }
+  const q = c => box.querySelector(c);
+  q('.wd').value = w.day; q('.wd').min = dayKey(new Date()); q('.wt').value = `${String(Math.floor(w.at / 60)).padStart(2, '0')}:${String(w.at % 60).padStart(2, '0')}`; q('.wr').value = w.rest;
+  const days = walkPlan(t), fresh = t.wx?.key === wxKey(wxRows(days)); let k = 0, seen = 0;
+  q('.wo').innerHTML = days.map((p, i) => {
+    const long = p.walk > DAY_MAX, title = days.length > 1 ? `<div class="wkd">Étape ${i + 1}, ${esc(new Date(p.start).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</div>` : '';
+    if (long) { k += p.rows.length; return `${title}<div class="wkw">Environ ${fmtN(Math.round(p.walk / HOUR))} h de marche : trop pour une journée. Découpe ce tracé en étapes, plus bas dans la fiche, pour avoir les horaires de chaque jour.</div>`; }
+    const warn = [];
+    if (p.sun && p.end > p.sun.set) { const late = p.start - (p.end - p.sun.set) - 30 * 60e3, first = new Date(p.start); first.setHours(4, 0, 0, 0); warn.push(`Arrivée prévue après le coucher du soleil (${fmtClock(p.sun.set)}).${late > first ? ` Pour garder une demi-heure de marge, pars avant ${fmtClock(Math.floor(late / 300e3) * 300e3)}.` : ' Même en partant très tôt, il faudra une lampe ou une étape de plus.'}`); }
+    if (p.sun && p.start < p.sun.rise) warn.push(`Départ avant le lever du soleil (${fmtClock(p.sun.rise)}) : prends une lampe.`);
+    const rows = p.rows.map(r => {
+      const x = fresh ? wxAt(t, k, r.ms) : null; k++; if (x) seen++;
+      const storm = x?.code >= 95, windy = x?.gust >= 60, info = [r.d ? fmtDist(r.d) : '', r.ele == null ? '' : `${fmtN(r.ele)} m`].filter(Boolean).join(' · ');
+      if (storm) warn.push(`Orages possibles vers ${fmtClock(r.ms)} : ${esc(r.name)}.`);
+      return `<div class="wkr"><b>${fmtClock(r.ms)}</b><span>${esc(r.name)}<small>${info}</small>${x && (x.wet > 0 || x.gust >= 40) ? `<small${storm || windy ? ' class="hot"' : ''}>${[x.wet > 0 ? `${SKY(x.code)}, ${fmtN(x.wet, 1)} mm` : '', x.gust >= 40 ? `rafales ${fmtN(Math.round(x.gust))} km/h` : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>${x ? `<em title="${SKY(x.code)}">${skyIcon(x.code)}${fmtN(Math.round(x.temp)).replace('-', '−')}°</em>` : ''}</div>`;
+    }).join('');
+    return title + warn.map(m => `<div class="wkw" role="status">${m}</div>`).join('') + rows;
+  }).join('') + `<div class="muted wkn">${state === 'load' ? 'Chargement de la météo…' : seen ? `Heures estimées à ton rythme. Prévisions Open-Meteo du ${new Date(t.wx.date).toLocaleDateString('fr-FR')} à ${fmtClock(t.wx.date)}.`
+    : `Heures estimées à ton rythme. ${days[0].start > Date.now() + 3 * 24 * HOUR ? 'La météo s\'affichera trois jours avant le départ.' : 'Météo indisponible pour le moment.'}`}</div>`;
+  if (state !== 'load' && state !== 'error' && navigator.onLine !== false && !(fresh && Date.now() - t.wx.date < HOUR) && days.every(p => p.walk <= DAY_MAX)) {
+    if (box.busy) return; box.busy = true;
+    drawWalk(t, 'load'); loadWalkWx(t).then(() => {}, () => 'error').then(s => { box.busy = false; drawWalk(t, s || 'done'); });
+  }
+}
+
+/* Fenêtre posée sur la page ou la carte */
+function showModal(id, on) {
+  $(id).hidden = !on; const inMap = ['map', 'search', 'prof', 'legend'];
+  ['page', 'tabs', ...inMap].forEach(k => { $(k).inert = on || (inMap.includes(k) && currentTab !== 'map'); });
+  if (on) { $(id).querySelector('.win').scrollTop = 0; $(id).querySelector('.hb').focus({ preventScroll: true }); }
+}
+['tell', 'home'].forEach(id => {
+  $(id + 'X').onclick = () => showModal(id, false);
+  $(id).onclick = e => { if (e.target === $(id)) showModal(id, false); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$(id).hidden) showModal(id, false); });
+});
+
+/* Message à un proche : préparé ici, relu puis envoyé par l'utilisateur */
+const spotUrl = c => `https://maps.google.com/?q=${c[1].toFixed(5)},${c[0].toFixed(5)}`;
+const fmtWhen = ms => `${new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} vers ${fmtClock(ms)}`;
+function tellText(t) {
+  const days = walkPlan(t), a = t.coords[0], b = t.coords[t.coords.length - 1], loop = haversine(a, b) < 300, end = days[days.length - 1].end, sure = days.every(p => p.walk <= DAY_MAX);
+  return [`Je pars en randonnée : ${t.name}.`, `Départ ${fmtWhen(days[0].start)} : ${spotUrl(a)}`, `Parcours : ${fmtDist(t.dist)}, ${fmtN(Math.round(t.up))} m de montée${loop ? ', retour au point de départ' : ''}.`,
+    ...(days.length > 1 && sure ? days.slice(0, -1).map((p, i) => `Étape ${i + 1} : arrivée ${fmtWhen(p.end)}, ${spotUrl(p.rows[p.rows.length - 1].c)}`) : []),
+    sure ? `${loop ? 'Retour prévu' : 'Arrivée prévue'} ${fmtWhen(end)}${loop ? '' : ` : ${spotUrl(b)}`}` : `Arrivée : ${spotUrl(b)}`,
+    ...(sure ? [`Si tu n'as pas de nouvelles ${new Date(end + 2 * HOUR).toDateString() === new Date(end).toDateString() ? 'à' : `${new Date(end + 2 * HOUR).toLocaleDateString('fr-FR', { weekday: 'long' })} à`} ${fmtClock(end + 2 * HOUR)}, appelle-moi. Si je ne réponds pas, appelle le 112 et donne-leur ce message.`] : [])].join('\n');
+}
+function showTell(t) { $('tellTxt').value = tellText(t); showModal('tell', true); }
+async function copyTell() { try { await navigator.clipboard.writeText($('tellTxt').value); toast('Message copié.', 3000); } catch (e) { $('tellTxt').select(); toast('Copie impossible : sélectionne le texte pour le copier.'); } }
+$('tellCopy').onclick = copyTell;
+$('tellGo').onclick = async () => { if (!navigator.share) { copyTell(); return; } try { await navigator.share({ text: $('tellTxt').value }); } catch (e) { if (e.name !== 'AbortError') copyTell(); } };
+
+/* ---------- Rentrer au plus court, pendant le suivi ---------- */
+// Vers le départ, l'arrivée, les refuges et les parkings proches : par les sentiers (calcul de l'IGN), ou par le tracé suivi, qui marche sans réseau
+const pathFacts = (coords, eles) => { let dist = 0; for (let i = 1; i < coords.length; i++) dist += haversine(coords[i - 1], coords[i]); const { up, down } = climb(eles); return { coords, eles, dist, up, down, ms: walkMs(dist, up) }; };
+function alongPath(t, a, b, here) {
+  const g = geom(t), lo = Math.min(a, b), hi = Math.max(a, b), at = [lo, ...g.cum.filter(d => d > lo && d < hi), hi]; if (a > b) at.reverse();
+  const coords = at.map(d => coordAt(t, d)), eles = t.eles && at.map(d => valueAt(g, t.eles, d));
+  if (haversine(here, coords[0]) > 1) { coords.unshift(here); eles?.unshift(eles[0]); }
+  return pathFacts(coords, eles);
+}
+async function byTrails(from, to) {
+  const r = await askRoute(from, to); if (!r.coords) return null;
+  const coords = densify([from, ...r.coords, to].filter((c, k, l) => !k || haversine(c, l[k - 1]) > 0.5)); if (coords.length < 2) return null;
+  const eles = fillGaps(await Promise.all(coords.map(c => elevAt(c[0], c[1]))));
+  return pathFacts(coords, eles && smooth(eles, 1.5).map(v => +v.toFixed(1)));
+}
+let homeRun = 0;
+async function showHome() {
+  if (!follow) return;
+  if (!lastPos || Date.now() - lastPos.date > 20 * 60e3) { toast('Ta position n\'est pas encore connue. Réessaie dans un instant.'); return; }
+  const run = ++homeRun, base = tracks.find(t => t.id === follow.t.ret) || follow.t, here = [lastPos.lng, lastPos.lat], total = geom(base).total, box = $('homeList');
+  const on = passes(base, here, 30), at = on.off > 150 ? null : base === follow.t && follow.along != null ? follow.along : on.at[0];
+  const near = kind => [...new Map([...ptsOf(base), ...areaPois].filter(p => p.kind === kind).map(p => [p.c.join(), p])).values()].sort((a, b) => haversine(here, a.c) - haversine(here, b.c)).slice(0, 2);
+  const first = base.coords[0], last = base.coords[base.coords.length - 1];
+  const list = [{ name: 'Départ du tracé', c: first, at: haversine(first, last) < 300 ? [0, total] : [0] }, ...(haversine(first, last) < 300 ? [] : [{ name: 'Arrivée du tracé', c: last, at: [total] }]),
+    ...near('hut'), ...near('parking')].map(p => ({ name: p.name, kind: p.kind, c: p.c, at: (p.off || 0) <= 150 ? p.at || [] : [], air: haversine(here, p.c) })).filter(p => p.air > 80).sort((a, b) => a.air - b.air);
+  const draw = done => {
+    const ok = list.filter(p => p.best), quick = done && ok.length ? ok.reduce((a, b) => b.best.ms < a.best.ms ? b : a) : null;
+    box.innerHTML = '';
+    list.forEach(p => {
+      const b = document.createElement('button'), f = p.best; b.disabled = !f;
+      b.innerHTML = `<span>${esc(p.name)}<small>${f ? `${fmtDist(f.dist)} · +${fmtN(Math.round(f.up))} m · ${p.track ? 'par ton tracé' : 'par les sentiers'}` : p.none ? navigator.onLine === false ? 'Calcul impossible sans réseau' : 'Aucun chemin trouvé' : `${fmtDist(p.air)} à vol d'oiseau, calcul…`}</small></span><em>${f ? `≈ ${fmtTime(f.dist, f.up)}` : ''}${p === quick ? '<small>le plus rapide</small>' : ''}</em>`;
+      b.onclick = () => goHome(base, p); box.appendChild(b);
+    });
+    $('homeMsg').textContent = !list.length ? 'Tu es déjà tout près du départ, et aucun autre point n\'est connu.' : !done ? 'Calcul des chemins…' : navigator.onLine === false ? 'Sans réseau, seuls les retours par ton tracé sont proposés.' : ok.length ? 'Choisis où aller : le suivi continue sur ce chemin.' : 'Aucun chemin trouvé depuis ta position.';
+  };
+  draw(false); showModal('home', true);
+  for (const p of list) {
+    const back = at == null ? [] : p.at.filter(d => Math.abs(d - at) > 20).map(d => alongPath(base, at, d, here)), way = await byTrails(here, p.c).catch(() => null);
+    if (run !== homeRun || $('home').hidden) return;
+    const best = [...back, ...(way ? [way] : [])].sort((a, b) => a.ms - b.ms)[0];
+    if (best) { p.best = best; p.track = best !== way; } else p.none = true;
+    draw(p === list[list.length - 1]);
+  }
+}
+function goHome(base, p) {
+  if (!follow) return;
+  const { coords, eles, dist, up, down } = p.best, n = trackSeq++;
+  const t = { id: 'gpx' + n, seq: n, color: base.color === '#0057e7' ? '#ff7a00' : '#0057e7', name: `Retour : ${p.name}`, visible: true, date: Date.now(), wpts: [], ret: base.id, coords, eles, dist, up, down, bbox: bboxOf(coords) };
+  if (!eles) t.fix = true;
+  addTrackLayers(t); tracks.unshift(t); showModal('home', false); startFollow(t);
+  onPosition({ coords: { longitude: lastPos.lng, latitude: lastPos.lat, accuracy: lastPos.acc, altitude: lastPos.gps }, timestamp: lastPos.date });     // position déjà connue : pas d'attente
+  tracks.filter(o => o.ret && o !== t).forEach(o => removeTrack(tracks.indexOf(o)));                 // un seul retour à la fois
+  applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t);
+  toast(`Suivi vers : ${p.name}.`, 4000);
+}
+// Fin du retour : ce chemin provisoire disparaît, on retrouve le tracé d'origine
+function endHome(t) {
+  const base = tracks.find(o => o.id === t.ret); stopFollow(); removeTrack(tracks.indexOf(t));
+  if (base) focusTrack(base); toast('Retour terminé : ce chemin provisoire a été retiré de tes tracés.', 4000);
+}
+$('homeBtn').onclick = showHome;
 
 /* ---------- Images 3D des tracés et des zones ---------- */
 // Une petite carte cachée photographie le relief, l'une après l'autre et seulement pour ce qui est affiché dans une page.
