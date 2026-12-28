@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-PMvVnqaYG1GcyBSy5JZXrOLvdN4ve03ZNSKOtZsVDjk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-KAeB1GpT+DzfJc3vcUOoGH8lj54SpYgL9z4fcCPU168='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -393,6 +393,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #flyRec .btn { width:100%; margin-top:8px; } #flyRec video { display:block; margin:10px auto 4px; max-height:52vh; max-width:100%; border-radius:16px; background:#000; }
   #fly.rec #flyTop, #fly.rec #flyBot, #fly.rec #flyTouch { visibility:hidden; }
   /* Création d'itinéraire */
+  .finding #tabs, .finding #prof, .finding #legend, .finding #zoneBar { visibility:hidden; }
+  .finding .maplibregl-ctrl-bottom-right, .finding .maplibregl-ctrl-bottom-left { bottom:var(--planh, 240px); }
   .drawing #tabs, .drawing #prof, .drawing #legend, .drawing #zoneBar { visibility:hidden; }
   .drawing .maplibregl-ctrl-bottom-right, .drawing .maplibregl-ctrl-bottom-left { bottom:var(--planh, 240px); }
   #plan { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
@@ -400,7 +402,11 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #planMsg { font-size:13px; color:var(--muted); margin:8px 0; min-height:18px; } #planMsg.warn { color:var(--amber); } #plan .acts { display:flex; gap:8px; margin-top:10px; } #plan .acts .btn { flex:1; padding:12px 8px; }
   .wp { width:26px; height:26px; border-radius:50%; background:#fff; border:3px solid #ff5a00; color:#13201a; font:650 12px/20px Rando, system-ui, sans-serif; text-align:center; box-shadow:0 1px 5px rgba(0,0,0,.45); cursor:grab; touch-action:none; }
   .wp::before { content:''; position:absolute; inset:-9px; border-radius:50%; } .wp.end { background:#ff5a00; color:#fff; }
-  #page .newr { margin:8px 0 12px; } .seg[hidden] { display:none; }
+  #find { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  #find[hidden], #find [hidden] { display:none; } #find .fh { display:flex; align-items:center; gap:8px; } #find .fh b { flex:1; min-width:0; font-size:19px; font-weight:650; line-height:1.2; } #find .fh button { flex:none; width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; margin-right:-6px; } #find .fh .bk:not([hidden]) { margin:0 0 0 -8px; display:grid; place-items:center; }
+  #findMsg { font-size:14px; color:var(--muted); margin:6px 0 10px; } #findMsg:empty { display:none; } #find .btn.big { width:100%; margin:10px 0 0; } #find p { margin:8px 0 0; } .fnote { font-size:14px; line-height:1.4; max-height:7em; overflow:auto; } #findCredit { margin-top:8px; font-size:12px; }
+  .flist { max-height:32vh; overflow:auto; overscroll-behavior:contain; } .flist .poi { padding:10px 0; font-size:16px; } .flist .poi small { font-size:13px; }
+  #page .newr { margin:8px 0 12px; } .newr2 .newr + .newr { margin-top:0 !important; } .seg[hidden] { display:none; }
   /* Photos d'une rando */
   .phg { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; } .phg button { position:relative; aspect-ratio:1; border:0; padding:0; border-radius:14px; overflow:hidden; background:var(--bg2); cursor:pointer; } .phg img { width:100%; height:100%; object-fit:cover; display:block; }
   .phg .addp { color:var(--accent); background:var(--tint); font-size:30px; font-weight:400; }
@@ -633,7 +639,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div class="tab" id="tab-tracks" hidden>
       <div id="trkListView">
         <div id="gpxerr"></div>
-        <button class="btn big newr" id="newRoute">Créer un itinéraire</button>
+        <div class="newr2"><button class="btn big newr" id="newRoute">Créer un itinéraire</button><button class="btn ghost big newr" id="findNew">Trouver une randonnée</button></div>
         <button class="stl" id="statLink" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b>Statistiques</b><small></small></span><i aria-hidden="true">›</i></button>
         <input type="text" id="trkQ" placeholder="Rechercher un tracé…" aria-label="Rechercher un tracé">
         <div class="seg" id="trkFilter" hidden><button data-v="">Tous</button><button data-v="todo">À faire</button><button data-v="done">Faites</button></div>
@@ -709,6 +715,13 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   <div id="planMsg" role="status"></div>
   <div class="seg" id="planMode"><button data-v="path">Suivre les sentiers</button><button data-v="line">Ligne droite</button></div>
   <div class="acts"><button class="btn ghost" id="planUndo">Retirer</button><button class="btn ghost" id="planLoop" aria-label="Revenir au départ">Boucler</button><button class="btn" id="planSave">Enregistrer</button></div>
+</div>
+<div id="find" hidden role="region" aria-labelledby="findTitle">
+  <div class="fh"><button id="findBack" class="bk" aria-label="Retour à la liste"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><b id="findTitle"></b><button id="findX" aria-label="Quitter la recherche">×</button></div>
+  <div id="findMsg" role="status"></div>
+  <div id="findBody"></div>
+  <button class="btn big" id="findGo"></button>
+  <div id="findCredit" class="muted">© contributeurs OpenStreetMap. Vérifie le balisage et l'état du sentier sur place.</div>
 </div>
 <div id="photo" hidden role="dialog" aria-label="Photo"><div class="strip"></div><div class="bar top"><span class="count"></span><button id="photoX">Fermer</button></div><div class="bar low"><button id="photoShare">Partager</button><button id="photoDel">Supprimer</button></div></div>
 <div id="settings" class="modal" hidden>
@@ -1444,6 +1457,7 @@ const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne', sos: 'U
 let currentTab = 'map';
 function showTab(name) {
   if (draw && name !== 'map') { toast('Enregistre ou ferme d\'abord ton itinéraire.'); return; }
+  if (find && name !== 'map') stopFind();
   const onMap = name === 'map';
   currentTab = name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -1900,6 +1914,7 @@ async function restoreBackup(file) {
     if (Array.isArray(r.stops)) t.stops = r.stops.filter(d => Number.isFinite(d) && d > 0 && d < geom(t).total).sort((a, b) => a - b);
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
+    if (Number.isInteger(r.osm?.id)) t.osm = { id: r.osm.id, by: String(r.osm.by || ''), hole: num(r.osm.hole) };
     addTrackLayers(t); tracks.push(t);
   });
   if (data.pace) setPace(data.pace);
@@ -2009,7 +2024,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2157,7 +2172,7 @@ function drawTrackDetail() {
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
     <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div></div>
     <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
-      <dt>${t.via ? 'Créé le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
+      ${t.osm ? '<dt>Source</dt><dd>© contributeurs OpenStreetMap</dd>' : ''}<dt>${t.via ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
     <div class="sec"><label class="t">Plan de marche</label><div class="walk"></div></div>
@@ -2490,7 +2505,7 @@ let curMarker = null, relTimer = null;
 // position et vue 3D en tiennent compte. (geolocateSource : ce décalage n'interrompt pas le suivi de la position)
 const sheetPad = () => ({ top: 0, left: 0, right: 0, bottom: prof ? sheetH($('prof')) + $('tabs').offsetHeight : 0 });
 function syncPadding() {
-  if (fly || draw) return;
+  if (fly || draw || find) return;
   if (Math.abs(map.getPadding().bottom - sheetPad().bottom) < 2) return;
   if (map.isMoving()) { map.once('idle', syncPadding); return; }
   map.easeTo({ padding: sheetPad(), duration: 250 }, { geolocateSource: true });
@@ -2507,6 +2522,7 @@ function focusTrack(t) {
 }
 function drawProfileName() { $('profDot').style.background = prof.t.color; $('profName').textContent = prof.t.name; }
 async function openProfile(t, at = null, mini = false) {
+  if (find) stopFind();
   clearTimeout(relTimer);
   const p = prof = { t, at, mini, poi: false };
   showLines();
@@ -2658,6 +2674,7 @@ function openBubble(lngLat, html, offset = 0) {
 }
 map.on('click', async e => {
   if (draw) { drawTap(e); return; }
+  if (find) { findTap(e); return; }
   if ($('results').childElementCount) { clearResults(); $('q').blur(); return; }
   $('q').blur();
   const { x, y } = e.point, box = r => [[x - r, y - r], [x + r, y + r]];
@@ -2751,13 +2768,13 @@ function poiQuery(t) {
   return osmQuery(r => `(around:${r},${line.map(([x, y]) => `${y.toFixed(5)},${x.toFixed(5)}`).join(',')})`);
 }
 // Ces serveurs gratuits répondent parfois « surchargé » pendant quelques secondes : on insiste un peu
-async function askOsm(query) {
-  for (let i = 0; i < 4; i++) {
+async function askOsm(query, tries = 4) {
+  for (let i = 0; i < tries; i++) {
     if (navigator.onLine === false) return null;
-    if (i) await new Promise(r => setTimeout(r, i * 2500));
+    if (i) await new Promise(r => setTimeout(r, Math.min(i, 4) * 2500));
     const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 60000);      // et peuvent mettre plus de 30 s à répondre
     try {
-      const r = await fetch(OVERPASS[i === 2 ? 1 : 0], { method: 'POST', body: new URLSearchParams({ data: query }), signal: ab.signal });
+      const r = await fetch(OVERPASS[i % 3 === 2 ? 1 : 0], { method: 'POST', body: new URLSearchParams({ data: query }), signal: ab.signal });
       const j = r.ok ? await r.json() : null;
       if (j && Array.isArray(j.elements) && !(j.remark && /error/i.test(j.remark))) return j.elements;
     } catch (e) {} finally { clearTimeout(timer); }
@@ -3378,7 +3395,7 @@ function loadPlan(coords, via) {
   Promise.all(d.legs.map(async l => { const cs = l.coords; l.eles = await Promise.all(cs.map(c => elevAt(c[0], c[1]))); })).then(() => { if (draw === d) drawPlan(); });
 }
 function startDraw(t) {
-  if (draw || fly) return;
+  if (draw || fly || find) return;
   if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
@@ -4031,6 +4048,223 @@ function endHome(t) {
   if (base) focusTrack(base); toast('Retour terminé : ce chemin provisoire a été retiré de tes tracés.', 4000);
 }
 $('homeBtn').onclick = showHome;
+
+/* ---------- Trouver une randonnée (itinéraires balisés d'OpenStreetMap) ---------- */
+// La recherche se fait à la demande, dans la zone affichée ; rien n'est stocké ailleurs que sur l'appareil.
+// Un itinéraire est gardé s'il est assez complet : un trou de plus de HOLE_MAX mètres, ou des trous dépassant
+// HOLE_PART de la longueur, l'écartent. Sans nom, il doit aussi faire au moins NONAME_MIN mètres : en dessous, ce sont des bouts de sentier entre deux poteaux.
+const HOLE_MAX = 200, HOLE_PART = 0.05, NONAME_MIN = 3000;
+// La FFRandonnée réserve la reproduction des GR et GR de pays : ils ne sont pas proposés, Tour du Mont-Blanc compris.
+// En France, OpenStreetMap les range d'habitude dans les réseaux national et régional : un itinéraire régional n'est gardé que si un autre gestionnaire est indiqué.
+const inFrance = (lng, lat) => FRANCE.some(([w, s, e, n]) => lng >= w && lng <= e && lat >= s && lat <= n);
+const isGr = (g, fr) => /\bGRP?\b|\bGRP?[®™\s-]*\d|grande randonn|FF\s?Randonn|FFRP|randonn[ée]e p[ée]destre|\bTMB\b|_TMB_|tour du mont.blanc/i.test([g.name, g.ref, g.operator, g.brand, g.wikipedia, g['osmc:symbol']].join(' ')) ||
+  /red_lower|yellow_upper/.test(g['osmc:symbol'] || '') || (fr && (/^[ni]wn$/.test(g.network || '') || (g.network === 'rwn' && !g.operator)));
+// Met bout à bout les morceaux d'un itinéraire, donnés dans le désordre. Un cul-de-sac (sommet, lac) est parcouru dans les deux sens.
+// Renvoie { coords, holes : longueur de chaque trou comblé en ligne droite } ou null
+function joinWays(ways) {
+  const key = c => c[0].toFixed(6) + ',' + c[1].toFixed(6), uses = new Map(), at = new Map(), edges = [], seen = new Set();
+  ways.forEach(w => w.forEach((c, i) => { const k = key(c); at.set(k, c); uses.set(k, (uses.get(k) || 0) + (i && i < w.length - 1 ? 1 : 2)); }));
+  const addEdge = pts => {
+    const a = key(pts[0]), b = key(pts[pts.length - 1]), all = pts.map(key), id = [all.join(), [...all].reverse().join()].sort()[0];
+    if (pts.length < 2 || seen.has(id)) return; seen.add(id);
+    let len = 0; for (let i = 1; i < pts.length; i++) len += haversine(pts[i - 1], pts[i]);
+    if (len) edges.push({ a, b, pts, len });
+  };
+  ways.forEach(w => { let from = 0; for (let i = 1; i < w.length; i++) if (i === w.length - 1 || uses.get(key(w[i])) > 1) { addEdge(w.slice(from, i + 1)); from = i; } });
+  if (!edges.length || edges.length > 1500) return null;
+  // Morceaux séparés : reliés au plus près, en notant la longueur du trou
+  const up = new Map(), root = k => { while (up.get(k) !== k) { up.set(k, up.get(up.get(k))); k = up.get(k); } return k; };
+  edges.forEach(e => [e.a, e.b].forEach(k => up.has(k) || up.set(k, k)));
+  edges.forEach(e => up.set(root(e.a), root(e.b)));
+  const holes = [], nodes = [...up.keys()];
+  for (let parts = new Set(nodes.map(root)).size; parts > 1; parts--) {
+    if (parts > 25) return null;
+    const home = root(nodes[0]), mine = nodes.filter(k => root(k) === home), rest = nodes.filter(k => root(k) !== home); let best = null;
+    mine.forEach(a => rest.forEach(b => { const d = haversine(at.get(a), at.get(b)); if (!best || d < best.len) best = { a, b, len: d }; }));
+    holes.push(best.len); edges.push({ ...best, pts: [at.get(best.a), at.get(best.b)] }); up.set(root(best.a), root(best.b));
+  }
+  // Carrefours où un nombre impair de chemins se rejoignent : il faut repasser sur certains chemins pour tout parcourir d'un trait
+  const next = new Map(nodes.map(k => [k, []])); edges.forEach(e => { next.get(e.a).push(e); next.get(e.b).push(e); });
+  const deg = new Map(nodes.map(k => [k, next.get(k).length])), other = (e, k) => e.a === k ? e.b : e.a;
+  const paths = from => {
+    const dist = new Map([[from, 0]]), via = new Map(), todo = new Set([from]);
+    while (todo.size) {
+      let k = null; todo.forEach(n => { if (k === null || dist.get(n) < dist.get(k)) k = n; }); todo.delete(k);
+      next.get(k).forEach(e => { const o = other(e, k), d = dist.get(k) + e.len; if (d < (dist.get(o) ?? Infinity) - 1e-6) { dist.set(o, d); via.set(o, e); todo.add(o); } });
+    }
+    return { dist, via };
+  };
+  let odd = nodes.filter(k => deg.get(k) % 2); if (odd.length > 40) return null;
+  const fromOdd = new Map(odd.map(k => [k, paths(k)])), extra = [];
+  const again = (a, b) => { for (let k = b; k !== a;) { const e = fromOdd.get(a).via.get(k); extra.push(e); k = other(e, k); } odd = odd.filter(k => k !== a && k !== b); };
+  while (odd.length > 2) {
+    let best = null; odd.forEach((a, i) => odd.slice(i + 1).forEach(b => { const d = fromOdd.get(a).dist.get(b); if (!best || d < best.d) best = { a, b, d }; }));
+    again(best.a, best.b);
+  }
+  if (odd.length && odd.some(k => deg.get(k) > 1)) again(odd[0], odd[1]);       // boucle au bout d'un chemin d'accès : on revient par ce chemin
+  const free = new Map(nodes.map(k => [k, []])); [...edges, ...extra].forEach(e => { const u = { e, used: false }; free.get(e.a).push(u); if (e.a !== e.b) free.get(e.b).push(u); else free.get(e.a).push(u); });
+  const first = ways[0][0], near = l => l.reduce((m, k) => haversine(at.get(k), first) < haversine(at.get(m), first) ? k : m);
+  const ends = nodes.filter(k => deg.get(k) === 1), stack = [{ k: near(odd.length ? odd : ends.length ? ends : nodes), e: null }], trip = [];
+  while (stack.length) {
+    const top = stack[stack.length - 1], list = free.get(top.k); while (list.length && list[list.length - 1].used) list.pop();
+    if (list.length) { const u = list.pop(); u.used = true; stack.push({ k: other(u.e, top.k), e: u.e, from: top.k }); } else trip.push(stack.pop());
+  }
+  trip.reverse(); const coords = [at.get(trip[0].k)];
+  for (let i = 1; i < trip.length; i++) { const { e } = trip[i], a = trip[i - 1].k; coords.push(...(e.a === a ? e.pts : [...e.pts].reverse()).slice(1)); }
+  return { coords, holes };
+}
+// Parfaitement droit sur plus d'un kilomètre : une remontée mécanique, que certains itinéraires contiennent (Lac Cornu, à Chamonix)
+const isLift = w => { let len = 0; for (let i = 1; i < w.length; i++) len += haversine(w[i - 1], w[i]); return len > 1000 && haversine(w[0], w[w.length - 1]) / len > 0.998; };
+// Itinéraires reçus d'OpenStreetMap -> randonnées proposées
+function toHikes(list) {
+  const out = [];
+  list.forEach(r => {
+    const g = r.tags || {}, b = r.bounds; if (r.type !== 'relation' || !b || !Array.isArray(r.members)) return;
+    const lng = (b.minlon + b.maxlon) / 2, lat = (b.minlat + b.maxlat) / 2;
+    if (isGr(g, inFrance(lng, lat)) || /^(proposed|abandoned|disused)$/.test(g.state || '')) return;
+    if (r.members.some(m => m.type === 'relation')) return;                       // regroupement d'autres itinéraires, proposés un par un
+    const ways = r.members.filter(m => m.type === 'way' && m.geometry && !/alternat|variant|excursion|approach|connection|link/.test(m.role || ''))
+      .map(m => m.geometry.filter(Boolean).map(p => [p.lon, p.lat])).filter(w => w.length > 1 && !isLift(w));
+    const j = ways.length ? joinWays(ways) : null; if (!j) return;
+    let dist = 0; for (let i = 1; i < j.coords.length; i++) dist += haversine(j.coords[i - 1], j.coords[i]);
+    const raw = String(g.name || (g.from && g.to ? `${g.from} – ${g.to}` : g.ref) || '').trim().slice(0, 120), name = /^[\d\s–-]+$/.test(raw) ? '' : raw, hole = Math.max(0, ...j.holes), sum = j.holes.reduce((a, v) => a + v, 0);
+    if (hole > HOLE_MAX || sum > dist * HOLE_PART || dist < (name ? 300 : NONAME_MIN)) return;
+    out.push({ osm: r.id, name, dist, hole: Math.round(sum), coords: j.coords.map(([x, y]) => [+x.toFixed(6), +y.toFixed(6)]), bbox: bboxOf(j.coords), loop: haversine(j.coords[0], j.coords[j.coords.length - 1]) < 300,
+      by: String(g.operator || '').slice(0, 80), note: String(g['description:fr'] || g.description || '').slice(0, 400) });
+  });
+  return out.sort((a, b) => !a.name - !b.name || a.name.localeCompare(b.name, 'fr') || a.dist - b.dist);
+}
+
+/* Recherches déjà faites, gardées sur l'appareil : elles se relancent sans attendre, et sans réseau */
+let hikeDb = null; const HIKE_DAYS = 30, HIKE_KEEP = 20;
+function hikeStore(mode, fn) {
+  hikeDb = hikeDb || new Promise((res, rej) => {
+    const r = indexedDB.open('rando-trouver', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('zones', { keyPath: 'key' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return hikeDb.then(d => new Promise((res, rej) => {
+    const tx = d.transaction('zones', mode), req = fn(tx.objectStore('zones'));
+    tx.oncomplete = () => res(req.result); tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+const hikesIn = (list, [w, s, e, n]) => list.filter(h => h.coords.some(([x, y]) => x >= w && x <= e && y >= s && y <= n));
+async function oldHikes([w, s, e, n]) {
+  try {
+    const all = await hikeStore('readonly', st => st.getAll()), limit = navigator.onLine === false ? 0 : Date.now() - HIKE_DAYS * 864e5;
+    const hit = all.filter(z => z.when > limit && z.box[0] <= w && z.box[1] <= s && z.box[2] >= e && z.box[3] >= n).sort((a, b) => b.when - a.when)[0];
+    return hit ? hikesIn(hit.list, [w, s, e, n]) : null;
+  } catch (err) { return null; }
+}
+async function keepHikes(box, list) {
+  try {
+    await hikeStore('readwrite', st => st.put({ key: box.map(v => v.toFixed(4)).join(), box, when: Date.now(), list }));
+    const all = await hikeStore('readonly', st => st.getAll()); all.sort((a, b) => b.when - a.when);
+    for (const z of all.slice(HIKE_KEEP)) await hikeStore('readwrite', st => st.delete(z.key));
+  } catch (err) {}
+}
+const hikeQuery = ([w, s, e, n]) => `[out:json][timeout:50];relation["route"~"^(hiking|foot)$"]["ref"!~"^GR"]["operator"!~"FF ?R"]${inFrance((w + e) / 2, (s + n) / 2) ? '["network"!~"^[ni]wn$"]' : ''}(${[s, w, n, e].map(v => v.toFixed(5)).join()});out geom;`;
+
+let find = null;          // { list, sel : randonnée ouverte, busy, msg, top : défilement de la liste }
+const hikeName = h => h.name || `Sentier balisé de ${fmtDist(h.dist)}`;
+const hikeKind = h => h.loop ? 'retour au départ' : 'aller simple';
+const hikeMine = h => tracks.find(t => t.osm?.id === h.osm);
+function startFind() {
+  if (find || fly || draw) return;
+  if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
+  if (currentTab !== 'map') showTab('map');
+  showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
+  find = { list: null, sel: null, busy: false, msg: '', top: 0 };
+  document.body.classList.add('finding'); $('find').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
+  map.addSource('find', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATTR_OSM });
+  const on = ['boolean', ['get', 'on'], false], look = { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['case', on, 1, 0] };
+  map.addLayer({ id: 'find-casing', type: 'line', source: 'find', paint: { 'line-color': '#fff', 'line-width': ['case', on, 9, 6] }, layout: look });
+  map.addLayer({ id: 'find', type: 'line', source: 'find', paint: { 'line-color': ['case', on, '#ff5a00', '#7a00e4'], 'line-width': ['case', on, 5, 3] }, layout: look });
+  drawFind(); findInset();
+}
+function stopFind() {
+  if (!find) return; find = null;
+  ['find', 'find-casing'].forEach(id => map.removeLayer(id)); map.removeSource('find');
+  document.body.classList.remove('finding'); $('find').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
+  map.setPadding(sheetPad()); refreshTerrain();
+}
+function findInset() {
+  if (!find) return;
+  const b = innerHeight - $('find').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--planh', b + 'px'); if (Math.abs(map.getPadding().bottom - b) > 1) map.setPadding({ top: 0, left: 0, right: 0, bottom: b });
+}
+function drawFindLines() {
+  const f = find, show = f.sel ? [f.sel] : f.list || [];
+  map.getSource('find')?.setData({ type: 'FeatureCollection', features: show.map(h => ({ type: 'Feature', properties: { osm: h.osm, on: h === f.sel }, geometry: { type: 'LineString', coordinates: h.coords } })) });
+  refreshTerrain();
+}
+function drawFind() {
+  const f = find; if (!f) return; const h = f.sel, box = $('findBody'); drawFindLines();
+  $('findBack').hidden = !h; $('findTitle').textContent = h ? hikeName(h) : f.list ? f.list.length ? `${f.list.length} randonnée${f.list.length > 1 ? 's' : ''}` : 'Aucune randonnée' : 'Trouver une randonnée';
+  $('findMsg').textContent = f.busy ? 'Recherche en cours… Cela peut prendre une minute.' : f.msg || (h ? '' : !f.list ? 'Déplace la carte sur l\'endroit voulu, puis lance la recherche.' : f.list.length ? 'Touche une randonnée dans la liste ou sur la carte.' : 'Aucun itinéraire assez complet n\'est connu ici. Essaie un autre endroit, ou une zone plus large.');
+  $('findGo').hidden = !!h; $('findGo').disabled = f.busy; $('findGo').textContent = f.list ? 'Chercher dans cette zone' : 'Chercher dans la zone affichée';
+  $('findGo').classList.toggle('ghost', !!f.list?.length);
+  $('findCredit').hidden = !f.list; box.innerHTML = '';
+  if (h) {
+    const el = h.eles, mine = hikeMine(h), notes = [hikeKind(h).replace(/^./, c => c.toUpperCase()), h.by && `balisage : ${h.by}`].filter(Boolean).join(' · ');
+    box.innerHTML = `<div class="tiles">${tilesHtml([[fmtDist(h.dist), 'distance'], [el ? `+${fmtN(Math.round(h.up))} / −${fmtN(Math.round(h.down))} m` : f.eleWhy ? 'inconnu' : '…', 'dénivelé'], [el ? `≈ ${fmtTime(h.dist, h.up)}` : f.eleWhy ? 'inconnue' : '…', 'de marche']])}</div>
+      <p class="muted">${esc(notes)}</p>${h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données : ce passage est en ligne droite.</p>` : ''}
+      <button class="btn big"></button>`;
+    const b = box.querySelector('.btn'); b.textContent = mine ? 'Voir dans mes tracés' : 'Ajouter à mes tracés';
+    b.onclick = () => { if (mine) { stopFind(); openDetail('track', mine.id); } else addHike(h); };
+  } else if (f.list?.length) {
+    const l = document.createElement('div'); l.className = 'flist';
+    f.list.forEach(h => {
+      const b = document.createElement('button'); b.className = 'poi';
+      b.innerHTML = `<span>${esc(h.name || 'Sentier sans nom')}<small>${[hikeKind(h), h.by && esc(h.by), hikeMine(h) && '✓ dans tes tracés'].filter(Boolean).join(' · ')}</small></span><em>${fmtDist(h.dist)}</em>`;
+      b.onclick = () => pickHike(h); l.appendChild(b);
+    });
+    box.appendChild(l); l.scrollTop = f.top; l.onscroll = () => { f.top = l.scrollTop; };
+  }
+}
+async function searchHikes() {
+  const f = find; if (!f || f.busy) return;
+  const box = viewBBox(), [w, s, e, n] = box, km2 = (e - w) * 111.32 * Math.cos((s + n) / 2 * Math.PI / 180) * (n - s) * 111.32;
+  if (km2 > 500) { f.msg = 'Zone trop grande : zoome un peu, puis relance la recherche.'; drawFind(); return; }
+  f.busy = true; f.msg = ''; drawFind();
+  let list = await oldHikes(box), why = '';
+  if (!list && navigator.onLine === false) why = 'Cette recherche demande du réseau, sauf dans une zone déjà cherchée.';
+  else if (!list) {
+    const mx = (e - w) * 0.15, my = (n - s) * 0.15, wide = [w - mx, s - my, e + mx, n + my];      // un peu plus large : la recherche resservira si la carte bouge à peine
+    const got = await askOsm(hikeQuery(wide), 7);
+    if (got) { const all = toHikes(got); keepHikes(wide, all); list = hikesIn(all, box); } else why = 'Les serveurs d\'OpenStreetMap ne répondent pas pour le moment. Réessaie dans quelques minutes.';
+  }
+  if (find !== f) return;
+  f.busy = false; f.msg = why; if (list) { f.list = list; f.top = 0; }
+  drawFind();
+}
+async function pickHike(h) {
+  const f = find; if (!f || f.busy) return;
+  f.sel = h; f.msg = ''; f.eleWhy = false; drawFind(); findInset();
+  const [w, s, e, n] = h.bbox; map.fitBounds([[w, s], [e, n]], { padding: { top: $('search').getBoundingClientRect().bottom + 20, bottom: 30, left: 40, right: 60 }, maxZoom: 15, ...keepView(), duration: 900 });
+  if (h.eles) return;
+  const line = densify(h.coords), raw = fillGaps(await Promise.all(line.map(c => elevAt(c[0], c[1]))));
+  if (raw) { const eles = smooth(raw, 1.5).map(v => +v.toFixed(1)), c = climb(eles); Object.assign(h, { line, eles, up: c.up, down: c.down }); }
+  if (find === f && f.sel === h) { f.eleWhy = !raw; drawFind(); }
+}
+function addHike(h) {
+  const n = trackSeq++, t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: hikeName(h), visible: true, date: Date.now(), wpts: [],
+    coords: h.line || h.coords, eles: h.eles || null, dist: h.dist, up: h.up || 0, down: h.down || 0, bbox: h.bbox, osm: { id: h.osm, by: h.by, hole: h.hole } };
+  if (!t.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
+  addTrackLayers(t); tracks.unshift(t); stopFind(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
+  toast('Randonnée ajoutée à tes tracés.', 4000);
+}
+function findTap(e) {
+  if (find.busy || !find.list) return;
+  const { x, y } = e.point, ids = [...new Set(map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['find'] }).map(f => f.properties.osm))];
+  const hit = find.list.filter(h => ids.includes(h.osm) && h !== find.sel).sort((a, b) => a.dist - b.dist)[0];
+  if (hit) pickHike(hit);
+}
+$('findGo').onclick = searchHikes;
+$('findX').onclick = stopFind;
+$('findBack').onclick = () => { find.sel = null; find.msg = ''; drawFind(); };
+$('findNew').onclick = startFind;
+new ResizeObserver(findInset).observe($('find'));
 
 /* ---------- Images 3D des tracés et des zones ---------- */
 // Une petite carte cachée photographie le relief, l'une après l'autre et seulement pour ce qui est affiché dans une page.
