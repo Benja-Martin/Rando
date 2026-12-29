@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-fp3INCe7peJFcxNDlAUqCrsMYXf+Smqo9C6tfDqUwiU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-qTI5FpHb6el6/6AkRTCkHKYMRT+xaOvYBGIcKehLibc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -466,7 +466,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #page .newr { margin:8px 0 12px; } .newr2 .newr + .newr { margin-top:0 !important; } .seg[hidden] { display:none; }
   /* Photos d'une rando */
   .car { height:100%; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; } .car::-webkit-scrollbar { display:none; }
-  .car .sl { flex:0 0 100%; height:100%; overflow:hidden; scroll-snap-align:center; scroll-snap-stop:always; border:0; padding:0; background:var(--bg2); display:block; } .car .pic1 { cursor:pointer; } .pic1 img { width:100%; height:100%; object-fit:cover; display:block; }
+  .car .sl { flex:0 0 100%; height:100%; overflow:hidden; scroll-snap-align:center; scroll-snap-stop:always; border:0; padding:0; background:var(--bg2); display:block; } .car .pic0, .car .pic1 { cursor:pointer; } .car .pic0:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; } .pic1 img { width:100%; height:100%; object-fit:cover; display:block; }
   .hero { --low:10px; } .cam { position:absolute; right:12px; bottom:var(--low); z-index:1; width:44px; height:44px; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .cdots { position:absolute; left:50%; bottom:calc(var(--low) + 11px); transform:translateX(-50%); z-index:1; display:flex; gap:6px; padding:8px 10px; border-radius:12px; background:rgba(0,0,0,.5); color:#fff; font-size:13px; line-height:1; pointer-events:none; } .cdots[hidden] { display:none; } .cdots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.5); } .cdots i.on { background:#fff; }
   /* Fiche : statut, plan replié, météo par jour */
@@ -486,7 +486,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #trkDetail .btn.see, #trkDetail .btn.fly { display:inline-flex; align-items:center; justify-content:center; gap:4px; vertical-align:top; width:calc(50% - 6px); height:48px; padding:0 6px; margin:8px 0 0; } #trkDetail .btn.fly { margin-left:6px; } :root[data-look=topo] #trkDetail .btn.see, :root[data-look=topo] #trkDetail .btn.fly { height:44px; }
   .two { display:flex; gap:8px; margin-top:10px; } .two .btn { flex:1; padding:12px 6px; }
   #photo { position:fixed; inset:0; z-index:12; background:#000; color:#fff; } #photo[hidden] { display:none; }
-  #photo .strip { position:absolute; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; touch-action:pan-x; } #photo .strip > div { flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; } #photo img { max-width:100%; max-height:100%; object-fit:contain; }
+  #photo .strip { position:absolute; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; touch-action:pan-x; } #photo .strip > div { flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; } #photo img { max-width:100%; max-height:100%; object-fit:contain; } #photo .ph { width:min(100%, 88vh); aspect-ratio:400 / 430; background:#26302b; } #photo .ph img { object-fit:cover; } #photo button[hidden] { display:none; }
   #photo .bar { position:absolute; left:0; right:0; display:flex; gap:10px; align-items:center; padding:12px 16px; } #photo .top { top:var(--top); justify-content:space-between; } #photo .low { bottom:var(--tabgap); justify-content:center; }
   #photo button { border:0; border-radius:22px; height:44px; padding:0 18px; background:rgba(40,44,42,.82); color:#fff; font:inherit; font-weight:600; cursor:pointer; } #photo .count { background:rgba(40,44,42,.82); border-radius:16px; padding:5px 12px; font-size:14px; }
   /* Vue carte d'un tracé : panneau réduit pour laisser la place à la carte */
@@ -2475,7 +2475,7 @@ function drawTrackDetail() {
   const t = tracks.find(t => t.id === detail.id), box = $('trkDetail'), d = detail;
   if (!t) { closeDetail(); return; }
   const loop = haversine(t.coords[0], t.coords[t.coords.length - 1]) < 300;
-  box.innerHTML = `<div class="hero"><div class="car"><div class="sl">${shotBox(t, 'tall')}</div></div><div class="cdots" hidden></div><button class="cam" aria-label="Ajouter des photos">${CAMERA}</button><input type="file" class="phi" accept="image/*" multiple hidden></div>
+  box.innerHTML = `<div class="hero"><div class="car"><div class="sl pic0" role="button" tabindex="0" aria-label="Illustration du trajet, agrandir">${shotBox(t, 'tall')}</div></div><div class="cdots" hidden></div><button class="cam" aria-label="Ajouter des photos">${CAMERA}</button><input type="file" class="phi" accept="image/*" multiple hidden></div>
     <div class="tn" style="margin-top:14px"><b></b><button class="ren">Renommer</button></div>
     <div class="sta" role="group" aria-label="Statut"><button data-v="todo">À faire</button><button data-v="done">Faite</button><label class="dchip"><span></span><input type="date" id="logDay" aria-label="Date de la rando"></label></div>
     <div class="sum"><div class="tiles" style="margin-top:12px"></div>
@@ -4554,8 +4554,9 @@ async function drawPhotos(t, go) {
   car.querySelectorAll('.pic1').forEach(e => e.remove());
   list.forEach((p, i) => {
     const b = document.createElement('button'), u = URL.createObjectURL(p.blob); photoUrls.push(u); b.className = 'sl pic1';
-    b.innerHTML = `<img src="${u}" alt="" loading="lazy">`; b.setAttribute('aria-label', `Photo ${i + 1} sur ${list.length}, agrandir`); b.onclick = () => openPhoto(t, list, i); car.appendChild(b);
+    b.innerHTML = `<img src="${u}" alt="" loading="lazy">`; b.setAttribute('aria-label', `Photo ${i + 1} sur ${list.length}, agrandir`); b.onclick = () => openPhoto(t, list, i + 1); car.appendChild(b);
   });
+  const shot = car.querySelector('.pic0'); shot.onclick = () => openPhoto(t, list, 0); shot.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shot.onclick(); } };
   if (go != null) d.slide = go; d.slide = Math.min(d.slide || 0, n - 1);
   const mark = () => { dots.innerHTML = n > 8 ? `${d.slide + 1} / ${n}` : Array.from({ length: n }, (_, k) => `<i${k === d.slide ? ' class="on"' : ''}></i>`).join(''); };
   dots.hidden = n < 2; mark(); car.onscroll = null; car.scrollTo({ left: d.slide * car.clientWidth, behavior: 'instant' });
@@ -4564,16 +4565,30 @@ async function drawPhotos(t, go) {
   inp.onchange = () => { const f = [...inp.files]; inp.value = ''; if (f.length) addPhotos(t, f); };
 }
 let photoBig = [], photoClose = null;
+// L'illustration à plat, tracé compris, pour la partager
+async function shotFile(t) {
+  const s = shots.get(shotKey(t, 'tall')); if (!s) return null;
+  const { w, h } = SHOT.tall, img = new Image(); img.src = s.url; await img.decode();
+  const c = document.createElement('canvas'), k = img.naturalWidth / w; c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.scale(k, k); g.lineCap = g.lineJoin = 'round';
+  if (s.d) { const p = new Path2D(s.d); [['#fff', 7], [t.color, 4]].forEach(([color, width]) => { g.strokeStyle = color; g.lineWidth = width; g.stroke(p); }); }
+  g.font = '600 11px Rando, system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 3; g.fillText('© IGN', w - 8, h - 9);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+// En grand : l'illustration du trajet, puis les photos. i : image ouverte, 0 pour l'illustration
 function openPhoto(t, list, i) {
-  const box = $('photo'), strip = box.querySelector('.strip'), at = () => Math.max(0, Math.min(list.length - 1, Math.round(strip.scrollLeft / strip.clientWidth)));
-  photoBig = list.map(p => URL.createObjectURL(p.blob)); strip.innerHTML = photoBig.map(u => `<div><img src="${u}" alt="" loading="lazy"></div>`).join('');
+  const box = $('photo'), strip = box.querySelector('.strip'), n = list.length + 1, at = () => Math.max(0, Math.min(n - 1, Math.round(strip.scrollLeft / strip.clientWidth)));
+  photoBig = list.map(p => URL.createObjectURL(p.blob)); strip.innerHTML = `<div>${shotBox(t, 'tall')}</div>` + photoBig.map(u => `<div><img src="${u}" alt="" loading="lazy"></div>`).join('');
   box.hidden = false; $('page').inert = $('tabs').inert = true; strip.scrollLeft = i * strip.clientWidth;
-  const count = () => { box.querySelector('.count').textContent = `${at() + 1} / ${list.length}`; };
+  const count = () => { const k = at(); box.querySelector('.count').textContent = `${k + 1} / ${n}`; $('photoDel').hidden = !k; };
   count(); strip.onscroll = count;
   photoClose = () => { photoClose = null; box.hidden = true; $('page').inert = $('tabs').inert = false; strip.innerHTML = ''; photoBig.forEach(u => URL.revokeObjectURL(u)); };
   $('photoX').onclick = photoClose; $('photoX').focus({ preventScroll: true });
-  $('photoShare').onclick = () => shareFile(list[at()].blob, `${fileName(t.name)} ${at() + 1}.jpg`, 'image/jpeg');
-  confirmBtn($('photoDel'), 'Supprimer', async () => { await photoStore('readwrite', s => s.delete(list[at()].id)).catch(() => {}); photoClose?.(); drawPhotos(t); });
+  $('photoShare').onclick = async () => {
+    const k = at(), blob = k ? list[k - 1].blob : await shotFile(t).catch(() => null);
+    if (blob) shareFile(blob, `${fileName(t.name)}${k ? ` ${k}` : ''}.jpg`, 'image/jpeg'); else toast('L\'illustration n\'est pas encore prête.');
+  };
+  confirmBtn($('photoDel'), 'Supprimer', async () => { const k = at(); if (!k) return; await photoStore('readwrite', s => s.delete(list[k - 1].id)).catch(() => {}); photoClose?.(); drawPhotos(t); });
 }
 document.addEventListener('keydown', e => { if (!photoClose) return; if (e.key === 'Escape') photoClose(); else if (/^Arrow(Left|Right)$/.test(e.key)) { const s = $('photo').querySelector('.strip'); s.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * s.clientWidth, behavior: 'smooth' }); } });
 
