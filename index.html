@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-5XUeyRyVnvQBhhQRnqluXztRJAwj/qTput22OR5ZsB4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-Z11v/ZVQicBitjPOQmu77rw0/uFSuxQbVYAxGzqje+c='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -4582,12 +4582,12 @@ function openPhoto(t, list, i) {
   box.hidden = false; $('page').inert = $('tabs').inert = true; strip.scrollLeft = i * strip.clientWidth;
   let seen = -1;
   const count = () => { const k = at(); box.querySelector('.count').textContent = `${k + 1} / ${list.length + 1}`; if (k !== seen) { seen = k; $('photoDel').hidden = !k; armDel(); } };
-  // Après une suppression on reste dans la visionneuse, sur la photo suivante (ou la précédente si c'était la dernière). Changer d'image annule la confirmation en cours
+  // Après une suppression on reste dans la visionneuse, sur l'image précédente (l'illustration si c'était la première photo). Changer d'image annule la confirmation en cours
   const armDel = () => confirmBtn($('photoDel'), 'Supprimer', async () => {
     const k = at(), p = list[k - 1], mine = photoClose; if (!p) return;
     try { await photoStore('readwrite', s => s.delete(p.id)); } catch (e) { toast('La photo n\'a pas pu être supprimée.'); return; }
     const q = list.indexOf(p); if (photoClose !== mine || q < 0) { drawPhotos(t); return; }
-    const now = at(), to = Math.min(now > q + 1 ? now - 1 : now, list.length - 1);
+    const now = at(), to = now > q ? now - 1 : now;
     list.splice(q, 1); URL.revokeObjectURL(photoBig.splice(q, 1)[0]); strip.children[q + 1].remove(); strip.scrollTo({ left: to * strip.clientWidth, behavior: 'instant' });
     seen = -1; count(); if (!to) $('photoX').focus({ preventScroll: true }); drawPhotos(t, to);
   });
