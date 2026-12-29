@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-4wFWyoUvvnqw3kwrR45wPZKkSQOfeMN14K1pWZFLeCY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-qNDTfPt/mGzVvrl9sivgH2ul0qLIADvSeHNJhOp8cYs='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -392,6 +392,22 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #flyRec { bottom:var(--tabgap); padding:16px; } #flyRec[hidden] { display:none; } #flyRec b { font-size:17px; } #flyRec progress { width:100%; margin:10px 0; accent-color:var(--accent); }
   #flyRec .btn { width:100%; margin-top:8px; } #flyRec video { display:block; margin:10px auto 4px; max-height:52vh; max-width:100%; border-radius:16px; background:#000; }
   #fly.rec #flyTop, #fly.rec #flyBot, #fly.rec #flyTouch { visibility:hidden; }
+  /* Assemblage de tracés */
+  .joining #tabs, .joining #prof, .joining #legend, .joining #zoneBar { visibility:hidden; }
+  .joining .maplibregl-ctrl-bottom-right, .joining .maplibregl-ctrl-bottom-left { bottom:var(--planh, 240px); }
+  #join { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  #join[hidden] { display:none; } #join .fh { display:flex; align-items:center; gap:8px; } #join .fh b { flex:1; font-size:19px; font-weight:650; } #join .fh button { width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; margin-right:-6px; }
+  #joinTiles[hidden] { display:none; } #joinMsg { font-size:13px; color:var(--muted); margin:6px 0; } #joinMsg:empty { display:none; } #joinMsg.warn { color:var(--amber); }
+  #joinList { max-height:36vh; overflow:auto; overscroll-behavior:contain; margin-top:6px; }
+  .jit { display:flex; align-items:center; gap:2px; border-radius:16px; } .jit.open { background:var(--tint); } .jit button { border:0; background:none; color:var(--fg); font:inherit; cursor:pointer; }
+  .jit .nm { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 4px 6px 8px; text-align:left; } .jit .nm span { min-width:0; overflow-wrap:anywhere; } .jit small { display:block; font-size:13px; color:var(--muted); }
+  .jit .nm i { flex:none; width:26px; height:26px; border-radius:13px; background:#ff5a00; color:#fff; font:650 13px/26px Rando, system-ui, sans-serif; text-align:center; } .jit .nm i:empty { width:12px; height:12px; }
+  .jit .mv { flex:none; width:44px; height:44px; font-size:18px; color:var(--muted); } .jit .mv:disabled { opacity:.3; }
+  .jlk { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin:2px 0 2px 20px; padding:4px 0 4px 18px; border-left:3px dashed #0a6cff; font-size:13px; color:var(--muted); } .jlk.ok { border-left:3px solid #ff5a00; } .jlk span { flex:1 1 130px; }
+  .jlk button { min-height:40px; border:0; border-radius:20px; padding:6px 14px; background:var(--bg2); color:var(--fg); font:inherit; font-size:14px; cursor:pointer; }
+  .jop { padding:6px 10px 10px; } .jop label { display:block; margin-top:8px; font-size:13px; color:var(--muted); } .jop label output { float:right; color:var(--fg); font-weight:600; } .jop input { width:100%; height:36px; margin:0; accent-color:var(--accent); } .jop .chips { margin-top:8px; }
+  #join .acts { display:flex; gap:8px; margin-top:10px; } #join .acts .btn { flex:1; padding:12px 8px; } #join .acts [hidden] { display:none; }
+  .wp.num { cursor:default; pointer-events:none; }
   /* Création d'itinéraire */
   .finding #tabs, .finding #prof, .finding #legend, .finding #zoneBar { visibility:hidden; }
   .finding .maplibregl-ctrl-bottom-right, .finding .maplibregl-ctrl-bottom-left { bottom:var(--planh, 240px); }
@@ -651,7 +667,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div class="tab" id="tab-tracks" hidden>
       <div id="trkListView">
         <div id="gpxerr"></div>
-        <div class="newr2"><button class="btn big newr" id="newRoute">Créer un itinéraire</button><button class="btn ghost big newr" id="findNew">Trouver une randonnée</button></div>
+        <div class="newr2"><button class="btn big newr" id="newRoute">Créer un itinéraire</button><button class="btn ghost big newr" id="findNew">Trouver une randonnée</button><button class="btn ghost big newr" id="joinNew" hidden>Assembler des tracés</button></div>
         <button class="stl" id="statLink" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b>Statistiques</b><small></small></span><i aria-hidden="true">›</i></button>
         <input type="text" id="trkQ" placeholder="Rechercher un tracé…" aria-label="Rechercher un tracé">
         <div class="seg" id="trkFilter" hidden><button data-v="">Tous</button><button data-v="todo">À faire</button><button data-v="done">Faites</button></div>
@@ -720,6 +736,13 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div class="fc"><button id="flyPlay"></button><button id="flySpeed"></button><button class="flyi" id="flyPeaks" aria-label="Noms des sommets"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20 9 8l4 6.5 2.5-3.5L22 20z"/><path d="M6.5 4h5"/></svg></button><button class="flyi" id="flyVid" aria-label="Créer une vidéo du survol"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 11 6-3.5v9l-6-3.5"/></svg></button><span class="sp"></span><button id="flyBack" hidden>Recentrer</button></div>
   </div>
   <div id="flyRec" class="panel" hidden></div>
+</div>
+<div id="join" hidden role="region" aria-labelledby="joinTitle">
+  <div class="fh"><b id="joinTitle"></b><button id="joinX" aria-label="Quitter l'assemblage">×</button></div>
+  <div class="tiles" id="joinTiles"></div>
+  <div id="joinMsg" role="status"></div>
+  <div id="joinList"></div>
+  <div class="acts"><button class="btn ghost" id="joinAdd"></button><button class="btn" id="joinSave">Enregistrer</button></div>
 </div>
 <div id="plan" hidden role="region" aria-labelledby="planTitle">
   <div class="fh"><b id="planTitle"></b><button id="planX" aria-label="Quitter la création">×</button></div>
@@ -1521,6 +1544,7 @@ const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne', sos: 'U
 let currentTab = 'map';
 function showTab(name) {
   if (draw && name !== 'map') { toast('Enregistre ou ferme d\'abord ton itinéraire.'); return; }
+  if (join && name !== 'map') { toast('Enregistre ou ferme d\'abord ton assemblage.'); return; }
   if (find && name !== 'map') stopFind();
   const onMap = name === 'map';
   currentTab = name;
@@ -1784,7 +1808,7 @@ const settled = ms => new Promise(res => { if (!map.isMoving()) { res(); return;
 // sight : choisir aussi la meilleure direction du regard ; sinon elle est gardée
 async function frameLine(coords, sight = true, north = false) {
   if (map.isEasing()) map.stop();
-  findInset();                                         // le volet a pu changer de hauteur : la place libre se mesure après
+  findInset(); joinInset();                            // le volet a pu changer de hauteur : la place libre se mesure après
   const job = ++camJob, pts = evenly(coords, 60), [w, s, e, n] = bboxOf(coords);
   const flat = () => { const f = freeRect(), M = map.getContainer(), p = map.getPadding(); map.fitBounds([[w, s], [e, n]], { padding: { top: f.t, bottom: Math.max(0, M.clientHeight - p.bottom - f.b), left: f.l, right: M.clientWidth - f.r }, maxZoom: 15, ...(north ? { bearing: 0, pitch: 0 } : keepView()), duration: 900 }); };
   if (!is3D) { flat(); return; }
@@ -1803,7 +1827,7 @@ async function frameLine(coords, sight = true, north = false) {
   }
 }
 // Le tracé que l'on regarde : la randonnée choisie, ou le tracé ouvert
-const inFocus = () => find ? (find.sel || find.hot)?.coords : prof && !follow ? prof.t.coords : null;
+const inFocus = () => join ? join.now?.coords : find ? (find.sel || find.hot)?.coords : prof && !follow ? prof.t.coords : null;
 // Passage 2D / 3D : le tracé visible est recadré ; sinon l'endroit au centre de l'écran y reste
 async function holdPlace(center, zoom, line) {
   if (line) { frameLine(line); map.easeTo({ center, zoom, pitch: 55, duration: 700 }); return; }      // la vue bascule tout de suite, puis se cadre
@@ -2040,7 +2064,7 @@ function gpxText(t) {
 async function saveBackup() {
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log, via, osm, turn }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, via, osm, turn, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log, via, osm, turn, parts }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, via, osm, turn, parts, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
   if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
 }
 // Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
@@ -2059,6 +2083,7 @@ async function restoreBackup(file) {
     if (Array.isArray(r.stops)) t.stops = r.stops.filter(d => Number.isFinite(d) && d > 0 && d < geom(t).total).sort((a, b) => a - b);
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     if (turnOf(r)) t.turn = r.turn;
+    if (Array.isArray(r.parts)) t.parts = r.parts.filter(p => p && p.name).slice(0, 50).map(p => ({ name: String(p.name).slice(0, 200), src: String(p.src || '').slice(0, 200) }));
     if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
     if (Number.isInteger(r.osm?.id) || typeof r.osm?.id === 'string') {
       t.osm = { id: r.osm.id, by: String(r.osm.by || ''), hole: num(r.osm.hole) }; if (Number.isInteger(r.osm.twin)) t.osm.twin = r.osm.twin;
@@ -2173,7 +2198,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2255,7 +2280,7 @@ function renderTracks() {
   const list = $('gpxinfo'); list.innerHTML = '';
   renderPois();
   $('nTracks').textContent = tracks.length || '';
-  $('trkQ').hidden = tracks.length < 2;
+  $('trkQ').hidden = $('joinNew').hidden = tracks.length < 2;
   if (currentTab === 'tracks' && !detail) $('trkMore').hidden = !tracks.length;
   document.querySelectorAll('#trkSort button').forEach(b => b.classList.toggle('on', b.dataset.v === trkSort));
   const q = tracks.length < 2 ? '' : norm($('trkQ').value.trim());
@@ -2320,8 +2345,8 @@ function drawTrackDetail() {
     <button class="link pc" style="font-size:13px"></button>
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
     <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div></div>
-    <dl class="facts"><dt>Type</dt><dd>${loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
-      ${t.osm ? `<dt>Source</dt><dd>${esc(hikeSrc(t.osm.info))}</dd>` : ''}<dt>${t.via ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
+    <dl class="facts"><dt>Type</dt><dd>${turnOf(t) ? 'Aller-retour' : loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
+      ${t.osm ? `<dt>Source</dt><dd>${esc(hikeSrc(t.osm.info))}</dd>` : ''}${t.parts ? `<dt>Assemblé avec</dt><dd>${t.parts.map(p => esc(p.name + (p.src ? ` (${p.src})` : ''))).join('<br>')}</dd>` : ''}<dt>${t.via || t.parts ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
     ${t.osm?.info ? `<div class="sec"><label class="t">Description</label><div class="fiche">${infoHtml(t.osm.info)}</div></div>` : ''}
@@ -2684,7 +2709,7 @@ let curMarker = null, relTimer = null;
 // position et vue 3D en tiennent compte. (geolocateSource : ce décalage n'interrompt pas le suivi de la position)
 const sheetPad = () => ({ top: 0, left: 0, right: 0, bottom: prof ? sheetH($('prof')) + $('tabs').offsetHeight : 0 });
 function syncPadding() {
-  if (fly || draw || find) return;
+  if (fly || draw || find || join) return;
   if (Math.abs(map.getPadding().bottom - sheetPad().bottom) < 2) return;
   if (map.isMoving()) { map.once('idle', syncPadding); return; }
   map.easeTo({ padding: sheetPad(), duration: 250 }, { geolocateSource: true });
@@ -2839,7 +2864,7 @@ $('chart').addEventListener('keydown', e => {
 new ResizeObserver(() => { if (prof) drawChart(); }).observe($('chart'));
 
 /* ---------- Toucher la carte : point d'intérêt, tracé, sinon altitude ---------- */
-let bubble = null, find = null;      // find : recherche d'une randonnée en cours, voir startFind
+let bubble = null, join = null, find = null;      // find : recherche d'une randonnée en cours, voir startFind
 function openBubble(lngLat, html, offset = 0) {
   bubble?.remove();
   bubble = new maplibregl.Popup({ className: 'bub', closeOnClick: false, focusAfterOpen: false, maxWidth: '260px', offset }).setLngLat(lngLat).setHTML(html).addTo(map);
@@ -2848,6 +2873,7 @@ function openBubble(lngLat, html, offset = 0) {
 }
 map.on('click', async e => {
   if (draw) { drawTap(e); return; }
+  if (join) { joinTap(e); return; }
   if (find) {
     const f = map.getLayer('pois') && map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['pois'] })[0], p = f && allPois().find(p => p.id === f.properties.id);
     if (p) openPoi(p); else { bubble?.remove(); findTap(e); }
@@ -3287,7 +3313,7 @@ function flyBase(t) {
 }
 
 async function startFly(t) {
-  if (fly || draw || !geom(t).total) return;
+  if (fly || draw || join || !geom(t).total) return;
   const base = flyBase(t);
   if (!base) { toast('Sans réseau, le survol demande une zone téléchargée qui couvre ce tracé.'); return; }
   if (base !== 'ortho') toast('Survol sur le plan : les photos aériennes de ce tracé ne sont pas téléchargées.');
@@ -3581,7 +3607,7 @@ function loadPlan(coords, via) {
   Promise.all(d.legs.map(async l => { const cs = l.coords; l.eles = await Promise.all(cs.map(c => elevAt(c[0], c[1]))); })).then(() => { if (draw === d) drawPlan(); });
 }
 function startDraw(t) {
-  if (draw || fly || find) return;
+  if (draw || fly || find || join) return;
   if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
@@ -3655,6 +3681,191 @@ $('planX').onclick = () => {
 };
 new ResizeObserver(planInset).observe($('plan'));
 $('newRoute').onclick = () => startDraw(null);
+
+/* ---------- Assembler des tracés ---------- */
+// join.items : tracés dans l'ordre de marche. it.rev : sens inversé ; it.both : aller et retour, pour un tracé qui a son demi-tour ; it.rot : entrée dans une boucle ;
+// it.a, it.b : début et fin du morceau, en mètres sur it.line ; it.free : sens et entrée encore choisis par l'application.
+// join.links[i] relie items[i] à items[i + 1]. Les tracés d'origine ne changent pas.
+const LINK_NEAR = 25;
+function cutLine(o, a, b) {
+  const g = geom(o), coords = [coordAt(o, a)], eles = o.eles && [valueAt(g, o.eles, a)];
+  for (let i = 0; i < o.coords.length; i++) if (g.cum[i] > a + 0.5 && g.cum[i] < b - 0.5) { coords.push(o.coords[i]); eles?.push(o.eles[i]); }
+  coords.push(coordAt(o, b)); eles?.push(valueAt(g, o.eles, b)); return { coords, eles };
+}
+const joinLoop = it => !turnOf(it.t) && geom(it.t).total > 500 && haversine(it.t.coords[0], it.t.coords[it.t.coords.length - 1]) < 100;
+function joinBase(it, rev, rot, both) {
+  const k = turnOf(it.t), flip = l => l && (rev ? [...l].reverse() : l); let l = { coords: it.t.coords, eles: it.t.eles };
+  if (k) l = { coords: l.coords.slice(0, k + 1), eles: l.eles && l.eles.slice(0, k + 1) };
+  l = { coords: flip(l.coords), eles: flip(l.eles) };
+  if (rot > 1 && rot < geom(l).total - 1) { const x = cutLine(l, rot, geom(l).total), y = cutLine(l, 0, rot); l = { coords: [...x.coords, ...y.coords], eles: x.eles && [...x.eles, ...y.eles] }; }
+  return both && k ? { coords: backTo(l.coords), eles: l.eles && backTo(l.eles) } : l;
+}
+function setBase(it, rev, rot = 0) { it.rev = rev; it.rot = rot; it.line = joinBase(it, rev, rot, it.both); it.a = 0; it.b = geom(it.line).total; }
+const lastOf = l => l[l.length - 1], joinPiece = it => cutLine(it.line, it.a, it.b), offOf = (l, p) => passes(l, p, 0);
+// Sens de chaque tracé, et entrée dans les boucles, au plus près du morceau d'avant ; le premier regarde celui d'après
+function orientJoin() {
+  const list = join.items;
+  list.forEach((it, i) => {
+    if (!it.free) return;
+    const loop = joinLoop(it), l = joinBase(it, false, 0, false), A = l.coords[0], B = lastOf(l.coords), next = list[i + 1];
+    let to;
+    if (i) { const p = lastOf(joinPiece(list[i - 1]).coords); to = q => haversine(p, q); }
+    else if (!next) { setBase(it, false); return; }
+    else if (!next.free) { const p = joinPiece(next).coords[0]; to = q => haversine(p, q); }
+    else { const n = joinBase(next, false, 0, false), nl = joinLoop(next); to = q => nl ? offOf(n, q).off : Math.min(haversine(q, n.coords[0]), haversine(q, lastOf(n.coords))); }
+    if (loop) { const g = geom(l), best = l.coords.reduce((m, c, k) => { const d = to(c); return d < m[0] ? [d, k] : m; }, [Infinity, 0]); setBase(it, false, g.cum[best[1]]); return; }
+    const near = to(A) <= to(B);                                 // A est du bon côté pour entrer
+    setBase(it, i || it.both ? !near : near && to(A) < to(B));
+  });
+}
+// Endroit où deux morceaux voisins passent le plus près l'un de l'autre, en gardant au moins le tiers de chacun
+function closestCut(x, y) {
+  const pts = (l, a, b) => { const n = Math.max(1, Math.min(1200, Math.ceil((b - a) / 20))); return Array.from({ length: n + 1 }, (_, i) => { const d = a + (b - a) * i / n; return [...coordAt(l, d), d]; }); };
+  if (x.b - x.a < 150 || y.b - y.a < 150) return null;
+  const P = pts(x.line, x.a + (x.b - x.a) / 3, x.b), Q = pts(y.line, y.a, y.b - (y.b - y.a) / 3), kx = 111320 * Math.cos(P[0][1] * Math.PI / 180), ky = 110574; let min = Infinity;
+  P.forEach(p => Q.forEach(q => { const d = Math.hypot((p[0] - q[0]) * kx, (p[1] - q[1]) * ky); if (d < min) min = d; }));
+  let best = null; P.forEach(p => Q.forEach(q => { if (Math.hypot((p[0] - q[0]) * kx, (p[1] - q[1]) * ky) < min + 12 && (!best || p[2] - q[2] > best.a - best.b)) best = { a: p[2], b: q[2] }; }));
+  return { ...best, off: min };
+}
+const joinKept = new Map();                                      // liaisons déjà calculées : changer l'ordre ne les redemande pas
+function layJoin() {
+  const j = join; orientJoin(); j.pieces = j.items.map(joinPiece);
+  j.links = j.items.slice(1).map((it, i) => {
+    const a = lastOf(j.pieces[i].coords), b = j.pieces[i + 1].coords[0], gap = haversine(a, b), key = `${j.straight.has(j.items[i].id + '>' + it.id) ? 'd' : 's'}|${a}|${b}`, old = joinKept.get(key);
+    if (old) return old;
+    const l = { a, b, gap, key, line: key[0] === 'd', coords: gap <= LINK_NEAR ? [a, b] : null, eles: null, why: '', cut: gap > 60 ? closestCut(j.items[i], it) : null };
+    joinKept.set(key, l); return l;
+  });
+  j.links.forEach(l => { if (!l.run && !(l.coords && l.eles)) { l.run = true; routeQueue = routeQueue.then(() => join === j && j.links.includes(l) ? fillLink(l) : null).catch(() => {}).then(() => { l.run = false; if (join === j) drawJoin(); }); } });
+}
+async function fillLink(l) {
+  if (!l.coords) {
+    const r = l.line ? {} : await askRoute(l.a, l.b); l.why = r.why || '';
+    l.coords = densify(r.coords ? [l.a, ...r.coords, l.b].filter((c, k, m) => !k || haversine(c, m[k - 1]) > 0.5) : [l.a, l.b]); l.eles = null; if (join) drawJoin();
+  }
+  const raw = fillGaps(await Promise.all(l.coords.map(c => elevAt(c[0], c[1])))); if (raw) l.eles = l.coords.length > 2 ? smooth(raw, 1.5) : raw;
+}
+const linkLen = l => l.coords ? l.coords.reduce((d, c, i) => i ? d + haversine(l.coords[i - 1], c) : 0, 0) : l.gap;
+function joinTrack() {
+  const j = join, coords = [], eles = []; let known = true, dist = 0; if (!j.pieces.length) return null;
+  const add = p => p.coords.forEach((c, k) => { if (coords.length) { const d = haversine(lastOf(coords), c); if (d < 0.5) return; dist += d; } coords.push([+c[0].toFixed(6), +c[1].toFixed(6)]); if (p.eles) eles.push(+p.eles[k].toFixed(1)); else known = false; });
+  j.pieces.forEach((p, i) => { if (i) add(j.links[i - 1].coords ? j.links[i - 1] : { coords: [j.links[i - 1].a, j.links[i - 1].b] }); add(p); });
+  return { coords, eles: known ? eles : null, dist, busy: j.links.some(l => !l.coords), ...climb(known ? eles : null) };
+}
+function drawJoinMap() {
+  const j = join, line = (c, link) => ({ type: 'Feature', properties: { link }, geometry: { type: 'LineString', coordinates: c } });
+  map.getSource('join')?.setData({ type: 'FeatureCollection', features: [...j.links.filter(l => l.gap > 1).map(l => line(l.coords || [l.a, l.b], true)), ...j.pieces.map(p => line(p.coords, false))] });
+  j.marks.splice(0).forEach(m => m.remove());
+  const put = (c, txt, end) => { const el = document.createElement('div'); el.className = 'wp num' + (end ? ' end' : ''); el.textContent = txt; el.setAttribute('aria-hidden', 'true'); j.marks.push(new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map)); };
+  if (j.pieces.length) put(lastOf(lastOf(j.pieces).coords), 'A', true);
+  for (let i = j.pieces.length - 1; i >= 0; i--) put(j.pieces[i].coords[0], i + 1, !i);
+  refreshTerrain();
+}
+function drawJoin() {
+  const j = join; if (!j) return; const p = j.now = joinTrack(), n = j.items.length, box = $('joinList'), top = box.scrollTop, had = box.contains(document.activeElement) && document.activeElement.dataset.f;
+  if (j.drag) return;                                            // un curseur est tenu : la liste attend qu'il soit relâché
+  drawJoinMap();
+  $('joinTitle').textContent = j.add ? n ? 'Ajouter un tracé' : 'Assembler des tracés' : `${n} tracé${n > 1 ? 's' : ''} à la suite`;
+  $('joinTiles').hidden = j.add;
+  $('joinTiles').innerHTML = tilesHtml([[fmtDist(p?.dist || 0), 'distance'], [p?.eles ? `+${fmtN(Math.round(p.up))} / −${fmtN(Math.round(p.down))} m` : '…', 'dénivelé'], [p?.eles ? `≈ ${fmtTime(p.dist, p.up)}` : '…', 'de marche']]);
+  const why = j.links.find(l => l.why)?.why; $('joinMsg').className = why && !j.add ? 'warn' : '';
+  $('joinMsg').textContent = j.add ? n ? 'Les plus proches de l\'arrivée d\'abord. Tu peux aussi toucher un tracé sur la carte.' : 'Choisis le premier tracé, ici ou sur la carte.' : p?.busy ? 'Recherche des liaisons par les sentiers…' : why || (n === 1 ? 'Ajoute un deuxième tracé.' : '');
+  if (j.add) {
+    const end = n && lastOf(lastOf(j.pieces).coords), list = tracks.filter(t => !t.ret && t.coords.length > 1).map(t => ({ t, off: end ? passes(t, end, 0).off : 0 })); if (end) list.sort((a, b) => j.items.some(i => i.t === a.t) - j.items.some(i => i.t === b.t) || a.off - b.off);
+    box.innerHTML = list.map(({ t, off }) => `<div class="jit"><button class="nm" data-f="t${t.id}" data-t="${t.id}"><i style="background:${t.color}"></i><span>${esc(t.name)}<small>${fmtDist(t.dist)}${turnOf(t) ? ' aller-retour' : ''}${end ? ` · ${off < 50 ? 'touche l\'arrivée' : `à ${fmtDist(off)} de l'arrivée`}` : ''}</small></span></button></div>`).join('');
+  } else box.innerHTML = j.items.map((it, i) => {
+    const T = geom(it.line).total, len = it.b - it.a, part = len < T - 1, l = j.links[i], k = turnOf(it.t), open = j.open === it.id;
+    const facts = [fmtDist(len), k && (it.both ? 'aller-retour' : 'aller simple'), it.rev && 'sens inversé', part && `sur ${fmtDist(T)}`].filter(Boolean).join(' · ');
+    const slide = (key, name) => `<label>${name}<output>${fmtDist(it[key])}</output><input type="range" min="0" max="1000" value="${Math.round(it[key] / T * 1000)}" data-f="${key}${it.id}" data-k="${key}" aria-label="${name} de ce tracé"></label>`;
+    return `<div class="jit${open ? ' open' : ''}" data-i="${i}"><button class="nm" data-f="o${it.id}" data-do="open" aria-expanded="${open}"><i>${i + 1}</i><span>${esc(it.t.name)}<small>${facts}</small></span></button><button class="mv" data-f="u${it.id}" data-do="up" aria-label="Monter"${i ? '' : ' disabled'}>↑</button><button class="mv" data-f="d${it.id}" data-do="down" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button></div>` +
+      (open ? `<div class="jop" data-i="${i}">${k ? `<div class="seg" role="group" aria-label="Parcours"><button data-do="one" class="${it.both ? '' : 'on'}" aria-pressed="${!it.both}">Aller simple</button><button data-do="both" class="${it.both ? 'on' : ''}" aria-pressed="${it.both}">Aller-retour</button></div>` : ''}${slide('a', 'Début à')}${slide('b', 'Fin à')}<div class="chips"><button data-do="flip" data-f="f${it.id}">Inverser</button>${it.free ? '' : '<button data-do="reset">Tracé entier</button>'}<button data-do="drop">Retirer</button></div></div>` : '') +
+      (l ? `<div class="jlk${l.gap <= LINK_NEAR ? ' ok' : ''}" data-i="${i}"><span>${l.gap <= LINK_NEAR ? 'Les deux tracés se touchent' : !l.coords ? 'Recherche du sentier…' : `Liaison de ${fmtDist(linkLen(l))} ${l.line || l.why ? 'en ligne droite' : 'par les sentiers'}`}</span>${l.cut && l.cut.off < l.gap / 2 ? '<button data-do="cut">Couper au plus près</button>' : ''}${l.gap > LINK_NEAR && l.coords ? `<button data-do="${l.why ? 'again' : 'line'}">${l.why ? 'Réessayer' : l.line ? 'Par les sentiers' : 'Ligne droite'}</button>` : ''}</div>` : '');
+  }).join('');
+  box.scrollTop = top; if (had) [...box.querySelectorAll('[data-f]')].find(b => b.dataset.f === had && !b.disabled)?.focus({ preventScroll: true });
+  $('joinAdd').textContent = j.add ? 'Annuler' : 'Ajouter un tracé'; $('joinAdd').hidden = j.add && !n; $('joinSave').hidden = j.add; $('joinSave').disabled = n < 2 || !p || p.busy;
+}
+function joinAll(frame) { layJoin(); drawJoin(); joinInset(); if (frame && join.now) frameLine(join.now.coords); }
+function addJoin(t) {
+  const j = join, it = { id: ++j.seq, t, both: false, free: true }; setBase(it, false); j.items.push(it); j.add = false; j.open = null; joinAll(true); $('joinList').scrollTop = 1e6;
+  if (!t.eles) ensureEles(t).then(ok => { if (!ok || join !== j) return; j.items.filter(o => o.t === t).forEach(o => { o.line = joinBase(o, o.rev, o.rot, o.both); }); layJoin(); drawJoin(); });
+}
+function joinTap(e) {
+  const { x, y } = e.point, ids = tracks.filter(t => onMapNow(t) && !t.ret).map(t => t.id), hit = join.add && ids.length && map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ids })[0];
+  if (hit) addJoin(tracks.find(t => t.id === hit.source));
+}
+$('joinList').onclick = e => {
+  const b = e.target.closest('button'), j = join; if (!b || !j) return;
+  if (b.dataset.t) { addJoin(tracks.find(t => t.id === b.dataset.t)); return; }
+  const i = +b.closest('[data-i]').dataset.i, it = j.items[i], what = b.dataset.do, T = geom(it.line).total;
+  if (what === 'open') { j.open = j.open === it.id ? null : it.id; drawJoin(); joinInset(); if (j.open) box0(); return; }
+  if (what === 'up' || what === 'down') { const k = i + (what === 'up' ? -1 : 1); j.items.splice(i, 1); j.items.splice(k, 0, it); }
+  else if (what === 'one' || what === 'both') { if (it.both === (what === 'both')) return; it.both = what === 'both'; const rev = it.rev; setBase(it, rev); }
+  else if (what === 'flip') { const a = it.a, b = it.b, rot = it.rot, one = geom(joinBase(it, it.rev, 0, false)).total; setBase(it, !it.rev, rot ? one - rot : 0); if (!it.both) { it.a = Math.max(0, T - b); it.b = Math.min(T, T - a); } it.free = false; }
+  else if (what === 'reset') { it.free = true; setBase(it, false); }
+  else if (what === 'drop') j.items.splice(i, 1);
+  else if (what === 'line') { const k = it.id + '>' + j.items[i + 1].id; if (!j.straight.delete(k)) j.straight.add(k); }
+  else if (what === 'cut') {
+    const c = j.links[i].cut, y = j.items[i + 1], loop = y.free && joinLoop(y); it.b = c.a; it.free = false;
+    if (loop) { const one = geom(y.line).total; setBase(y, y.rev, (y.rot + c.b) % one); } else y.a = c.b;
+    y.free = false;
+  }
+  else if (what === 'again') joinKept.delete(j.links[i].key);
+  if (!j.items.length) j.add = true;
+  joinAll(what !== 'line' && what !== 'again');
+};
+const box0 = () => $('joinList').querySelector('.jit.open')?.scrollIntoView({ block: 'start' });
+// Curseurs de début et de fin : la carte suit le doigt, les liaisons se calculent au relâchement
+$('joinList').oninput = e => {
+  const j = join, k = e.target.dataset.k; if (!j || !k) return; const it = j.items[+e.target.closest('[data-i]').dataset.i], T = geom(it.line).total, gap = Math.min(50, T / 4), v = e.target.value / 1000 * T;
+  it[k] = k === 'a' ? Math.min(v, it.b - gap) : Math.max(v, it.a + gap); it.free = false; j.drag = true; e.target.closest('label').querySelector('output').textContent = fmtDist(it[k]);
+  const i = j.items.indexOf(it); j.pieces[i] = joinPiece(it);
+  [i - 1, i].forEach(q => { if (j.links[q]) { const a = lastOf(j.pieces[q].coords), b = j.pieces[q + 1].coords[0]; j.links[q] = { a, b, gap: haversine(a, b), coords: null }; } }); drawJoinMap();
+};
+const dropDrag = () => { if (join?.drag) { join.drag = false; joinAll(false); } };
+$('joinList').onchange = dropDrag; ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(n => $('joinList').addEventListener(n, () => setTimeout(dropDrag, 50)));
+function startJoin() {
+  if (join || draw || fly || find) return;
+  if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
+  if (currentTab !== 'map') showTab('map');
+  showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
+  join = { items: [], pieces: [], links: [], marks: [], straight: new Set(), seq: 0, add: true, open: null, drag: false, now: null };
+  document.body.classList.add('joining'); $('join').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
+  map.addSource('join', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  const look = { 'line-cap': 'round', 'line-join': 'round' };
+  map.addLayer({ id: 'join-casing', type: 'line', source: 'join', paint: { 'line-color': '#fff', 'line-width': 9 }, layout: look });
+  map.addLayer({ id: 'join-link', type: 'line', source: 'join', filter: ['get', 'link'], paint: { 'line-color': '#0a6cff', 'line-width': 5, 'line-dasharray': [1.4, 1.1] } });
+  map.addLayer({ id: 'join', type: 'line', source: 'join', filter: ['!', ['get', 'link']], paint: { 'line-color': '#ff5a00', 'line-width': 5 }, layout: look });
+  if (map.getLayer('pois')) map.moveLayer('pois');
+  drawJoin(); joinInset();
+}
+function joinInset() {
+  if (!join) return; const b = innerHeight - $('join').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--planh', b + 'px'); if (Math.abs(map.getPadding().bottom - b) <= 1) return;
+  if (map.isEasing()) map.once('moveend', joinInset); else map.setPadding({ top: 0, left: 0, right: 0, bottom: b });
+}
+function stopJoin() {
+  const j = join; if (!j) return; join = null; joinKept.clear(); j.marks.forEach(m => m.remove());
+  ['join', 'join-link', 'join-casing'].forEach(id => map.removeLayer(id)); map.removeSource('join');
+  document.body.classList.remove('joining'); $('join').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
+  map.setPadding(sheetPad()); refreshTerrain();
+}
+$('joinSave').onclick = () => {
+  const j = join, p = j.now; if (!p || p.busy || j.items.length < 2) return;
+  const n = trackSeq++, src = [...new Set(j.items.map(it => it.t))], parts = src.flatMap(t => t.parts || [{ name: t.name, src: t.osm ? hikeSrc(t.osm.info) : '' }]);
+  const t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: `Assemblage du ${new Date().toLocaleDateString('fr-FR')}`, visible: true, date: Date.now(), coords: p.coords, eles: p.eles, dist: p.dist, up: p.up, down: p.down, bbox: bboxOf(p.coords), parts };
+  if (!p.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
+  const near = new Map(); src.flatMap(o => o.wpts || []).forEach(w => { if (passes(t, w.c, 0).off < 100) near.set(w.name + w.c, { c: w.c, name: w.name, note: w.note, ele: w.ele }); }); t.wpts = placeWpts([...near.values()], t);
+  addTrackLayers(t); tracks.unshift(t); stopJoin(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
+  toast('Tracé assemblé. Touche « Renommer » pour lui donner un nom.', 4000);
+};
+$('joinAdd').onclick = () => { join.add = !join.add; join.open = null; drawJoin(); joinInset(); $('joinList').scrollTop = 0; };
+let joinQuit = 0;
+$('joinX').onclick = () => {
+  if (join.items.length > 1 && Date.now() - joinQuit > 4000) { joinQuit = Date.now(); $('joinMsg').className = 'warn'; $('joinMsg').textContent = 'Touche encore la croix pour abandonner cet assemblage.'; return; }
+  joinQuit = 0; stopJoin(); showTab('tracks');
+};
+new ResizeObserver(joinInset).observe($('join'));
+$('joinNew').onclick = startJoin;
 
 /* ---------- Noms des sommets, en 3D ---------- */
 // Les sommets viennent de la BD TOPO de l'IGN, complétée par OpenStreetMap (seul hors de France), par carrés d'un dixième de degré gardés sur le téléphone.
@@ -4536,7 +4747,7 @@ function pickSort(by) {
   f.ups = null; guessUps(); drawFind();
 }
 function startFind() {
-  if (find || fly || draw) return;
+  if (find || fly || draw || join) return;
   if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
