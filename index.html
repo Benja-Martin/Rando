@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-qNDTfPt/mGzVvrl9sivgH2ul0qLIADvSeHNJhOp8cYs='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-DeXonIqWSE1m3xEklBOk8cxo9neU8h/FRHeKRisT15s='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -402,7 +402,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .jit { display:flex; align-items:center; gap:2px; border-radius:16px; } .jit.open { background:var(--tint); } .jit button { border:0; background:none; color:var(--fg); font:inherit; cursor:pointer; }
   .jit .nm { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 4px 6px 8px; text-align:left; } .jit .nm span { min-width:0; overflow-wrap:anywhere; } .jit small { display:block; font-size:13px; color:var(--muted); }
   .jit .nm i { flex:none; width:26px; height:26px; border-radius:13px; background:#ff5a00; color:#fff; font:650 13px/26px Rando, system-ui, sans-serif; text-align:center; } .jit .nm i:empty { width:12px; height:12px; }
-  .jit .mv { flex:none; width:44px; height:44px; font-size:18px; color:var(--muted); } .jit .mv:disabled { opacity:.3; }
+  .jit .mv { flex:none; width:38px; height:44px; font-size:18px; color:var(--muted); } .jit .mv:disabled { opacity:.3; } .jit .mv.del { font-size:22px; color:var(--red); }
+  .jit .put { flex:none; min-height:40px; margin-right:8px; padding:6px 14px; border-radius:20px; background:var(--accent); color:var(--on); font-size:14px; }
+  #joinList h4 { margin:10px 8px 2px; font-size:13px; font-weight:650; color:var(--muted); } #joinList .all { display:block; width:100%; min-height:44px; border:0; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
   .jlk { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin:2px 0 2px 20px; padding:4px 0 4px 18px; border-left:3px dashed #0a6cff; font-size:13px; color:var(--muted); } .jlk.ok { border-left:3px solid #ff5a00; } .jlk span { flex:1 1 130px; }
   .jlk button { min-height:40px; border:0; border-radius:20px; padding:6px 14px; background:var(--bg2); color:var(--fg); font:inherit; font-size:14px; cursor:pointer; }
   .jop { padding:6px 10px 10px; } .jop label { display:block; margin-top:8px; font-size:13px; color:var(--muted); } .jop label output { float:right; color:var(--fg); font-weight:600; } .jop input { width:100%; height:36px; margin:0; accent-color:var(--accent); } .jop .chips { margin-top:8px; }
@@ -2280,7 +2282,7 @@ function renderTracks() {
   const list = $('gpxinfo'); list.innerHTML = '';
   renderPois();
   $('nTracks').textContent = tracks.length || '';
-  $('trkQ').hidden = $('joinNew').hidden = tracks.length < 2;
+  $('trkQ').hidden = tracks.length < 2; $('joinNew').hidden = !tracks.length;
   if (currentTab === 'tracks' && !detail) $('trkMore').hidden = !tracks.length;
   document.querySelectorAll('#trkSort button').forEach(b => b.classList.toggle('on', b.dataset.v === trkSort));
   const q = tracks.length < 2 ? '' : norm($('trkQ').value.trim());
@@ -3727,6 +3729,52 @@ function closestCut(x, y) {
   let best = null; P.forEach(p => Q.forEach(q => { if (Math.hypot((p[0] - q[0]) * kx, (p[1] - q[1]) * ky) < min + 12 && (!best || p[2] - q[2] > best.a - best.b)) best = { a: p[2], b: q[2] }; }));
   return { ...best, off: min };
 }
+// Une coupe est gardée dans x.cut tant que les deux tracés se suivent ; l'annuler rend à chacun ce qu'il avait
+function undoCut(x) {
+  const c = x.cut, y = c?.y; if (!c) return; delete x.cut;
+  x.b = c.b; x.free = c.free && !x.a;
+  if (c.rot != null) { if (Math.abs(y.b - geom(y.line).total) < 1 && !y.a) setBase(y, y.rev, c.rot); } else y.a = c.a;
+  y.free = c.yfree && !y.a && y.b > geom(y.line).total - 1;
+}
+const forgetCuts = it => { delete it.cut; join.items.forEach(x => { if (x.cut?.y === it) delete x.cut; }); };
+
+// Ce qui se trouve à moins de 10 km de l'assemblage : mes tracés, et les randonnées de la recherche si on les demande.
+// join.hikes = { on, busy, list, box : zone lue, osm : zone lue dans OpenStreetMap, msg }
+const JOIN_NEAR = 10000;
+const some = (c, n) => { const k = Math.max(1, Math.floor(c.length / n)); return [...c.filter((_, i) => i % k === 0), lastOf(c)]; };
+function joinOff(coords) {                                       // écart entre un tracé et l'assemblage, à quelques centaines de mètres près
+  const P = join.pieces.flatMap(p => some(p.coords, 40)), Q = some(coords, 40), kx = 111320 * Math.cos(P[0][1] * Math.PI / 180); let m = Infinity;
+  for (const p of P) for (const q of Q) { const d = Math.hypot((p[0] - q[0]) * kx, (p[1] - q[1]) * 110574); if (d < m) m = d; }
+  return m;
+}
+const wider = ([w, s, e, n], m) => { const y = m / 110574, x = y / Math.cos((s + n) / 2 * Math.PI / 180); return [w - x, s - y, e + x, n + y]; };
+const boxIn = (a, b) => !!b && a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3], boxMeet = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+function joinArea() {
+  const all = join.pieces.flatMap(p => p.coords); if (!all.length) return { all: viewBBox(), osm: viewBBox() };
+  const box = wider(bboxOf(all), JOIN_NEAR); return { all: box, osm: findArea(box) <= 850 ? box : wider(bboxOf([lastOf(all)]), JOIN_NEAR) };       // très long assemblage : OpenStreetMap autour de l'arrivée seulement
+}
+async function loadJoinHikes() {
+  const j = join, h = j?.hikes; if (!h?.on || !j.add) return; const area = joinArea();
+  if (!j.items.length && findArea(area.all) > 850) { h.run = null; h.busy = false; h.msg = 'Zoome un peu pour voir les randonnées.'; h.list = []; h.box = h.osm = null; drawJoin(); return; }
+  if (boxIn(area.all, h.box) && boxIn(area.osm, h.osm)) return; if (h.busy && boxIn(area.all, h.ask)) return;
+  const run = h.run = {}, on = () => join === j && h.run === run, box = wider(area.all, 1500), osmBox = area.osm === area.all ? box : wider(area.osm, 1500); h.ask = box; h.busy = true; h.msg = ''; drawJoin();
+  const [old, parks] = await Promise.all([oldHikes(osmBox), parkHikes(box).catch(() => null)]); if (!on()) return;
+  h.box = box; h.list = mixHikes(parks || [], old?.list || []); h.osm = old ? osmBox : null; drawJoin();
+  if (!old) {
+    const got = navigator.onLine === false ? null : await askOsm(hikeQuery(osmBox), 7).catch(() => null), all = got && toHikes(got); if (all) await keepHikes(osmBox, all); if (!on()) return;
+    h.osm = osmBox; if (all) h.list = mixHikes(parks || [], all); else { h.osm = null; h.msg = h.list.length ? 'OpenStreetMap ne répond pas : seules les randonnées des listes publiques sont montrées.' : 'Randonnées indisponibles pour le moment. Réessaie plus tard.'; }
+  }
+  h.busy = false; drawJoin();
+}
+function joinChoices() {
+  const j = join, end = j.pieces.length ? lastOf(lastOf(j.pieces).coords) : null, view = viewBBox(), used = t => j.items.some(i => i.t === t);
+  const own = tracks.filter(t => !t.ret && t.coords.length > 1).map(t => ({ t, off: end ? passes(t, end, 0).off : 0, near: end ? joinOff(t.coords) <= JOIN_NEAR : boxMeet(t.bbox, view) }));
+  if (end) own.sort((a, b) => used(a.t) - used(b.t) || a.off - b.off);
+  let list = own.filter(o => o.near), rest = own.length - list.length; if (j.all || (!end && !list.length)) { list = own; rest = 0; }
+  const hikes = !j.hikes.on ? [] : j.hikes.list.filter(h => !hikeMine(h) && !j.items.some(i => i.hike === h.osm) && (end ? joinOff(h.coords) <= JOIN_NEAR : boxMeet(h.bbox, view))).map(h => ({ h, off: end ? passes(h, end, 0).off : 0 }));
+  if (end) hikes.sort((a, b) => a.off - b.off); return { list, rest, hikes, end };
+}
+
 const joinKept = new Map();                                      // liaisons déjà calculées : changer l'ordre ne les redemande pas
 function layJoin() {
   const j = join; orientJoin(); j.pieces = j.items.map(joinPiece);
@@ -3755,6 +3803,7 @@ function joinTrack() {
 function drawJoinMap() {
   const j = join, line = (c, link) => ({ type: 'Feature', properties: { link }, geometry: { type: 'LineString', coordinates: c } });
   map.getSource('join')?.setData({ type: 'FeatureCollection', features: [...j.links.filter(l => l.gap > 1).map(l => line(l.coords || [l.a, l.b], true)), ...j.pieces.map(p => line(p.coords, false))] });
+  map.getSource('join-hikes')?.setData({ type: 'FeatureCollection', features: (j.add && j.choice?.hikes || []).map(({ h }) => ({ type: 'Feature', properties: { osm: h.osm, one: hikeKind(h) !== 'boucle', on: h === j.hot }, geometry: { type: 'LineString', coordinates: h.coords } })) });
   j.marks.splice(0).forEach(m => m.remove());
   const put = (c, txt, end) => { const el = document.createElement('div'); el.className = 'wp num' + (end ? ' end' : ''); el.textContent = txt; el.setAttribute('aria-hidden', 'true'); j.marks.push(new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map)); };
   if (j.pieces.length) put(lastOf(lastOf(j.pieces).coords), 'A', true);
@@ -3764,52 +3813,71 @@ function drawJoinMap() {
 function drawJoin() {
   const j = join; if (!j) return; const p = j.now = joinTrack(), n = j.items.length, box = $('joinList'), top = box.scrollTop, had = box.contains(document.activeElement) && document.activeElement.dataset.f;
   if (j.drag) return;                                            // un curseur est tenu : la liste attend qu'il soit relâché
+  j.choice = j.add ? joinChoices() : null; if (j.hot && !j.choice?.hikes.some(o => o.h === j.hot)) j.hot = null;
   drawJoinMap();
   $('joinTitle').textContent = j.add ? n ? 'Ajouter un tracé' : 'Assembler des tracés' : `${n} tracé${n > 1 ? 's' : ''} à la suite`;
   $('joinTiles').hidden = j.add;
   $('joinTiles').innerHTML = tilesHtml([[fmtDist(p?.dist || 0), 'distance'], [p?.eles ? `+${fmtN(Math.round(p.up))} / −${fmtN(Math.round(p.down))} m` : '…', 'dénivelé'], [p?.eles ? `≈ ${fmtTime(p.dist, p.up)}` : '…', 'de marche']]);
   const why = j.links.find(l => l.why)?.why; $('joinMsg').className = why && !j.add ? 'warn' : '';
-  $('joinMsg').textContent = j.add ? n ? 'Les plus proches de l\'arrivée d\'abord. Tu peux aussi toucher un tracé sur la carte.' : 'Choisis le premier tracé, ici ou sur la carte.' : p?.busy ? 'Recherche des liaisons par les sentiers…' : why || (n === 1 ? 'Ajoute un deuxième tracé.' : '');
+  $('joinMsg').textContent = !j.add ? p?.busy ? 'Recherche des liaisons par les sentiers…' : why || (n === 1 ? 'Ajoute un deuxième tracé.' : '')
+    : j.hikes.on && j.hikes.busy ? 'Recherche des randonnées autour…' : j.hikes.on && j.hikes.msg ? j.hikes.msg : n ? 'À moins de 10 km, les plus proches de l\'arrivée d\'abord. Choisis ici ou sur la carte.' : 'Choisis le premier tracé, ici ou sur la carte.';
   if (j.add) {
-    const end = n && lastOf(lastOf(j.pieces).coords), list = tracks.filter(t => !t.ret && t.coords.length > 1).map(t => ({ t, off: end ? passes(t, end, 0).off : 0 })); if (end) list.sort((a, b) => j.items.some(i => i.t === a.t) - j.items.some(i => i.t === b.t) || a.off - b.off);
-    box.innerHTML = list.map(({ t, off }) => `<div class="jit"><button class="nm" data-f="t${t.id}" data-t="${t.id}"><i style="background:${t.color}"></i><span>${esc(t.name)}<small>${fmtDist(t.dist)}${turnOf(t) ? ' aller-retour' : ''}${end ? ` · ${off < 50 ? 'touche l\'arrivée' : `à ${fmtDist(off)} de l'arrivée`}` : ''}</small></span></button></div>`).join('');
+    const { list, rest, hikes, end } = j.choice, far = off => end ? ` · ${off < 50 ? 'touche l\'arrivée' : `à ${fmtDist(off)} de l'arrivée`}` : '';
+    box.innerHTML = (list.length ? '' : `<p class="muted" style="margin:8px">Aucun de tes tracés ${end ? 'à moins de 10 km' : 'dans cette zone'}.</p>`) +
+      list.map(({ t, off }) => `<div class="jit"><button class="nm" data-f="t${t.id}" data-t="${t.id}"><i style="background:${t.color}"></i><span>${esc(t.name)}<small>${fmtDist(t.dist)}${turnOf(t) ? ' aller-retour' : ''}${far(off)}</small></span></button></div>`).join('') +
+      (rest ? `<button class="all" data-do="all" data-f="all">Voir tous mes tracés (${rest} plus loin)</button>` : '') +
+      (hikes.length ? `<h4>Randonnées autour · ${hikes.length}</h4>` + hikes.map(({ h, off }) => `<div class="jit${h === j.hot ? ' open' : ''}"><button class="nm" data-f="h${esc(h.osm)}" data-h="${esc(h.osm)}" aria-pressed="${h === j.hot}"><i style="background:${h === j.hot ? '#ff5a00' : hikeKind(h) === 'boucle' ? '#7a00e4' : '#00867d'}"></i><span>${esc(hikeName(h))}<small>${fmtDist(hikeDist(h))} ${hikeKind(h)}${far(off)}</small></span></button>${h === j.hot ? `<button class="put" data-h="${esc(h.osm)}">Ajouter</button>` : ''}</div>`).join('') : '');
   } else box.innerHTML = j.items.map((it, i) => {
     const T = geom(it.line).total, len = it.b - it.a, part = len < T - 1, l = j.links[i], k = turnOf(it.t), open = j.open === it.id;
     const facts = [fmtDist(len), k && (it.both ? 'aller-retour' : 'aller simple'), it.rev && 'sens inversé', part && `sur ${fmtDist(T)}`].filter(Boolean).join(' · ');
     const slide = (key, name) => `<label>${name}<output>${fmtDist(it[key])}</output><input type="range" min="0" max="1000" value="${Math.round(it[key] / T * 1000)}" data-f="${key}${it.id}" data-k="${key}" aria-label="${name} de ce tracé"></label>`;
-    return `<div class="jit${open ? ' open' : ''}" data-i="${i}"><button class="nm" data-f="o${it.id}" data-do="open" aria-expanded="${open}"><i>${i + 1}</i><span>${esc(it.t.name)}<small>${facts}</small></span></button><button class="mv" data-f="u${it.id}" data-do="up" aria-label="Monter"${i ? '' : ' disabled'}>↑</button><button class="mv" data-f="d${it.id}" data-do="down" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button></div>` +
-      (open ? `<div class="jop" data-i="${i}">${k ? `<div class="seg" role="group" aria-label="Parcours"><button data-do="one" class="${it.both ? '' : 'on'}" aria-pressed="${!it.both}">Aller simple</button><button data-do="both" class="${it.both ? 'on' : ''}" aria-pressed="${it.both}">Aller-retour</button></div>` : ''}${slide('a', 'Début à')}${slide('b', 'Fin à')}<div class="chips"><button data-do="flip" data-f="f${it.id}">Inverser</button>${it.free ? '' : '<button data-do="reset">Tracé entier</button>'}<button data-do="drop">Retirer</button></div></div>` : '') +
-      (l ? `<div class="jlk${l.gap <= LINK_NEAR ? ' ok' : ''}" data-i="${i}"><span>${l.gap <= LINK_NEAR ? 'Les deux tracés se touchent' : !l.coords ? 'Recherche du sentier…' : `Liaison de ${fmtDist(linkLen(l))} ${l.line || l.why ? 'en ligne droite' : 'par les sentiers'}`}</span>${l.cut && l.cut.off < l.gap / 2 ? '<button data-do="cut">Couper au plus près</button>' : ''}${l.gap > LINK_NEAR && l.coords ? `<button data-do="${l.why ? 'again' : 'line'}">${l.why ? 'Réessayer' : l.line ? 'Par les sentiers' : 'Ligne droite'}</button>` : ''}</div>` : '');
+    return `<div class="jit${open ? ' open' : ''}" data-i="${i}"><button class="nm" data-f="o${it.id}" data-do="open" aria-expanded="${open}"><i>${i + 1}</i><span>${esc(it.t.name)}<small>${facts}</small></span></button><button class="mv" data-f="u${it.id}" data-do="up" aria-label="Monter"${i ? '' : ' disabled'}>↑</button><button class="mv" data-f="d${it.id}" data-do="down" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button><button class="mv del" data-do="drop" aria-label="Retirer ${esc(it.t.name)} de l'assemblage">×</button></div>` +
+      (open ? `<div class="jop" data-i="${i}">${k ? `<div class="seg" role="group" aria-label="Parcours"><button data-do="one" class="${it.both ? '' : 'on'}" aria-pressed="${!it.both}">Aller simple</button><button data-do="both" class="${it.both ? 'on' : ''}" aria-pressed="${it.both}">Aller-retour</button></div>` : ''}${slide('a', 'Début à')}${slide('b', 'Fin à')}<div class="chips"><button data-do="flip" data-f="f${it.id}">Inverser</button>${it.free ? '' : '<button data-do="reset">Tracé entier</button>'}</div></div>` : '') +
+      (l ? `<div class="jlk${l.gap <= LINK_NEAR ? ' ok' : ''}" data-i="${i}"><span>${l.gap <= LINK_NEAR ? 'Les deux tracés se touchent' : !l.coords ? 'Recherche du sentier…' : `Liaison de ${fmtDist(linkLen(l))} ${l.line || l.why ? 'en ligne droite' : 'par les sentiers'}`}</span>${it.cut ? '<button data-do="uncut">Annuler la coupe</button>' : l.cut && l.cut.off < l.gap / 2 ? '<button data-do="cut">Couper au plus près</button>' : ''}${l.gap > LINK_NEAR && l.coords ? `<button data-do="${l.why ? 'again' : 'line'}">${l.why ? 'Réessayer' : l.line ? 'Par les sentiers' : 'Ligne droite'}</button>` : ''}</div>` : '');
   }).join('');
   box.scrollTop = top; if (had) [...box.querySelectorAll('[data-f]')].find(b => b.dataset.f === had && !b.disabled)?.focus({ preventScroll: true });
-  $('joinAdd').textContent = j.add ? 'Annuler' : 'Ajouter un tracé'; $('joinAdd').hidden = j.add && !n; $('joinSave').hidden = j.add; $('joinSave').disabled = n < 2 || !p || p.busy;
+  $('joinAdd').textContent = !j.add ? 'Ajouter un tracé' : j.hikes.on ? 'Masquer les randonnées autour' : 'Afficher les randonnées autour'; $('joinX').setAttribute('aria-label', j.add && n ? 'Revenir à l\'assemblage' : 'Quitter l\'assemblage'); $('joinSave').hidden = j.add; $('joinSave').disabled = n < 2 || !p || p.busy;
 }
-function joinAll(frame) { layJoin(); drawJoin(); joinInset(); if (frame && join.now) frameLine(join.now.coords); }
-function addJoin(t) {
-  const j = join, it = { id: ++j.seq, t, both: false, free: true }; setBase(it, false); j.items.push(it); j.add = false; j.open = null; joinAll(true); $('joinList').scrollTop = 1e6;
-  if (!t.eles) ensureEles(t).then(ok => { if (!ok || join !== j) return; j.items.filter(o => o.t === t).forEach(o => { o.line = joinBase(o, o.rev, o.rot, o.both); }); layJoin(); drawJoin(); });
+function joinAll(frame) { layJoin(); drawJoin(); joinInset(); loadJoinHikes(); if (frame && join.now) frameLine(join.now.coords); }
+function addJoin(t, hike) {
+  const j = join, it = { id: ++j.seq, t, hike, both: false, free: true }; setBase(it, false); j.items.push(it); j.add = j.all = false; j.open = j.hot = null; joinAll(true); $('joinList').scrollTop = 1e6;
+  if (!t.eles) ensureEles(t).then(ok => { if (!ok || join !== j) return; if (hike) { t.eles = smooth(t.eles, 1.5).map(v => +v.toFixed(1)); geomCache.delete(t); } j.items.filter(o => o.t === t).forEach(o => { o.line = joinBase(o, o.rev, o.rot, o.both); }); layJoin(); drawJoin(); });
+}
+// Une randonnée de la recherche se touche deux fois, comme dans la recherche : en couleur, puis ajoutée. Elle ne rejoint pas « Mes tracés »
+function touchJoinHike(h, go, frame) {
+  const j = join; if (!h) return;
+  if (go || j.hot === h) { addJoin(hikeTrack({ ...h, line: h.line || densify(h.coords) }), h.osm); return; }
+  j.hot = h; drawJoin(); joinInset(); if (frame) frameLine(h.coords); else $('joinList').querySelector('.jit.open')?.scrollIntoView({ block: 'nearest' });
 }
 function joinTap(e) {
-  const { x, y } = e.point, ids = tracks.filter(t => onMapNow(t) && !t.ret).map(t => t.id), hit = join.add && ids.length && map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ids })[0];
-  if (hit) addJoin(tracks.find(t => t.id === hit.source));
+  if (!join.add) return;
+  const { x, y } = e.point, at = [[x - 10, y - 10], [x + 10, y + 10]], ids = tracks.filter(t => onMapNow(t) && !t.ret).map(t => t.id), hit = ids.length && map.queryRenderedFeatures(at, { layers: ids })[0];
+  if (hit) { addJoin(tracks.find(t => t.id === hit.source)); return; }
+  const got = new Set(map.queryRenderedFeatures(at, { layers: ['join-hikes'] }).map(f => f.properties.osm)), hits = (join.choice?.hikes || []).filter(o => got.has(o.h.osm)).map(o => o.h).sort((a, b) => a.dist - b.dist);
+  if (hits.length) touchJoinHike(hits.includes(join.hot) ? join.hot : hits[0]);
 }
 $('joinList').onclick = e => {
   const b = e.target.closest('button'), j = join; if (!b || !j) return;
   if (b.dataset.t) { addJoin(tracks.find(t => t.id === b.dataset.t)); return; }
+  if (b.dataset.h) { touchJoinHike(j.choice.hikes.find(o => String(o.h.osm) === b.dataset.h)?.h, b.className === 'put', true); return; }
+  if (b.dataset.do === 'all') { j.all = true; drawJoin(); return; }
   const i = +b.closest('[data-i]').dataset.i, it = j.items[i], what = b.dataset.do, T = geom(it.line).total;
   if (what === 'open') { j.open = j.open === it.id ? null : it.id; drawJoin(); joinInset(); if (j.open) box0(); return; }
   if (what === 'up' || what === 'down') { const k = i + (what === 'up' ? -1 : 1); j.items.splice(i, 1); j.items.splice(k, 0, it); }
-  else if (what === 'one' || what === 'both') { if (it.both === (what === 'both')) return; it.both = what === 'both'; const rev = it.rev; setBase(it, rev); }
-  else if (what === 'flip') { const a = it.a, b = it.b, rot = it.rot, one = geom(joinBase(it, it.rev, 0, false)).total; setBase(it, !it.rev, rot ? one - rot : 0); if (!it.both) { it.a = Math.max(0, T - b); it.b = Math.min(T, T - a); } it.free = false; }
-  else if (what === 'reset') { it.free = true; setBase(it, false); }
+  else if (what === 'one' || what === 'both') { if (it.both === (what === 'both')) return; forgetCuts(it); it.both = what === 'both'; const rev = it.rev; setBase(it, rev); }
+  else if (what === 'flip') { forgetCuts(it); const a = it.a, b = it.b, rot = it.rot, one = geom(joinBase(it, it.rev, 0, false)).total; setBase(it, !it.rev, rot ? one - rot : 0); if (!it.both) { it.a = Math.max(0, T - b); it.b = Math.min(T, T - a); } it.free = false; }
+  else if (what === 'reset') { forgetCuts(it); it.free = true; setBase(it, false); }
   else if (what === 'drop') j.items.splice(i, 1);
+  else if (what === 'uncut') undoCut(it);
   else if (what === 'line') { const k = it.id + '>' + j.items[i + 1].id; if (!j.straight.delete(k)) j.straight.add(k); }
   else if (what === 'cut') {
-    const c = j.links[i].cut, y = j.items[i + 1], loop = y.free && joinLoop(y); it.b = c.a; it.free = false;
+    const c = j.links[i].cut, y = j.items[i + 1], loop = y.free && joinLoop(y); it.cut = { y, b: it.b, free: it.free, a: y.a, yfree: y.free, ...(loop && { rot: y.rot }) }; it.b = c.a; it.free = false;
     if (loop) { const one = geom(y.line).total; setBase(y, y.rev, (y.rot + c.b) % one); } else y.a = c.b;
     y.free = false;
   }
   else if (what === 'again') joinKept.delete(j.links[i].key);
+  if (what === 'drop' && it.cut) undoCut(it);
+  j.items.forEach((x, k) => { if (x.cut && x.cut.y !== j.items[k + 1]) undoCut(x); });      // les deux tracés ne se suivent plus : la coupe n'a plus de sens
   if (!j.items.length) j.add = true;
   joinAll(what !== 'line' && what !== 'again');
 };
@@ -3828,8 +3896,12 @@ function startJoin() {
   if (follow) { toast('Arrête d\'abord le suivi en cours.'); return; }
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
-  join = { items: [], pieces: [], links: [], marks: [], straight: new Set(), seq: 0, add: true, open: null, drag: false, now: null };
+  join = { items: [], pieces: [], links: [], marks: [], straight: new Set(), hikes: { on: false, busy: false, list: [], box: null, osm: null, msg: '' }, hot: null, all: false, choice: null, seq: 0, add: true, open: null, drag: false, now: null };
   document.body.classList.add('joining'); $('join').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
+  map.addSource('join-hikes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATTR_OSM });
+  const on = ['boolean', ['get', 'on'], false], lk = { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['case', on, 1, 0] };
+  map.addLayer({ id: 'join-hikes-casing', type: 'line', source: 'join-hikes', paint: { 'line-color': '#fff', 'line-width': ['case', on, 9, 6] }, layout: lk });
+  map.addLayer({ id: 'join-hikes', type: 'line', source: 'join-hikes', paint: { 'line-color': ['case', on, '#ff5a00', ['boolean', ['get', 'one'], false], '#00867d', '#7a00e4'], 'line-width': ['case', on, 5, 3] }, layout: lk });
   map.addSource('join', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   const look = { 'line-cap': 'round', 'line-join': 'round' };
   map.addLayer({ id: 'join-casing', type: 'line', source: 'join', paint: { 'line-color': '#fff', 'line-width': 9 }, layout: look });
@@ -3845,7 +3917,7 @@ function joinInset() {
 }
 function stopJoin() {
   const j = join; if (!j) return; join = null; joinKept.clear(); j.marks.forEach(m => m.remove());
-  ['join', 'join-link', 'join-casing'].forEach(id => map.removeLayer(id)); map.removeSource('join');
+  ['join', 'join-link', 'join-casing', 'join-hikes', 'join-hikes-casing'].forEach(id => map.removeLayer(id)); map.removeSource('join'); map.removeSource('join-hikes');
   document.body.classList.remove('joining'); $('join').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
   map.setPadding(sheetPad()); refreshTerrain();
 }
@@ -3858,9 +3930,14 @@ $('joinSave').onclick = () => {
   addTrackLayers(t); tracks.unshift(t); stopJoin(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
   toast('Tracé assemblé. Touche « Renommer » pour lui donner un nom.', 4000);
 };
-$('joinAdd').onclick = () => { join.add = !join.add; join.open = null; drawJoin(); joinInset(); $('joinList').scrollTop = 0; };
+$('joinAdd').onclick = () => {
+  const j = join; if (j.add) { j.hikes.on = !j.hikes.on; j.hikes.msg = ''; j.hot = null; } else { j.add = true; j.open = null; }
+  drawJoin(); joinInset(); loadJoinHikes(); if (!j.hikes.on) $('joinList').scrollTop = 0; else $('joinList').querySelector('h4')?.scrollIntoView({ block: 'nearest' });
+};
+map.on('moveend', () => { if (join?.add && !join.items.length) { drawJoin(); loadJoinHikes(); } });       // premier tracé : la liste suit la carte
 let joinQuit = 0;
 $('joinX').onclick = () => {
+  if (join.add && join.items.length) { join.add = join.all = false; join.hot = null; drawJoin(); joinInset(); if (join.now) frameLine(join.now.coords); return; }        // d'abord revenir à l'assemblage
   if (join.items.length > 1 && Date.now() - joinQuit > 4000) { joinQuit = Date.now(); $('joinMsg').className = 'warn'; $('joinMsg').textContent = 'Touche encore la croix pour abandonner cet assemblage.'; return; }
   joinQuit = 0; stopJoin(); showTab('tracks');
 };
@@ -4894,11 +4971,15 @@ async function pickHike(h) {
   if (raw) { const eles = smooth(raw, 1.5).map(v => +v.toFixed(1)), c = climb(eles); Object.assign(h, { line, eles, up: c.up, down: c.down }); }
   if (find === f && f.sel === h) { f.eleWhy = !raw; drawFind(); }
 }
-function addHike(h) {
+function hikeTrack(h) {
   const both = thereBack(h), way = l => both && l ? backTo(l) : l, up = h.up || 0, down = h.down || 0;
   const n = trackSeq++, t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: hikeName(h), visible: true, date: Date.now(), wpts: [],
     coords: way(h.line || h.coords), eles: way(h.eles) || null, dist: hikeDist(h), up: both ? up + down : up, down: both ? up + down : down, bbox: h.bbox, ...(both && { turn: (h.line || h.coords).length - 1 }), osm: { id: h.osm, by: h.by, hole: h.hole, ...(h.twin && { twin: h.twin }), ...(h.info && { info: h.info }) } };
   if (!t.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
+  return t;
+}
+function addHike(h) {
+  const t = hikeTrack(h);
   addTrackLayers(t); tracks.unshift(t); stopFind(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
   toast('Randonnée ajoutée à tes tracés.', 4000);
 }
