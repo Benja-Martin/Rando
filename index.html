@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-HNOF80pau+5tqp3paWTr9n45oxrZbxEVxDlmyY13GlA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-l+P/tWXVPfKN4hHXJDufJ4qm1PprD7w/f7dcGCqLNFw='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -422,16 +422,17 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #trekBody { max-height:34vh; } #trekBody.list { max-height:clamp(132px, 100vh - 640px, 34vh); } #trekBody { overflow:auto; overscroll-behavior:contain; } #trek .acts { display:flex; gap:8px; margin-top:10px; } #trek .acts .btn { flex:1; padding:12px 8px; }
   #trekBody .q { display:block; margin:12px 0 6px; font-size:13px; font-weight:650; color:var(--muted); } #trekBody .seg button { min-height:42px; }
   .stp { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:10px; } .stp button { width:48px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; } .stp button:disabled { opacity:.35; } .stp output { min-width:112px; text-align:center; font-size:20px; font-weight:650; }
-  #trekTabs { margin:6px 0 2px; } #trekTabs button { min-height:42px; }
-  .tst { display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:6px 8px; border:0; border-radius:14px; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; } .tst[aria-pressed=true] { background:var(--tint); } .tst i { flex:none; width:28px; height:28px; border-radius:14px; color:#fff; font:650 14px/28px Rando, system-ui, sans-serif; text-align:center; } .tst span, .ngt > span { flex:1; min-width:0; overflow-wrap:anywhere; } .tst small, .ngt small { display:block; font-size:13px; color:var(--muted); }
+  /* Un bloc par étape, aux couleurs de l'étape : la marche, puis la nuit au bout */
+  .day1 { position:relative; margin:0 0 10px; padding:2px 6px 6px 12px; border-radius:18px; background:var(--bg2); overflow:hidden; } .day1::before { content:''; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--c); } .day1.sel { background:var(--tint); }
+  .day1 .tst { min-height:46px; padding:4px 8px; } .day1 .ngt { min-height:52px; padding:6px 10px; margin:0; background:var(--bg); } #trkDetail .day1 .ngt { cursor:default; } .day1 .fin { display:block; padding:2px 8px 6px 46px; font-size:13px; color:var(--muted); }
+  .tst { display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:6px 8px; border:0; border-radius:14px; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; } .tst i { flex:none; width:28px; height:28px; border-radius:14px; color:#fff; font:650 14px/28px Rando, system-ui, sans-serif; text-align:center; } .tst span, .ngt > span { flex:1; min-width:0; overflow-wrap:anywhere; } .tst small, .ngt small { display:block; font-size:13px; color:var(--muted); }
   .ngt { display:flex; align-items:center; gap:12px; width:100%; min-height:62px; margin-bottom:8px; padding:8px 12px 8px 10px; border:0; border-radius:16px; background:var(--bg2); color:var(--fg); font:inherit; text-align:left; cursor:pointer; } .ngt svg { flex:none; } .ngt em { font-style:normal; font-size:22px; color:var(--muted); }
-  .nty { display:inline-block; padding:2px 9px; border-radius:9px; color:#fff; font-size:12px; font-weight:650; line-height:1.35; } .ngt .nn { font-size:13px; color:var(--muted); margin-left:6px; } .ngt b { display:block; margin-top:3px; font-weight:600; }
+  .nty { display:inline-block; padding:2px 9px; border-radius:9px; color:#fff; font-size:12px; font-weight:650; line-height:1.35; } .ngt b { font-weight:600; }
   .kinds { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px; } .kinds button { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:64px; padding:8px 2px; border:2px solid transparent; border-radius:16px; background:var(--bg2); color:var(--fg); font:inherit; font-size:13px; cursor:pointer; } .kinds button.on { border-color:var(--k); background:var(--tint); font-weight:650; }
   .nop input { min-height:44px; font-size:16px; } .nst { display:block; padding:4px 0; }
-  .wp.ngm { width:32px; height:32px; border:0; background:none; box-shadow:none; } .wp.ngm svg { display:block; filter:drop-shadow(0 1px 3px rgba(0,0,0,.5)); } .wp.ngm b { position:absolute; top:-6px; right:-6px; min-width:17px; height:17px; border-radius:9px; background:#fff; color:#13201a; font:700 11px/17px Rando, system-ui, sans-serif; box-shadow:0 1px 3px rgba(0,0,0,.45); }
+  .wp.ngm { width:32px; height:32px; border:0; background:none; box-shadow:none; } .wp.ngm svg { display:block; filter:drop-shadow(0 1px 3px rgba(0,0,0,.5)); } .wp.ngm b { position:absolute; top:-6px; right:-6px; min-width:17px; height:17px; border-radius:9px; background:#fff; color:#fff; border:1.5px solid #fff; box-sizing:content-box; font:700 11px/17px Rando, system-ui, sans-serif; box-shadow:0 1px 3px rgba(0,0,0,.45); }
   .ngm .pic { width:32px; height:32px; } .ngt .pic { width:38px; height:38px; } .kinds .pic { width:30px; height:30px; } .stage > .pic { width:32px; height:32px; }
-  .wp.stn { border-color:#fff; color:#fff; }
-  .stage .nty { margin-right:4px; } .stage > svg { flex:none; } .stg h4 { margin:14px 0 0; font-size:14px; font-weight:650; } .stg h4:first-child { margin-top:4px; } .stage i { flex:none; width:10px; align-self:stretch; border-radius:5px; }
+  .stage .nty { margin-right:4px; } .stage > svg { flex:none; } .stage i { flex:none; width:10px; align-self:stretch; border-radius:5px; }
   .bub .btn.cutb { display:block; width:100%; margin-top:8px; }
   /* Création d'itinéraire */
   .finding #tabs, .finding #prof, .finding #legend, .finding #zoneBar { visibility:hidden; }
@@ -797,7 +798,6 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
 <div id="trek" hidden role="region" aria-labelledby="trekTitle">
   <div class="fh"><b id="trekTitle"></b><button id="trekX" aria-label="Quitter la découpe">×</button></div>
   <div id="trekMsg" role="status"></div>
-  <div class="seg" id="trekTabs" role="group" aria-label="Afficher"><button data-v="steps">Étapes</button><button data-v="nights">Nuits</button></div>
   <div class="chart" id="trekChart"></div>
   <div id="trekBody"></div>
   <div class="acts"><button class="btn ghost" id="trekAlt"></button><button class="btn" id="trekGo"></button></div>
@@ -2614,10 +2614,15 @@ function stages(t) {
   });
 }
 const stageFacts = e => `${fmtDist(e.dist)} · +${fmtN(Math.round(e.up))} / −${fmtN(Math.round(e.down))} m · ≈ ${fmtTime(e.dist, e.up)}`;
+// Le bloc d'une étape : la nuit n est dans l'étape n ; la dernière finit à l'arrivée. live : dans le volet de découpe, où l'on peut toucher
+function dayCard(e, i, live) {
+  const c = e.night && { ...e.night, d: e.b }, tag = live ? 'button' : 'div', facts = c && (live ? nightFacts(trek.cuts[i], !c.name) : [c.name && `km ${fmtN(e.b / 1000, 1)}`, c.off > 60 && `à ${fmtDist(c.off)} du tracé`, esc(c.note)].filter(Boolean).join(' · '));
+  return `<div class="day1${live && trek.sel === i ? ' sel' : ''}" style="--c:${stageColor(i)}"><${tag} class="tst"${live ? ` data-k="stage" data-v="${i}" data-f="e${i}" aria-pressed="${trek.sel === i}"` : ''}><i style="background:${stageColor(i)}">${i + 1}</i><span><b>Étape ${i + 1}</b> · ≈ ${fmtTime(e.dist, e.up)}<small>${fmtDist(e.dist)} · +${fmtN(Math.round(e.up))} / −${fmtN(Math.round(e.down))} m</small></span></${tag}>` +
+    (c ? `<${tag} class="ngt"${live ? ` data-k="open" data-v="${i}" data-f="n${i}" aria-label="Nuit ${i + 1}, ${esc(nightName(c))}, modifier"` : ''}>${poiSvg(c.k || 'none', 36)}<span>${nightTag(c.k)} <b>${esc(nightAt(c))}</b>${facts ? `<small>${facts}</small>` : ''}</span>${live ? '<em aria-hidden="true">›</em>' : ''}</${tag}>` : '<span class="fin">Arrivée</span>') + '</div>';
+}
 function drawStages(t) {
   const box = $('trkDetail').querySelector('.stg'); if (!box) return; const list = stages(t), nights = list.filter(e => e.night);
-  box.innerHTML = (nights.length ? `<h4>Étapes</h4>${list.map((e, i) => `<div class="stage"><i style="background:${stageColor(i)}"></i><span><b>Étape ${i + 1}</b><small>${stageFacts(e)}</small></span></div>`).join('')}
-    <h4>Nuits</h4>${nights.map((e, i) => `<div class="stage">${poiSvg(e.night.k || 'none', 32)}<span>${nightTag(e.night.k)} <b>${esc(nightAt({ ...e.night, d: e.b }))}</b><small>${[`Nuit ${i + 1}`, e.night.name && `km ${fmtN(e.b / 1000, 1)}`, esc(e.night.note)].filter(Boolean).join(' · ')}</small></span></div>`).join('')}`
+  box.innerHTML = (nights.length ? list.map((e, i) => dayCard(e, i, false)).join('')
     : '<div class="muted">Pour un trek de plusieurs jours : l\'appli propose des étapes et un endroit où dormir, et tu ajustes sur la carte.</div>') + `<button class="btn big cut">${nights.length ? 'Modifier les étapes et les nuits' : 'Découper en étapes'}</button>`;
   box.querySelector('.cut').onclick = () => startTrek(t); box.querySelector('.cut').disabled = geom(t).total < 1000;
 }
@@ -2975,7 +2980,7 @@ const poiState = new Map();        // identifiant du tracé -> 'loading' | 'erro
 let poiOff = [];                   // catégories masquées
 try { poiOff = JSON.parse(localStorage.getItem('poi-masques')) || []; } catch (e) {}
 const ptsOf = t => [...(t.wpts || []), ...(t.pois || [])];
-const allPois = () => { const m = new Map(); [...areaPois, ...(find?.poiOn && find.pois || [])].forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (onMapNow(t)) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind) && !(trek && (p.kind !== 'water' || trek.view === 'list' && trek.tab === 'steps'))); };
+const allPois = () => { const m = new Map(); [...areaPois, ...(find?.poiOn && find.pois || [])].forEach(p => m.set(p.id, p)); tracks.forEach(t => { if (onMapNow(t)) ptsOf(t).forEach(p => m.set(p.id, p)); }); return [...m.values()].filter(p => !poiOff.includes(p.kind) && !(trek && p.kind !== 'water')); };
 
 function addPoiLayer() {
   map.addSource('pois', { type: 'geojson', attribution: ATTR_OSM, data: { type: 'FeatureCollection', features: [] } });
@@ -4117,7 +4122,7 @@ async function propose() {
       if (alt) cuts[i] = placeCut(alt.p, alt.d); else Object.assign(cuts[i], { d: s.d, flat: s.flat }); }
   })(), 10000);
   if (!on()) return;
-  T.busy = ''; T.warn = ''; T.cuts = cuts.map(c => ({ note: '', ...c })); T.view = 'list'; T.tab = 'steps'; T.open = T.sel = null; drawTrek(); $('trekBody').scrollTop = 0; frameLine(t.coords);
+  T.busy = ''; T.warn = ''; T.cuts = cuts.map(c => ({ note: '', ...c })); T.view = 'list'; T.open = T.sel = null; drawTrek(); $('trekBody').scrollTop = 0; frameLine(t.coords);
 }
 
 /* Le volet et la carte */
@@ -4133,15 +4138,8 @@ function drawTrekMap() {
       m.on('drag', () => { const p = m.getLngLat(), k = T.marks.indexOf(m); slideCut(k, nearestIn(t, [p.lng, p.lat], ...cutRoom(k), T.cuts[k].d)); });
       m.on('dragend', () => { m.moved = Date.now(); dropCut(T.marks.indexOf(m)); });
     }
-    m.setLngLat(coordAt(t, c.d)); const el = m.getElement(); const look = c.k + i; if (m.look !== look) { m.look = look; el.innerHTML = `${poiSvg(c.k || 'none', 32)}<b>${i + 1}</b>`; } el.setAttribute('aria-label', `Nuit ${i + 1}, ${nightName(c)}`); el.style.opacity = T.open == null || T.open === i ? '' : .45;
+    m.setLngLat(coordAt(t, c.d)); const el = m.getElement(); const look = c.k + i; if (m.look !== look) { m.look = look; el.innerHTML = `${poiSvg(c.k || 'none', 32)}<b style="background:${stageColor(i)}">${i + 1}</b>`; } el.setAttribute('aria-label', `Nuit ${i + 1}, ${nightName(c)}`); el.style.opacity = T.open == null || T.open === i ? '' : .45;
   });
-  // Onglet Étapes : le numéro de chaque étape au milieu de sa ligne ; onglet Nuits : les autres hébergements, en petit
-  const parts = T.view === 'list' && T.tab === 'steps' ? stageParts(t) : []; T.nums.splice(parts.length).forEach(m => m.remove());
-  parts.forEach(([a, b, color], i) => {
-    if (!T.nums[i]) { const el = document.createElement('div'); el.className = 'wp num stn'; el.textContent = i + 1; el.setAttribute('aria-hidden', 'true'); T.nums[i] = new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(coordAt(t, (a + b) / 2)).addTo(map); }
-    T.nums[i].setLngLat(coordAt(t, (a + b) / 2)).getElement().style.background = color;
-  });
-  const beds = T.view === 'list' && T.tab === 'steps' ? 'none' : 'visible'; if (map.getLayer('trek-sleep') && map.getLayoutProperty('trek-sleep', 'visibility') !== beds) { map.setLayoutProperty('trek-sleep', 'visibility', beds); renderPois(); }
 }
 function drawTrekChart() { const el = $('trekChart'); if (!el.hidden && el.clientWidth) el.innerHTML = trek.t.eles ? chartSvg(trek.t, el.clientWidth, el.clientHeight, []).replace('</svg>', trek.cuts.map(c => nightDot(el, c)).join('') + '</svg>') : ''; }
 function nightDot(el, c) {
@@ -4182,8 +4180,8 @@ function addCut(d, p) {
   openNight(i);
 }
 // Une nuit s'ouvre seule dans le volet, et la carte s'approche d'elle
-function openNight(i, near = true) { const T = trek; T.view = 'list'; T.tab = 'nights'; T.open = i; T.sel = null; T.warn = ''; drawTrek(); $('trekBody').scrollTop = 0; if (near) map.easeTo({ center: coordAt(T.t, T.cuts[i].d), zoom: Math.max(map.getZoom(), 12.5), duration: 700 }); }
-function closeNight() { const T = trek; T.open = null; drawTrek(); $('trekBody').scrollTop = 0; frameLine(T.t.coords); }
+function openNight(i, near = true) { const T = trek; T.view = 'list'; T.open = i; T.sel = null; T.warn = ''; drawTrek(); $('trekBody').scrollTop = 0; if (near) map.easeTo({ center: coordAt(T.t, T.cuts[i].d), zoom: Math.max(map.getZoom(), 12.5), duration: 700 }); }
+function closeNight() { const T = trek, i = T.open; T.open = null; drawTrek(); $('trekBody').children[Math.min(i, T.cuts.length)]?.scrollIntoView({ block: 'nearest' }); frameLine(T.t.coords); }
 function trekTap(e) {
   const T = trek, at = e.originalEvent?.target, el = at?.closest?.('.wp'); if (at?.closest?.('.maplibregl-popup') || T.busy) return;
   if (el) { const i = T.marks.findIndex(m => m.getElement() === el); if (i >= 0 && Date.now() - (T.marks[i].moved || 0) > 400) openNight(i); return; }
@@ -4210,19 +4208,18 @@ const trekSig = () => JSON.stringify(trek.cuts.map(c => [Math.round(c.d), c.k, c
 function drawTrek() {
   const T = trek; if (!T || T.drag) return; const { t } = T, box = $('trekBody'), form = T.view === 'form', top = box.scrollTop, had = box.contains(document.activeElement) && document.activeElement.dataset.f, seg = (k, list, cur, name) => `<div class="seg" role="group" aria-label="${name}">${list.map(([v, l]) => `<button data-k="${k}" data-v="${v}" data-f="${k}${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
   const list = stages(t), long = list.reduce((m, e, i) => legMs(t, e.a, e.b) > legMs(t, list[m].a, list[m].b) ? i : m, 0);
-  const one = !form && T.open != null && T.cuts[T.open], tabs = !form && !one; $('trekTabs').hidden = !tabs; $('trekTabs').querySelectorAll('button').forEach(b => { const on = b.dataset.v === T.tab; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); b.textContent = b.dataset.v === 'steps' ? `Étapes (${list.length})` : `Nuits (${T.cuts.length})`; });
+  const one = !form && T.open != null && T.cuts[T.open], tabs = !form && !one;
   drawTrekMap(); $('trekChart').hidden = !tabs;
-  $('trekTitle').textContent = form ? 'Découper en étapes' : one ? `Nuit ${T.open + 1}` : t.name; $('trekX').setAttribute('aria-label', one ? 'Revenir aux nuits' : 'Quitter la découpe');
+  $('trekTitle').textContent = form ? 'Découper en étapes' : one ? `Nuit de l'étape ${T.open + 1}` : `${list.length} étape${list.length > 1 ? 's' : ''}`; $('trekX').setAttribute('aria-label', one ? 'Revenir aux étapes' : 'Quitter la découpe');
   $('trekMsg').className = T.warn && !T.busy ? 'warn' : '';
-  $('trekMsg').textContent = T.busy || T.warn || (form ? `${fmtDist(t.dist)}, +${fmtN(Math.round(t.up))} m, ≈ ${fmtTime(t.dist, t.up)} de marche` : one ? '' : !T.cuts.length ? 'Touche le tracé pour ajouter une nuit.' : T.tab === 'steps' ? `La plus longue : étape ${long + 1}, ≈ ${fmtTime(list[long].dist, list[long].up)}.` : T.moved ? '' : 'Glisse une nuit sur la carte ou le profil pour la déplacer.');
+  $('trekMsg').textContent = T.busy || T.warn || (form ? `${fmtDist(t.dist)}, +${fmtN(Math.round(t.up))} m, ≈ ${fmtTime(t.dist, t.up)} de marche` : one ? '' : !T.cuts.length ? 'Touche le tracé pour ajouter une nuit.' : `La plus longue : étape ${long + 1}, ≈ ${fmtTime(list[long].dist, list[long].up)}.${T.moved ? '' : ' Glisse une nuit pour la déplacer.'}`);
   if (form) {
     const days = trekPref.by === 'days', v = days ? T.days : trekPref.hours;
     box.innerHTML = seg('by', [['days', 'Nombre de jours'], ['hours', 'Marche par jour']], trekPref.by, 'Découper selon') +
       `<div class="stp"><button data-k="step" data-v="-1" data-f="s-" aria-label="Moins"${v <= (days ? 2 : 3) ? ' disabled' : ''}>−</button><output>${days ? `${v} jours` : `${Math.floor(v)} h${v % 1 ? ' 30' : ''} environ`}</output><button data-k="step" data-v="1" data-f="s+" aria-label="Plus"${v >= (days ? T.max : 10) ? ' disabled' : ''}>+</button></div>` +
       `<span class="q">Où dormir</span>${seg('night', [['hut', 'Refuge'], ['biv', 'Bivouac'], ['both', 'Les deux']], trekPref.night, 'Où dormir')}<p class="muted" style="margin:8px 0 0">${{ hut: 'Refuges et gîtes. Les journées peuvent être inégales.', biv: 'Endroits assez plats, si possible près d\'une source, ou campings.', both: 'Un refuge, un gîte ou un camping s\'il tombe au bon moment, sinon un bivouac.' }[trekPref.night]}</p>`;
   } else if (one) box.innerHTML = nightForm(one, T.open, list);
-  else if (T.tab === 'steps') box.innerHTML = list.map((e, i) => `<button class="tst" data-k="stage" data-v="${i}" data-f="e${i}" aria-pressed="${T.sel === i}"><i style="background:${stageColor(i)}">${i + 1}</i><span>≈ ${fmtTime(e.dist, e.up)} · ${fmtDist(e.dist)}<small>+${fmtN(Math.round(e.up))} / −${fmtN(Math.round(e.down))} m</small></span></button>`).join('');
-  else box.innerHTML = (T.cuts.length ? T.cuts.map((c, i) => `<button class="ngt" data-k="open" data-v="${i}" data-f="n${i}">${poiSvg(c.k || 'none', 36)}<span>${nightTag(c.k)}<span class="nn">Nuit ${i + 1}</span><b>${esc(nightAt(c))}</b><small>${nightFacts(c, !c.name)}</small></span><em aria-hidden="true">›</em></button>`).join('') : '') + (T.cuts.length > 1 ? '<button class="link" data-k="none" style="min-height:44px">Retirer toutes les nuits</button>' : '');
+  else box.innerHTML = list.map((e, i) => dayCard(e, i, true)).join('') + (T.cuts.length > 1 ? '<button class="link" data-k="none" style="min-height:44px">Retirer toutes les nuits</button>' : '');
   box.scrollTop = top; if (had) [...box.querySelectorAll('[data-f]')].find(b => b.dataset.f === had && !b.disabled)?.focus({ preventScroll: true });
   box.classList.toggle('list', !form); box.inert = !!T.busy; $('trekAlt').textContent = one ? 'Retirer cette nuit' : form ? T.cuts.length ? 'Retour' : 'Placer moi-même' : T.cuts.length ? 'Refaire la proposition' : 'Proposer des étapes'; $('trekGo').textContent = one ? 'OK' : form ? 'Proposer' : 'Enregistrer'; $('trekGo').disabled = $('trekAlt').disabled = !!T.busy;
   drawTrekChart(); trekInset();
@@ -4267,7 +4264,7 @@ async function startTrek(t) {
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
   const nights = nightsOf(t), cuts = (t.stops || []).map((d, i) => ({ ...nights[i], d })), max = clamp(Math.floor(geom(t).total / 500), 2, 30);
-  const T = trek = { t, cuts, marks: [], ends: [], places: [], view: cuts.length ? 'list' : 'form', tab: 'steps', sel: null, nums: [], open: null, drag: false, held: null, busy: '', warn: '', off: false, max, days: clamp(cuts.length ? cuts.length + 1 : Math.ceil(walkMs(t.dist, t.up) / (trekPref.hours * HOUR) - 0.1), 2, max) };
+  const T = trek = { t, cuts, marks: [], ends: [], places: [], view: cuts.length ? 'list' : 'form', sel: null, open: null, drag: false, held: null, busy: '', warn: '', off: false, max, days: clamp(cuts.length ? cuts.length + 1 : Math.ceil(walkMs(t.dist, t.up) / (trekPref.hours * HOUR) - 0.1), 2, max) };
   T.was = trekSig(); document.body.classList.add('joining'); $('trek').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
   map.addSource('trek-sleep', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATTR_OSM });
   Object.keys(SLEEP).filter(k => !map.hasImage('poi-' + k)).forEach(k => { const img = new Image(52, 52); img.onload = () => { if (!map.hasImage('poi-' + k)) map.addImage('poi-' + k, img, { pixelRatio: 2 }); }; img.src = 'data:image/svg+xml,' + encodeURIComponent(poiSvg(k, 52)); });
@@ -4284,7 +4281,7 @@ function trekInset() {
   if (map.isEasing()) map.once('moveend', trekInset); else map.setPadding({ top: 0, left: 0, right: 0, bottom: b });
 }
 function stopTrek() {
-  const T = trek; if (!T) return; trek = null; bubble?.remove(); [...T.marks, ...T.ends, ...T.nums].forEach(m => m.remove()); map.removeLayer('trek-sleep'); map.removeSource('trek-sleep');
+  const T = trek; if (!T) return; trek = null; bubble?.remove(); [...T.marks, ...T.ends].forEach(m => m.remove()); map.removeLayer('trek-sleep'); map.removeSource('trek-sleep');
   document.body.classList.remove('joining'); $('trek').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
   redrawLine(T.t); showLines(); map.setPadding(sheetPad()); openDetail('track', T.t.id); $('trkDetail').querySelector('.stg')?.scrollIntoView({ block: 'center' });
 }
@@ -4295,7 +4292,6 @@ $('trekX').onclick = () => {
   if (trekSig() !== T.was && Date.now() - trekQuit > 4000) { trekQuit = Date.now(); $('trekMsg').className = 'warn'; $('trekMsg').textContent = 'Touche encore la croix pour abandonner tes modifications.'; return; }
   trekQuit = 0; stopTrek();
 };
-$('trekTabs').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v || !trek) return; const back = trek.sel != null; trek.tab = v; trek.sel = null; drawTrek(); $('trekBody').scrollTop = 0; if (back) frameLine(trek.t.coords); };
 $('trekAlt').onclick = () => { const T = trek; T.warn = ''; if (T.view === 'list' && T.open != null) { T.cuts.splice(T.open, 1); closeNight(); return; } T.sel = null; T.open = null; T.view = T.view === 'form' ? 'list' : 'form'; drawTrek(); $('trekBody').scrollTop = 0; };
 $('trekGo').onclick = () => {
   const T = trek, { t } = T; if (T.view === 'form') { propose(); return; } if (T.open != null) { closeNight(); return; }
