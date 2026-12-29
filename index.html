@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-pLj9EzNrGK5NSt31pgK3wBNu9WuYpEsmhdSQej4trTQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-4wFWyoUvvnqw3kwrR45wPZKkSQOfeMN14K1pWZFLeCY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -2040,7 +2040,7 @@ function gpxText(t) {
 async function saveBackup() {
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log, via, osm }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, via, osm, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, log, via, osm, turn }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, log, via, osm, turn, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
   if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
 }
 // Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
@@ -2058,6 +2058,7 @@ async function restoreBackup(file) {
     t.wpts = placeWpts((Array.isArray(r.wpts) ? r.wpts : []).filter(w => w && isPt(w.c)).map(w => ({ c: w.c, name: String(w.name || 'Repère'), note: String(w.note || ''), ele: Number.isFinite(w.ele) ? w.ele : null })), t);
     if (Array.isArray(r.stops)) t.stops = r.stops.filter(d => Number.isFinite(d) && d > 0 && d < geom(t).total).sort((a, b) => a - b);
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
+    if (turnOf(r)) t.turn = r.turn;
     if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
     if (Number.isInteger(r.osm?.id) || typeof r.osm?.id === 'string') {
       t.osm = { id: r.osm.id, by: String(r.osm.by || ''), hole: num(r.osm.hole) }; if (Number.isInteger(r.osm.twin)) t.osm.twin = r.osm.twin;
@@ -2172,7 +2173,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2331,7 +2332,7 @@ function drawTrackDetail() {
     <div class="sec"><label class="t">Carnet</label><div class="seg log"><button data-v="">Aucun</button><button data-v="todo">À faire</button><button data-v="done">Faite</button></div>
       <div class="row day0"><label for="logDay" class="muted">Date</label><input type="date" id="logDay"></div><textarea id="logNote" placeholder="Mes notes sur cette rando" aria-label="Notes"></textarea></div>
     <div class="sec">${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}<button class="btn ghost big gpx">Partager en GPX</button></div>
-    <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button></div>
+    <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button>${turnOf(t) ? '<button class="btn ghost big oneway">Garder l\'aller simple</button>' : canReturn(t) ? '<button class="btn ghost big oneway">Ajouter le retour</button>' : ''}</div>
     <div class="sec"><label class="t">Couleur</label><div class="swatches"></div></div>
     <div class="sec"><button class="btn del big"></button></div>`;
   const q = c => box.querySelector(c);
@@ -2348,6 +2349,10 @@ function drawTrackDetail() {
   q('.rev').onclick = () => {
     reverseTrack(t); d.at = null; drawTrackDetail(); $('page').scrollTop = 0;
     toast('Sens inversé : profil, étapes et suivi partent maintenant de l\'autre bout.', 4000);
+  };
+  if (q('.oneway')) q('.oneway').onclick = () => {
+    const both = !turnOf(t); setReturn(t, both); d.at = null; drawTrackDetail(); $('page').scrollTop = 0;
+    toast(both ? 'Retour ajouté : le tracé revient au départ par le même chemin.' : 'Aller simple gardé : le tracé s\'arrête au bout.', 4000);
   };
   drawPrep(); drawStages(t); drawLog(t); drawPhotos(t); drawWalk(t);
   if (t.via) q('.edit').onclick = () => startDraw(t);
@@ -2457,8 +2462,33 @@ async function prepareTrip(t) {
   toast(ready ? `« ${t.name} » est prêt pour le hors-ligne.` : 'La préparation est incomplète : la fiche du tracé montre ce qui manque.');
 }
 
+/* Aller-retour : t.turn est le rang du point de demi-tour. Il n'est cru que si le retour repasse exactement par l'aller. */
+const backTo = l => [...l, ...[...l].reverse().slice(1)];
+function turnOf(t) {
+  const k = t.turn, c = t.coords, n = c.length - 1;
+  return Number.isInteger(k) && k > 0 && n === 2 * k && c.slice(0, k).every((p, i) => p[0] === c[n - i][0] && p[1] === c[n - i][1]) ? k : 0;
+}
+const canReturn = t => !t.via && t.coords.length > 1 && haversine(t.coords[0], t.coords[t.coords.length - 1]) > 200;
+// Garde l'aller seul, ou ajoute le retour par le même chemin
+function setReturn(t, both, quiet) {
+  const k = turnOf(t); if (both ? k || !canReturn(t) : !k) return;
+  if (follow && follow.t === t) stopFollow();
+  if (both) {
+    t.turn = t.coords.length - 1; t.coords = backTo(t.coords); t.dist *= 2; t.up = t.down = t.up + t.down; if (t.eles) t.eles = backTo(t.eles);
+  } else {
+    delete t.turn; t.coords = t.coords.slice(0, k + 1); t.dist /= 2;
+    if (t.eles) { t.eles = t.eles.slice(0, k + 1); const c = climb(t.eles); t.up = c.up; t.down = c.down; } else t.fix = true;
+  }
+  geomCache.delete(t); delete t.stops; delete t.meteo;
+  t.wpts = placeWpts((t.wpts || []).map(w => ({ c: w.c, name: w.name, note: w.note, ele: w.ele })), t);
+  delete t.pois; delete t.poisSrc; poiState.delete(t.id); if (quiet) return; loadPois(t);
+  if (prof && prof.t === t) { prof.at = null; drawProfile(); }
+  redrawLine(t); renderTracks(); saveTracks();
+}
+
 /* Inverser le sens : tout ce qui est repéré par sa distance au départ est retourné aussi */
 function reverseTrack(t) {
+  if (turnOf(t)) { setReturn(t, false, true); reverseTrack(t); setReturn(t, true); return; }        // aller-retour : il part de l'autre bout
   if (follow && follow.t === t) stopFollow();
   const total = geom(t).total, flip = p => { p.at = p.at.map(d => Math.round(total - d)).sort((a, b) => a - b); };
   t.coords = [...t.coords].reverse(); if (t.eles) t.eles = [...t.eles].reverse();
@@ -3596,7 +3626,7 @@ async function savePlan() {
   } else {
     Object.assign(t, facts); if (!p.eles) t.fix = true; geomCache.delete(t);
     t.wpts = placeWpts((t.wpts || []).map(w => ({ c: w.c, name: w.name, note: w.note, ele: w.ele })), t);
-    delete t.pois; delete t.poisSrc; delete t.stops; delete t.meteo; poiState.delete(t.id); dropShots(t.id); redrawLine(t);
+    delete t.turn; delete t.pois; delete t.poisSrc; delete t.stops; delete t.meteo; poiState.delete(t.id); dropShots(t.id); redrawLine(t);
   }
   stopDraw(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
   toast(d.t ? 'Itinéraire modifié.' : 'Itinéraire enregistré. Touche « Renommer » pour lui donner un nom.', 4000);
@@ -4412,7 +4442,7 @@ const hikeQuery = ([w, s, e, n]) => `[out:json][timeout:50];relation["route"~"^(
 const hikeName = h => h.name || `Sentier balisé de ${fmtDist(hikeDist(h))}`;
 // Un tracé qui revient sur ses pas est un aller-retour : au moins 80 % du début se retrouve à moins de 30 m de la fin
 // Un tracé qui s'arrête ailleurs qu'au départ se compte avec son retour par le même chemin, sauf choix contraire dans la fiche (h.single)
-const thereBack = h => !h.loop && !h.single, hikeDist = h => thereBack(h) ? 2 * h.dist : h.dist, backTo = l => [...l, ...[...l].reverse().slice(1)];
+const thereBack = h => !h.loop && !h.single, hikeDist = h => thereBack(h) ? 2 * h.dist : h.dist;
 function hikeKind(h) {
   if (!h.loop) return h.single ? 'aller simple' : 'aller-retour'; if (h.way) return h.way;
   const c = h.coords, kx = 111320 * Math.cos(c[0][1] * Math.PI / 180), ky = 111320; let half = 0, cut = 1, all = 0, ok = 0;
@@ -4656,7 +4686,7 @@ async function pickHike(h) {
 function addHike(h) {
   const both = thereBack(h), way = l => both && l ? backTo(l) : l, up = h.up || 0, down = h.down || 0;
   const n = trackSeq++, t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: hikeName(h), visible: true, date: Date.now(), wpts: [],
-    coords: way(h.line || h.coords), eles: way(h.eles) || null, dist: hikeDist(h), up: both ? up + down : up, down: both ? up + down : down, bbox: h.bbox, osm: { id: h.osm, by: h.by, hole: h.hole, ...(h.twin && { twin: h.twin }), ...(h.info && { info: h.info }) } };
+    coords: way(h.line || h.coords), eles: way(h.eles) || null, dist: hikeDist(h), up: both ? up + down : up, down: both ? up + down : down, bbox: h.bbox, ...(both && { turn: (h.line || h.coords).length - 1 }), osm: { id: h.osm, by: h.by, hole: h.hole, ...(h.twin && { twin: h.twin }), ...(h.info && { info: h.info }) } };
   if (!t.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
   addTrackLayers(t); tracks.unshift(t); stopFind(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
   toast('Randonnée ajoutée à tes tracés.', 4000);
