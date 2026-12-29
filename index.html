@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-l+P/tWXVPfKN4hHXJDufJ4qm1PprD7w/f7dcGCqLNFw='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-74IbRbB7wRYkb9aqrx85obW5b08q1tBHnxp5qi/vrWg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -418,6 +418,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   /* Découpe en étapes */
   #trek { position:absolute; left:12px; right:12px; bottom:var(--tabgap); max-width:560px; margin:0 auto; z-index:4; padding:8px 14px 14px 16px; background:var(--glass); border-radius:26px; box-shadow:var(--float); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
   #trek[hidden], #trek [hidden] { display:none; } #trek .fh { display:flex; align-items:center; gap:8px; } #trek .fh b { flex:1; font-size:19px; font-weight:650; } #trek .fh button { width:44px; height:44px; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; margin-right:-6px; }
+  #trekTop { touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; } #trekTop.fix { touch-action:auto; cursor:default; } #trek #trekGrip:not([hidden]) { display:block; width:100%; height:20px; margin:-4px 0 0; padding:0; border:0; background:none; cursor:pointer; } #trekGrip::before { content:''; display:block; width:40px; height:5px; border-radius:3px; margin:0 auto; background:var(--muted); opacity:.5; }
+  #trek.small .acts, #trek.small:not(.sliding) #trekBody, #trek.small:not(.held) #trekMsg { display:none; }
+  #trek.tall:not(.sliding) { top:var(--findtop, 80px); display:flex; flex-direction:column; } #trek.tall:not(.sliding) > * { flex:none; } #trek.tall:not(.sliding) > #trekBody { flex:1; min-height:0; max-height:none; }
   #trekMsg { font-size:13px; color:var(--muted); margin:4px 0; } #trekMsg:empty { display:none; } #trekMsg.warn { color:var(--amber); } #trekChart { height:92px; margin:4px 0 0; touch-action:none; }
   #trekBody { max-height:34vh; } #trekBody.list { max-height:clamp(132px, 100vh - 640px, 34vh); } #trekBody { overflow:auto; overscroll-behavior:contain; } #trek .acts { display:flex; gap:8px; margin-top:10px; } #trek .acts .btn { flex:1; padding:12px 8px; }
   #trekBody .q { display:block; margin:12px 0 6px; font-size:13px; font-weight:650; color:var(--muted); } #trekBody .seg button { min-height:42px; }
@@ -796,7 +799,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   <div class="acts"><button class="btn ghost" id="joinAdd"></button><button class="btn" id="joinSave">Enregistrer</button></div>
 </div>
 <div id="trek" hidden role="region" aria-labelledby="trekTitle">
-  <div class="fh"><b id="trekTitle"></b><button id="trekX" aria-label="Quitter la découpe">×</button></div>
+  <div id="trekTop"><button id="trekGrip"></button><div class="fh"><b id="trekTitle"></b><button id="trekX" aria-label="Quitter la découpe">×</button></div></div>
   <div id="trekMsg" role="status"></div>
   <div class="chart" id="trekChart"></div>
   <div id="trekBody"></div>
@@ -4163,7 +4166,7 @@ function slideCut(i, d) {
   const T = trek, [lo, hi] = cutRoom(i); if (hi < lo) return; T.cuts[i].d = clamp(d, lo, hi); T.marks[i]?.setLngLat(coordAt(T.t, T.cuts[i].d));
   if (!trekFrame) trekFrame = requestAnimationFrame(() => {
     trekFrame = 0; if (trek !== T || !T.cuts[i]) return; drawTrekMap(); drawTrekChart(); const l = stages(T.t);
-    $('trekMsg').className = ''; $('trekMsg').textContent = `Nuit ${i + 1} au km ${fmtN(T.cuts[i].d / 1000, 1)} : étape ${i + 1} ≈ ${fmtTime(l[i].dist, l[i].up)}, étape ${i + 2} ≈ ${fmtTime(l[i + 1].dist, l[i + 1].up)}`;
+    $('trek').classList.add('held'); $('trekMsg').className = ''; $('trekMsg').textContent = `Nuit ${i + 1} au km ${fmtN(T.cuts[i].d / 1000, 1)} : étape ${i + 1} ≈ ${fmtTime(l[i].dist, l[i].up)}, étape ${i + 2} ≈ ${fmtTime(l[i + 1].dist, l[i + 1].up)}`;
   });
 }
 // La nuit suit la coupure : un hébergement tout proche est repris, sinon l'ancien nom ne vaut plus. La note reste.
@@ -4180,7 +4183,7 @@ function addCut(d, p) {
   openNight(i);
 }
 // Une nuit s'ouvre seule dans le volet, et la carte s'approche d'elle
-function openNight(i, near = true) { const T = trek; T.view = 'list'; T.open = i; T.sel = null; T.warn = ''; drawTrek(); $('trekBody').scrollTop = 0; if (near) map.easeTo({ center: coordAt(T.t, T.cuts[i].d), zoom: Math.max(map.getZoom(), 12.5), duration: 700 }); }
+function openNight(i, near = true) { const T = trek; T.view = 'list'; T.open = i; T.size = T.size || 1; T.sel = null; T.warn = ''; drawTrek(); $('trekBody').scrollTop = 0; if (near) map.easeTo({ center: coordAt(T.t, T.cuts[i].d), zoom: Math.max(map.getZoom(), 12.5), duration: 700 }); }
 function closeNight() { const T = trek, i = T.open; T.open = null; drawTrek(); $('trekBody').children[Math.min(i, T.cuts.length)]?.scrollIntoView({ block: 'nearest' }); frameLine(T.t.coords); }
 function trekTap(e) {
   const T = trek, at = e.originalEvent?.target, el = at?.closest?.('.wp'); if (at?.closest?.('.maplibregl-popup') || T.busy) return;
@@ -4209,6 +4212,8 @@ function drawTrek() {
   const T = trek; if (!T || T.drag) return; const { t } = T, box = $('trekBody'), form = T.view === 'form', top = box.scrollTop, had = box.contains(document.activeElement) && document.activeElement.dataset.f, seg = (k, list, cur, name) => `<div class="seg" role="group" aria-label="${name}">${list.map(([v, l]) => `<button data-k="${k}" data-v="${v}" data-f="${k}${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
   const list = stages(t), long = list.reduce((m, e, i) => legMs(t, e.a, e.b) > legMs(t, list[m].a, list[m].b) ? i : m, 0);
   const one = !form && T.open != null && T.cuts[T.open], tabs = !form && !one;
+  if (form) T.size = 1; const pan = $('trek'); pan.classList.toggle('small', !T.size); pan.classList.toggle('tall', T.size === 2); pan.classList.remove('held'); pan.style.setProperty('--findtop', findTopGap() + 'px');
+  $('trekGrip').hidden = form; $('trekTop').classList.toggle('fix', form); $('trekGrip').setAttribute('aria-label', `Hauteur du volet : ${['basse', 'standard', 'haute'][T.size]}. Changer`);
   drawTrekMap(); $('trekChart').hidden = !tabs;
   $('trekTitle').textContent = form ? 'Découper en étapes' : one ? `Nuit de l'étape ${T.open + 1}` : `${list.length} étape${list.length > 1 ? 's' : ''}`; $('trekX').setAttribute('aria-label', one ? 'Revenir aux étapes' : 'Quitter la découpe');
   $('trekMsg').className = T.warn && !T.busy ? 'warn' : '';
@@ -4243,7 +4248,7 @@ $('trekBody').onclick = e => {
   if (k === 'by' || k === 'night') { trekPref[k] = v; keep(); }
   else if (k === 'step') { if (trekPref.by === 'days') T.days = clamp(T.days + +v, 2, T.max); else { trekPref.hours = clamp(trekPref.hours + v / 2, 3, 10); keep(); } }
   else if (k === 'open') { openNight(+v); return; }
-  else if (k === 'stage') { T.sel = T.sel === +v ? null : +v; const e = stages(T.t)[v]; drawTrek(); frameLine(T.sel == null ? T.t.coords : cutLine(T.t, e.a, e.b).coords); return; }
+  else if (k === 'stage') { T.sel = T.sel === +v ? null : +v; T.size = 1; const e = stages(T.t)[v]; drawTrek(); frameLine(T.sel == null ? T.t.coords : cutLine(T.t, e.a, e.b).coords); return; }
   else if (k === 'kind') { if (c.k !== v) { c.k = v; c.name = ''; c.off = 0; delete c.flat; askFlat(c); } }
   else if (k === 'near') { const x = T.near[v]; moveCut(T.open, x.d, x.p); return; }
   else if (k === 'none') { T.cuts = []; T.open = null; }
@@ -4264,7 +4269,7 @@ async function startTrek(t) {
   if (currentTab !== 'map') showTab('map');
   showLayers(false); clearResults(); bubble?.remove(); if (prof) closeProfile();
   const nights = nightsOf(t), cuts = (t.stops || []).map((d, i) => ({ ...nights[i], d })), max = clamp(Math.floor(geom(t).total / 500), 2, 30);
-  const T = trek = { t, cuts, marks: [], ends: [], places: [], view: cuts.length ? 'list' : 'form', sel: null, open: null, drag: false, held: null, busy: '', warn: '', off: false, max, days: clamp(cuts.length ? cuts.length + 1 : Math.ceil(walkMs(t.dist, t.up) / (trekPref.hours * HOUR) - 0.1), 2, max) };
+  const T = trek = { t, cuts, marks: [], ends: [], places: [], view: cuts.length ? 'list' : 'form', sel: null, size: 1, open: null, drag: false, held: null, busy: '', warn: '', off: false, max, days: clamp(cuts.length ? cuts.length + 1 : Math.ceil(walkMs(t.dist, t.up) / (trekPref.hours * HOUR) - 0.1), 2, max) };
   T.was = trekSig(); document.body.classList.add('joining'); $('trek').hidden = false; ['tabs', 'legend'].forEach(id => { $(id).inert = true; });
   map.addSource('trek-sleep', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATTR_OSM });
   Object.keys(SLEEP).filter(k => !map.hasImage('poi-' + k)).forEach(k => { const img = new Image(52, 52); img.onload = () => { if (!map.hasImage('poi-' + k)) map.addImage('poi-' + k, img, { pixelRatio: 2 }); }; img.src = 'data:image/svg+xml,' + encodeURIComponent(poiSvg(k, 52)); });
@@ -4276,7 +4281,8 @@ async function startTrek(t) {
   if (!t.eles) ensureEles(t).then(() => { if (trek === T) drawTrek(); });
 }
 function trekInset() {
-  if (!trek) return; const b = innerHeight - $('trek').getBoundingClientRect().top;
+  if (!trek || trek.size === 2 || $('trek').classList.contains('sliding')) return;      // volet haut : la carte garde son cadrage
+  const b = innerHeight - $('trek').getBoundingClientRect().top;
   document.documentElement.style.setProperty('--planh', b + 'px'); if (Math.abs(map.getPadding().bottom - b) <= 1) return;
   if (map.isEasing()) map.once('moveend', trekInset); else map.setPadding({ top: 0, left: 0, right: 0, bottom: b });
 }
@@ -4285,11 +4291,33 @@ function stopTrek() {
   document.body.classList.remove('joining'); $('trek').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
   redrawLine(T.t); showLines(); map.setPadding(sheetPad()); openDetail('track', T.t.id); $('trkDetail').querySelector('.stg')?.scrollIntoView({ block: 'center' });
 }
+// Trois hauteurs, comme la recherche de randonnées : basse pour la carte, standard, haute pour la liste. Le haut du volet se glisse ou se touche
+function sizeTrek(n) {
+  const T = trek; if (!T || T.view === 'form' || T.busy || T.size === n) return; T.size = n; bubble?.remove(); drawTrek(); if (n === 2) return; trekInset();
+  if (T.open != null) map.easeTo({ center: coordAt(T.t, T.cuts[T.open].d), duration: 300 }); else { const e = T.sel != null && stages(T.t)[T.sel]; frameLine(e ? cutLine(T.t, e.a, e.b).coords : T.t.coords); }
+}
+{
+  let from = null, slid = 0; const top = $('trekTop'), body = $('trekBody'), pan = $('trek');
+  top.addEventListener('pointerdown', e => { if (!trek || trek.view === 'form' || trek.busy || !e.isPrimary || e.button) return; const h = trek.size ? body.clientHeight : 0; from = { y: e.clientY, id: e.pointerId, on: false, h, max: h + pan.getBoundingClientRect().top - findTopGap() }; });
+  top.addEventListener('pointermove', e => {
+    if (!from || e.pointerId !== from.id) return; const dy = e.clientY - from.y;
+    if (!from.on) { if (Math.abs(dy) < 8) return; from.on = true; try { top.setPointerCapture(e.pointerId); } catch (err) {} pan.classList.add('sliding'); }
+    body.style.height = body.style.maxHeight = clamp(from.h - dy, 0, from.max) + 'px';
+  });
+  const end = e => {
+    if (!from || e.pointerId !== from.id) return; const f = from, dy = e.clientY - f.y; from = null; if (!f.on) return;
+    slid = Date.now(); pan.classList.remove('sliding'); body.style.height = body.style.maxHeight = ''; if (!trek) return;
+    if (e.type === 'pointerup' && Math.abs(dy) > 36) sizeTrek(clamp(trek.size - Math.sign(dy) * (Math.abs(dy) > innerHeight * 0.4 ? 2 : 1), 0, 2)); trekInset();
+  };
+  top.addEventListener('pointerup', end); top.addEventListener('pointercancel', end);
+  top.addEventListener('click', e => { if (Date.now() - slid < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+  $('trekGrip').onclick = () => sizeTrek((trek.size + 1) % 3);
+}
 let trekQuit = 0;
 $('trekX').onclick = () => {
   const T = trek; if (T.view === 'list' && T.open != null) { closeNight(); return; }
   if (T.view === 'form' && T.cuts.length && !T.busy) { T.view = 'list'; T.warn = ''; drawTrek(); return; }
-  if (trekSig() !== T.was && Date.now() - trekQuit > 4000) { trekQuit = Date.now(); $('trekMsg').className = 'warn'; $('trekMsg').textContent = 'Touche encore la croix pour abandonner tes modifications.'; return; }
+  if (trekSig() !== T.was && Date.now() - trekQuit > 4000) { trekQuit = Date.now(); $('trek').classList.add('held'); $('trekMsg').className = 'warn'; $('trekMsg').textContent = 'Touche encore la croix pour abandonner tes modifications.'; return; }
   trekQuit = 0; stopTrek();
 };
 $('trekAlt').onclick = () => { const T = trek; T.warn = ''; if (T.view === 'list' && T.open != null) { T.cuts.splice(T.open, 1); closeNight(); return; } T.sel = null; T.open = null; T.view = T.view === 'form' ? 'list' : 'form'; drawTrek(); $('trekBody').scrollTop = 0; };
