@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-qTI5FpHb6el6/6AkRTCkHKYMRT+xaOvYBGIcKehLibc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-5XUeyRyVnvQBhhQRnqluXztRJAwj/qTput22OR5ZsB4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -280,7 +280,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #tabs button.on { background:var(--tint); }
   #tabs button.on::before { display:none; }
   #tabs .badge { top:3px; background:var(--accent); color:var(--on); font-weight:600; }
-  #banner { z-index:7; border-radius:18px; } #toast { border-radius:16px; z-index:9; }
+  #banner { z-index:7; border-radius:18px; } #toast { border-radius:16px; z-index:13; }
   /* Pages */
   #page { inset:0; background:var(--page); padding-bottom:calc(var(--dock) + 16px); }
   .head { background:var(--page); border:0; padding:calc(12px + var(--top)) 16px 10px; }
@@ -4577,10 +4577,20 @@ async function shotFile(t) {
 }
 // En grand : l'illustration du trajet, puis les photos. i : image ouverte, 0 pour l'illustration
 function openPhoto(t, list, i) {
-  const box = $('photo'), strip = box.querySelector('.strip'), n = list.length + 1, at = () => Math.max(0, Math.min(n - 1, Math.round(strip.scrollLeft / strip.clientWidth)));
-  photoBig = list.map(p => URL.createObjectURL(p.blob)); strip.innerHTML = `<div>${shotBox(t, 'tall')}</div>` + photoBig.map(u => `<div><img src="${u}" alt="" loading="lazy"></div>`).join('');
+  const box = $('photo'), strip = box.querySelector('.strip'), at = () => Math.max(0, Math.min(list.length, Math.round(strip.scrollLeft / strip.clientWidth)));
+  list = [...list]; photoBig = list.map(p => URL.createObjectURL(p.blob)); strip.innerHTML = `<div>${shotBox(t, 'tall')}</div>` + photoBig.map(u => `<div><img src="${u}" alt="" loading="lazy"></div>`).join('');
   box.hidden = false; $('page').inert = $('tabs').inert = true; strip.scrollLeft = i * strip.clientWidth;
-  const count = () => { const k = at(); box.querySelector('.count').textContent = `${k + 1} / ${n}`; $('photoDel').hidden = !k; };
+  let seen = -1;
+  const count = () => { const k = at(); box.querySelector('.count').textContent = `${k + 1} / ${list.length + 1}`; if (k !== seen) { seen = k; $('photoDel').hidden = !k; armDel(); } };
+  // Après une suppression on reste dans la visionneuse, sur la photo suivante (ou la précédente si c'était la dernière). Changer d'image annule la confirmation en cours
+  const armDel = () => confirmBtn($('photoDel'), 'Supprimer', async () => {
+    const k = at(), p = list[k - 1], mine = photoClose; if (!p) return;
+    try { await photoStore('readwrite', s => s.delete(p.id)); } catch (e) { toast('La photo n\'a pas pu être supprimée.'); return; }
+    const q = list.indexOf(p); if (photoClose !== mine || q < 0) { drawPhotos(t); return; }
+    const now = at(), to = Math.min(now > q + 1 ? now - 1 : now, list.length - 1);
+    list.splice(q, 1); URL.revokeObjectURL(photoBig.splice(q, 1)[0]); strip.children[q + 1].remove(); strip.scrollTo({ left: to * strip.clientWidth, behavior: 'instant' });
+    seen = -1; count(); if (!to) $('photoX').focus({ preventScroll: true }); drawPhotos(t, to);
+  });
   count(); strip.onscroll = count;
   photoClose = () => { photoClose = null; box.hidden = true; $('page').inert = $('tabs').inert = false; strip.innerHTML = ''; photoBig.forEach(u => URL.revokeObjectURL(u)); };
   $('photoX').onclick = photoClose; $('photoX').focus({ preventScroll: true });
@@ -4588,7 +4598,6 @@ function openPhoto(t, list, i) {
     const k = at(), blob = k ? list[k - 1].blob : await shotFile(t).catch(() => null);
     if (blob) shareFile(blob, `${fileName(t.name)}${k ? ` ${k}` : ''}.jpg`, 'image/jpeg'); else toast('L\'illustration n\'est pas encore prête.');
   };
-  confirmBtn($('photoDel'), 'Supprimer', async () => { const k = at(); if (!k) return; await photoStore('readwrite', s => s.delete(list[k - 1].id)).catch(() => {}); photoClose?.(); drawPhotos(t); });
 }
 document.addEventListener('keydown', e => { if (!photoClose) return; if (e.key === 'Escape') photoClose(); else if (/^Arrow(Left|Right)$/.test(e.key)) { const s = $('photo').querySelector('.strip'); s.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * s.clientWidth, behavior: 'smooth' }); } });
 
