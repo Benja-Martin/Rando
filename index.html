@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-DeXonIqWSE1m3xEklBOk8cxo9neU8h/FRHeKRisT15s='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-TYLl67Ir+Zisx7XR7DUUasZPbEa4mvDOn7UAWmi7UWo='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -403,12 +403,13 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .jit .nm { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 4px 6px 8px; text-align:left; } .jit .nm span { min-width:0; overflow-wrap:anywhere; } .jit small { display:block; font-size:13px; color:var(--muted); }
   .jit .nm i { flex:none; width:26px; height:26px; border-radius:13px; background:#ff5a00; color:#fff; font:650 13px/26px Rando, system-ui, sans-serif; text-align:center; } .jit .nm i:empty { width:12px; height:12px; }
   .jit .mv { flex:none; width:38px; height:44px; font-size:18px; color:var(--muted); } .jit .mv:disabled { opacity:.3; } .jit .mv.del { font-size:22px; color:var(--red); }
-  .jit .put { flex:none; min-height:40px; margin-right:8px; padding:6px 14px; border-radius:20px; background:var(--accent); color:var(--on); font-size:14px; }
+  .jit .put { flex:none; display:flex; align-items:center; justify-content:center; width:46px; height:42px; margin-right:8px; padding:0; border-radius:20px; background:var(--accent); color:var(--on); font-size:14px; }
   #joinList h4 { margin:10px 8px 2px; font-size:13px; font-weight:650; color:var(--muted); } #joinList .all { display:block; width:100%; min-height:44px; border:0; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-  .jlk { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin:2px 0 2px 20px; padding:4px 0 4px 18px; border-left:3px dashed #0a6cff; font-size:13px; color:var(--muted); } .jlk.ok { border-left:3px solid #ff5a00; } .jlk span { flex:1 1 130px; }
+  .jlk { display:flex; align-items:center; gap:6px 8px; margin:2px 0 2px 20px; padding:4px 0 4px 18px; border-left:3px dashed #0a6cff; font-size:13px; color:var(--muted); } .jlk.ok { border-left:3px solid #ff5a00; } .jlk span { flex:1 1 130px; }
   .jlk button { min-height:40px; border:0; border-radius:20px; padding:6px 14px; background:var(--bg2); color:var(--fg); font:inherit; font-size:14px; cursor:pointer; }
+ .ic { display:flex; align-items:center; justify-content:center; } #join .jlk .ic { flex:none; width:46px; height:42px; padding:0; } #join .jop .ic { flex:1; height:44px; padding:0; }
   .jop { padding:6px 10px 10px; } .jop label { display:block; margin-top:8px; font-size:13px; color:var(--muted); } .jop label output { float:right; color:var(--fg); font-weight:600; } .jop input { width:100%; height:36px; margin:0; accent-color:var(--accent); } .jop .chips { margin-top:8px; }
-  #join .acts { display:flex; gap:8px; margin-top:10px; } #join .acts .btn { flex:1; padding:12px 8px; } #join .acts [hidden] { display:none; }
+  #join .acts { display:flex; gap:8px; margin-top:10px; } #join .acts .btn { flex:1; display:flex; align-items:center; justify-content:center; height:48px; padding:0; } #join .acts [hidden] { display:none; }
   .wp.num { cursor:default; pointer-events:none; }
   /* Création d'itinéraire */
   .finding #tabs, .finding #prof, .finding #legend, .finding #zoneBar { visibility:hidden; }
@@ -744,7 +745,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   <div class="tiles" id="joinTiles"></div>
   <div id="joinMsg" role="status"></div>
   <div id="joinList"></div>
-  <div class="acts"><button class="btn ghost" id="joinAdd"></button><button class="btn" id="joinSave">Enregistrer</button></div>
+  <div class="acts"><button class="btn ghost" id="joinAdd"></button><button class="btn" id="joinSave" aria-label="Enregistrer" title="Enregistrer"></button></div>
 </div>
 <div id="plan" hidden role="region" aria-labelledby="planTitle">
   <div class="fh"><b id="planTitle"></b><button id="planX" aria-label="Quitter la création">×</button></div>
@@ -3775,6 +3776,21 @@ function joinChoices() {
   if (end) hikes.sort((a, b) => a.off - b.off); return { list, rest, hikes, end };
 }
 
+// Boutons de l'assemblage : une icône, et son nom pour la lecture d'écran
+const JOIN_ICONS = {
+  cut: '<circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="18" r="2.8"/><path d="M20 4.5 8.2 16.2M14.6 14.6 20 19.5M8.2 7.8 12 11.6"/>',
+  uncut: '<path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/>',
+  line: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.6 17.4 17.4 6.6"/>',
+  path: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H17"/>',
+  again: '<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>',
+  flip: '<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>',
+  reset: '<path d="M3.5 5v14M20.5 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
+  save: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+};
+const joinIcon = (k, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JOIN_ICONS[k]}</svg>`;
+const joinBtn = (what, icon, name, more = '') => `<button class="ic" data-do="${what}" aria-label="${name}" title="${name}"${more}>${joinIcon(icon)}</button>`;
+
 const joinKept = new Map();                                      // liaisons déjà calculées : changer l'ordre ne les redemande pas
 function layJoin() {
   const j = join; orientJoin(); j.pieces = j.items.map(joinPiece);
@@ -3826,17 +3842,18 @@ function drawJoin() {
     box.innerHTML = (list.length ? '' : `<p class="muted" style="margin:8px">Aucun de tes tracés ${end ? 'à moins de 10 km' : 'dans cette zone'}.</p>`) +
       list.map(({ t, off }) => `<div class="jit"><button class="nm" data-f="t${t.id}" data-t="${t.id}"><i style="background:${t.color}"></i><span>${esc(t.name)}<small>${fmtDist(t.dist)}${turnOf(t) ? ' aller-retour' : ''}${far(off)}</small></span></button></div>`).join('') +
       (rest ? `<button class="all" data-do="all" data-f="all">Voir tous mes tracés (${rest} plus loin)</button>` : '') +
-      (hikes.length ? `<h4>Randonnées autour · ${hikes.length}</h4>` + hikes.map(({ h, off }) => `<div class="jit${h === j.hot ? ' open' : ''}"><button class="nm" data-f="h${esc(h.osm)}" data-h="${esc(h.osm)}" aria-pressed="${h === j.hot}"><i style="background:${h === j.hot ? '#ff5a00' : hikeKind(h) === 'boucle' ? '#7a00e4' : '#00867d'}"></i><span>${esc(hikeName(h))}<small>${fmtDist(hikeDist(h))} ${hikeKind(h)}${far(off)}</small></span></button>${h === j.hot ? `<button class="put" data-h="${esc(h.osm)}">Ajouter</button>` : ''}</div>`).join('') : '');
+      (hikes.length ? `<h4>Randonnées autour · ${hikes.length}</h4>` + hikes.map(({ h, off }) => `<div class="jit${h === j.hot ? ' open' : ''}"><button class="nm" data-f="h${esc(h.osm)}" data-h="${esc(h.osm)}" aria-pressed="${h === j.hot}"><i style="background:${h === j.hot ? '#ff5a00' : hikeKind(h) === 'boucle' ? '#7a00e4' : '#00867d'}"></i><span>${esc(hikeName(h))}<small>${fmtDist(hikeDist(h))} ${hikeKind(h)}${far(off)}</small></span></button>${h === j.hot ? `<button class="put" data-h="${esc(h.osm)}" aria-label="Ajouter à l'assemblage">${joinIcon('add')}</button>` : ''}</div>`).join('') : '');
   } else box.innerHTML = j.items.map((it, i) => {
     const T = geom(it.line).total, len = it.b - it.a, part = len < T - 1, l = j.links[i], k = turnOf(it.t), open = j.open === it.id;
     const facts = [fmtDist(len), k && (it.both ? 'aller-retour' : 'aller simple'), it.rev && 'sens inversé', part && `sur ${fmtDist(T)}`].filter(Boolean).join(' · ');
     const slide = (key, name) => `<label>${name}<output>${fmtDist(it[key])}</output><input type="range" min="0" max="1000" value="${Math.round(it[key] / T * 1000)}" data-f="${key}${it.id}" data-k="${key}" aria-label="${name} de ce tracé"></label>`;
     return `<div class="jit${open ? ' open' : ''}" data-i="${i}"><button class="nm" data-f="o${it.id}" data-do="open" aria-expanded="${open}"><i>${i + 1}</i><span>${esc(it.t.name)}<small>${facts}</small></span></button><button class="mv" data-f="u${it.id}" data-do="up" aria-label="Monter"${i ? '' : ' disabled'}>↑</button><button class="mv" data-f="d${it.id}" data-do="down" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button><button class="mv del" data-do="drop" aria-label="Retirer ${esc(it.t.name)} de l'assemblage">×</button></div>` +
-      (open ? `<div class="jop" data-i="${i}">${k ? `<div class="seg" role="group" aria-label="Parcours"><button data-do="one" class="${it.both ? '' : 'on'}" aria-pressed="${!it.both}">Aller simple</button><button data-do="both" class="${it.both ? 'on' : ''}" aria-pressed="${it.both}">Aller-retour</button></div>` : ''}${slide('a', 'Début à')}${slide('b', 'Fin à')}<div class="chips"><button data-do="flip" data-f="f${it.id}">Inverser</button>${it.free ? '' : '<button data-do="reset">Tracé entier</button>'}</div></div>` : '') +
-      (l ? `<div class="jlk${l.gap <= LINK_NEAR ? ' ok' : ''}" data-i="${i}"><span>${l.gap <= LINK_NEAR ? 'Les deux tracés se touchent' : !l.coords ? 'Recherche du sentier…' : `Liaison de ${fmtDist(linkLen(l))} ${l.line || l.why ? 'en ligne droite' : 'par les sentiers'}`}</span>${it.cut ? '<button data-do="uncut">Annuler la coupe</button>' : l.cut && l.cut.off < l.gap / 2 ? '<button data-do="cut">Couper au plus près</button>' : ''}${l.gap > LINK_NEAR && l.coords ? `<button data-do="${l.why ? 'again' : 'line'}">${l.why ? 'Réessayer' : l.line ? 'Par les sentiers' : 'Ligne droite'}</button>` : ''}</div>` : '');
+      (open ? `<div class="jop" data-i="${i}">${k ? `<div class="seg" role="group" aria-label="Parcours"><button data-do="one" class="${it.both ? '' : 'on'}" aria-pressed="${!it.both}">Aller simple</button><button data-do="both" class="${it.both ? 'on' : ''}" aria-pressed="${it.both}">Aller-retour</button></div>` : ''}${slide('a', 'Début à')}${slide('b', 'Fin à')}<div class="chips">${joinBtn('flip', 'flip', 'Inverser le sens', ` data-f="f${it.id}"`)}${it.free ? '' : joinBtn('reset', 'reset', 'Reprendre le tracé entier')}</div></div>` : '') +
+      (l ? `<div class="jlk${l.gap <= LINK_NEAR ? ' ok' : ''}" data-i="${i}"><span>${l.gap <= LINK_NEAR ? 'Les deux tracés se touchent' : !l.coords ? 'Recherche du sentier…' : `Liaison de ${fmtDist(linkLen(l))} ${l.line || l.why ? 'en ligne droite' : 'par les sentiers'}`}</span>${it.cut ? joinBtn('uncut', 'uncut', 'Annuler la coupe') : l.cut && l.cut.off < l.gap / 2 ? joinBtn('cut', 'cut', 'Couper au plus près') : ''}${l.gap > LINK_NEAR && l.coords ? (l.why ? joinBtn('again', 'again', 'Réessayer') : l.line ? joinBtn('line', 'path', 'Passer par les sentiers') : joinBtn('line', 'line', 'Relier en ligne droite')) : ''}</div>` : '');
   }).join('');
   box.scrollTop = top; if (had) [...box.querySelectorAll('[data-f]')].find(b => b.dataset.f === had && !b.disabled)?.focus({ preventScroll: true });
-  $('joinAdd').textContent = !j.add ? 'Ajouter un tracé' : j.hikes.on ? 'Masquer les randonnées autour' : 'Afficher les randonnées autour'; $('joinX').setAttribute('aria-label', j.add && n ? 'Revenir à l\'assemblage' : 'Quitter l\'assemblage'); $('joinSave').hidden = j.add; $('joinSave').disabled = n < 2 || !p || p.busy;
+  const name = !j.add ? 'Ajouter un tracé' : j.hikes.on ? 'Masquer les randonnées autour' : 'Afficher les randonnées autour';
+  if ($('joinAdd').title !== name) { $('joinAdd').title = name; $('joinAdd').setAttribute('aria-label', name); $('joinAdd').innerHTML = j.add ? eyeSvg(j.hikes.on) : joinIcon('add', 26); } $('joinX').setAttribute('aria-label', j.add && n ? 'Revenir à l\'assemblage' : 'Quitter l\'assemblage'); $('joinSave').hidden = j.add; $('joinSave').disabled = n < 2 || !p || p.busy;
 }
 function joinAll(frame) { layJoin(); drawJoin(); joinInset(); loadJoinHikes(); if (frame && join.now) frameLine(join.now.coords); }
 function addJoin(t, hike) {
@@ -3935,6 +3952,7 @@ $('joinAdd').onclick = () => {
   drawJoin(); joinInset(); loadJoinHikes(); if (!j.hikes.on) $('joinList').scrollTop = 0; else $('joinList').querySelector('h4')?.scrollIntoView({ block: 'nearest' });
 };
 map.on('moveend', () => { if (join?.add && !join.items.length) { drawJoin(); loadJoinHikes(); } });       // premier tracé : la liste suit la carte
+$('joinSave').innerHTML = joinIcon('save', 26);
 let joinQuit = 0;
 $('joinX').onclick = () => {
   if (join.add && join.items.length) { join.add = join.all = false; join.hot = null; drawJoin(); joinInset(); if (join.now) frameLine(join.now.coords); return; }        // d'abord revenir à l'assemblage
