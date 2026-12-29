@@ -1,4 +1,4 @@
-# Carte relief & pentes
+# GéoRando
 
 Carte de randonnée installable sur téléphone : relief 3D, pentes et altitude en couleurs,
 tracés GPX avec profil altimétrique, survol 3D animé sur les photos aériennes, suivi pendant la rando et météo, points d'intérêt,
