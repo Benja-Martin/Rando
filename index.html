@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-126+yZX4nOyBcsTao5EPRisGt5QkV+NYxBSwLJEDnqQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-pLj9EzNrGK5NSt31pgK3wBNu9WuYpEsmhdSQej4trTQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -408,7 +408,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #findTop { touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; } #find #findGrip:not([hidden]) { display:block; width:100%; height:20px; margin:-4px 0 0; padding:0; border:0; background:none; cursor:pointer; } #findGrip::before { content:''; display:block; width:40px; height:5px; border-radius:3px; margin:0 auto; background:var(--muted); opacity:.5; }
   #findTools:not([hidden]) { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 10px; } #findTools button { display:flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0; border:0; border-radius:14px; background:var(--bg2); color:var(--fg); font:inherit; font-size:14px; font-weight:650; cursor:pointer; } #findTools button.on { background:var(--accent); color:var(--on); } #findTools button:disabled, #findTools button.off { opacity:.45; }
   #find.small #findMsg, #find.small .poi:not(.hot), #find.small .chart, #find.small #findBody > p, #find.small #findBody > .fiche, #find.small #findCredit, #find.small #findBody > .acts, #find.small #findPois { display:none; } #find.small #findTools { margin-bottom:0; } #find.small .flist .hot { margin-top:8px; }
-  #findSort { margin:0 0 6px; } #findSort button { min-height:38px; font-size:14px; white-space:nowrap; } #find.small #findSort, #find.small #findFilt, #find.small .flist h4 { display:none; }
+  #findSort { margin:0 0 6px; } #findBody .ways { margin:10px 0; } .ways button { min-height:40px; font-size:15px; } #findSort button { min-height:38px; font-size:14px; white-space:nowrap; } #find.small #findSort, #find.small #findFilt, #find.small .flist h4 { display:none; }
   #find.tall:not(.sliding) { top:var(--findtop, 80px); display:flex; flex-direction:column; } #find.tall:not(.sliding) > * { flex:none; } #find.tall:not(.sliding) > #findBody { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; } #find.tall:not(.sliding) .flist { max-height:100%; height:100%; } #find.tall .fnote { max-height:none; }
   #find.tall:not(.sliding) > #findFilt { flex:1; min-height:0; max-height:none; }
   #findFilt { max-height:42vh; overflow:auto; overscroll-behavior:contain; } #findFilt b { display:block; margin:10px 0 6px; font-size:13px; font-weight:650; color:var(--muted); } #findFilt b:first-child { margin-top:0; }
@@ -4409,10 +4409,12 @@ const hikeQuery = ([w, s, e, n]) => `[out:json][timeout:50];relation["route"~"^(
 
 // find = { list, hot : randonnée en couleur, sel : randonnée ouverte, busy, msg, top : défilement de la liste, small : volet réduit,
 //          box : zone cherchée, area : zone des données enregistrées, pois, poiOn : points affichés, poiMsg }
-const hikeName = h => h.name || `Sentier balisé de ${fmtDist(h.dist)}`;
+const hikeName = h => h.name || `Sentier balisé de ${fmtDist(hikeDist(h))}`;
 // Un tracé qui revient sur ses pas est un aller-retour : au moins 80 % du début se retrouve à moins de 30 m de la fin
+// Un tracé qui s'arrête ailleurs qu'au départ se compte avec son retour par le même chemin, sauf choix contraire dans la fiche (h.single)
+const thereBack = h => !h.loop && !h.single, hikeDist = h => thereBack(h) ? 2 * h.dist : h.dist, backTo = l => [...l, ...[...l].reverse().slice(1)];
 function hikeKind(h) {
-  if (h.kind) return h.kind; if (!h.loop) return h.kind = 'aller simple';
+  if (!h.loop) return h.single ? 'aller simple' : 'aller-retour'; if (h.way) return h.way;
   const c = h.coords, kx = 111320 * Math.cos(c[0][1] * Math.PI / 180), ky = 111320; let half = 0, cut = 1, all = 0, ok = 0;
   while (cut < c.length - 2 && half < h.dist / 2) { half += haversine(c[cut - 1], c[cut]); cut++; }
   for (let k = 1, step = Math.max(1, Math.floor(cut / 25)); k < cut - 1; k += step) {
@@ -4422,23 +4424,23 @@ function hikeKind(h) {
       if (Math.hypot(x - t * dx, y - t * dy) < 30) { ok++; break; }
     }
   }
-  return h.kind = all && ok >= 0.8 * all ? 'aller-retour' : 'boucle';
+  return h.way = all && ok >= 0.8 * all ? 'aller-retour' : 'boucle';
 }
 const hikeMine = h => tracks.find(t => t.osm && (t.osm.id === h.osm || (h.twin && t.osm.id === h.twin) || t.osm.twin === h.osm));
 // Tri de la liste : par nom, par source, par dénivelé ou par longueur ; un second appui inverse l'ordre
 let findSort = { by: 'nom', back: false }; const upGuess = new Map();        // dénivelés estimés, par randonnée
-const hikeUp = h => h.eles ? h.up : upGuess.get(h.osm);
+const hikeUp = h => { const c = h.eles ? h : upGuess.get(h.osm); return c && (thereBack(h) ? c.up + c.down : c.up); };
 const hikeFrom = h => h.from || 'OpenStreetMap';
 function sortHikes(list) {
   const { by, back } = findSort, names = (a, b) => !a.name - !b.name || a.name.localeCompare(b.name, 'fr') || a.dist - b.dist, turn = back ? -1 : 1;
-  const far = h => h.from ? 0 : 1, num = by === 'up' ? hikeUp : h => h.dist;
+  const far = h => h.from ? 0 : 1, num = by === 'up' ? hikeUp : hikeDist;
   if (by === 'nom') return [...list].sort((a, b) => !a.name - !b.name || turn * names(a, b));
   if (by === 'src') return [...list].sort((a, b) => turn * (far(a) - far(b) || hikeFrom(a).localeCompare(hikeFrom(b), 'fr')) || names(a, b));
   return [...list].sort((a, b) => (num(a) == null) - (num(b) == null) || (num(a) == null ? 0 : turn * (num(a) - num(b))) || names(a, b));      // dénivelé inconnu : à la fin
 }
 // Filtres : dans une même ligne, un seul choix suffit ; d'une ligne à l'autre, tout doit convenir. Ils restent d'une recherche à l'autre, sauf la source.
 const FILTERS = {
-  kind: ['Parcours', [['boucle', 'Boucle'], ['aller-retour', 'Aller-retour'], ['aller simple', 'Aller simple']]],
+  kind: ['Parcours', [['boucle', 'Boucle'], ['aller-retour', 'Aller-retour']]],
   dist: ['Longueur', [['0-5', 'Moins de 5 km'], ['5-10', '5 à 10 km'], ['10-15', '10 à 15 km'], ['15-20', '15 à 20 km'], ['20-', 'Plus de 20 km']]],
   up: ['Dénivelé positif', [['0-300', 'Moins de 300 m'], ['300-600', '300 à 600 m'], ['600-1000', '600 à 1 000 m'], ['1000-', 'Plus de 1 000 m']]],
   src: ['Source', null],
@@ -4449,7 +4451,7 @@ const filtCount = () => Object.values(findFilt).reduce((n, l) => n + l.length, 0
 const inRanges = (l, v) => l.some(r => { const [a, b] = r.split('-'); return v >= +a && (!b || v < +b); });
 function hikeFits(h, noUp) {
   const f = findFilt, up = hikeUp(h);
-  return (!f.kind.length || f.kind.includes(hikeKind(h))) && (!f.dist.length || inRanges(f.dist, h.dist / 1000)) && (!f.src.length || f.src.includes(hikeFrom(h))) &&
+  return (!f.kind.length || f.kind.includes(hikeKind(h) === 'boucle' ? 'boucle' : 'aller-retour')) && (!f.dist.length || inRanges(f.dist, hikeDist(h) / 1000)) && (!f.src.length || f.src.includes(hikeFrom(h))) &&
     (!f.more.includes('text') || !!(h.info?.p?.length > 40 || h.info?.t || h.note)) && (!f.more.includes('new') || !hikeMine(h)) &&
     (noUp || !f.up.length || (up == null ? !!find?.ups : inRanges(f.up, up)));      // pendant le calcul, une randonnée au dénivelé encore inconnu reste
 }
@@ -4489,7 +4491,7 @@ async function guessUps() {
     const work = async () => {
       for (let h; on() && needUps() && (h = todo[next++]);) {
         const raw = fillGaps(await Promise.all(densify(h.coords).map(c => elevAt(c[0], c[1], 13))).catch(() => []));
-        if (raw) upGuess.set(h.osm, climb(smooth(raw, 1.5)).up); done++; if (on()) say();
+        if (raw) upGuess.set(h.osm, climb(smooth(raw, 1.5))); done++; if (on()) say();
       }
     };
     await Promise.all([work(), work(), work()]);
@@ -4537,9 +4539,9 @@ function findInset() {
 }
 function drawFindLines() {
   const f = find, show = f.sel ? [f.sel] : shownHikes();
-  map.getSource('find')?.setData({ type: 'FeatureCollection', features: show.map(h => ({ type: 'Feature', properties: { osm: h.osm, one: !h.loop, on: h === (f.sel || f.hot), dir: h === f.sel }, geometry: { type: 'LineString', coordinates: h.coords } })) });
+  map.getSource('find')?.setData({ type: 'FeatureCollection', features: show.map(h => ({ type: 'Feature', properties: { osm: h.osm, one: hikeKind(h) !== 'boucle', on: h === (f.sel || f.hot), dir: h === f.sel }, geometry: { type: 'LineString', coordinates: h.coords } })) });
   f.marks.splice(0).forEach(m => m.remove());
-  if (f.sel) (f.sel.loop ? [['D', f.sel.coords[0]]] : [['D', f.sel.coords[0]], ['A', f.sel.coords[f.sel.coords.length - 1]]]).forEach(([txt, c]) => {
+  if (f.sel) (f.sel.loop || thereBack(f.sel) ? [['D', f.sel.coords[0]]] : [['D', f.sel.coords[0]], ['A', f.sel.coords[f.sel.coords.length - 1]]]).forEach(([txt, c]) => {
     const el = document.createElement('div'); el.className = 'wp end'; el.style.cursor = 'default'; el.style.pointerEvents = 'none'; el.textContent = txt; el.setAttribute('aria-label', txt === 'D' ? 'Départ' : 'Arrivée');
     f.marks.push(new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map));
   });
@@ -4560,14 +4562,15 @@ function drawFind() {
   drawFindGo();
   $('findCredit').hidden = !h; if (h) $('findCredit').textContent = `${hikeSrc(h.info)}. Vérifie le balisage et l'état du sentier sur place.`; box.innerHTML = '';
   if (h) {
-    const el = h.eles, mine = hikeMine(h), notes = [hikeKind(h).replace(/^./, c => c.toUpperCase()), h.by && `balisage : ${h.by}`].filter(Boolean).join(' · ');
-    box.innerHTML = `<div class="tiles">${tilesHtml([[fmtDist(h.dist), 'distance'], [el ? `+${fmtN(Math.round(h.up))} / −${fmtN(Math.round(h.down))} m` : f.eleWhy ? 'inconnu' : '…', 'dénivelé'], [el ? `≈ ${fmtTime(h.dist, h.up)}` : f.eleWhy ? 'inconnue' : '…', 'de marche']])}</div>
+    const el = h.eles, mine = hikeMine(h), both = thereBack(h), up = both ? h.up + h.down : h.up, down = both ? up : h.down, notes = [(h.loop || mine) && hikeKind(h).replace(/^./, c => c.toUpperCase()), h.by && `balisage : ${h.by}`].filter(Boolean).join(' · ');
+    box.innerHTML = `<div class="tiles">${tilesHtml([[fmtDist(hikeDist(h)), 'distance'], [el ? `+${fmtN(Math.round(up))} / −${fmtN(Math.round(down))} m` : f.eleWhy ? 'inconnu' : '…', 'dénivelé'], [el ? `≈ ${fmtTime(hikeDist(h), up)}` : f.eleWhy ? 'inconnue' : '…', 'de marche']])}</div>
       <div class="chart"><p class="muted">${f.eleWhy ? 'Altitudes indisponibles pour le moment.' : 'Lecture des altitudes…'}</p></div>
-      <p class="muted">${esc(notes)}</p>${h.info ? `<div class="fnote fiche">${infoHtml(h.info)}</div>` : h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données : ce passage est en ligne droite.</p>` : ''}
+      ${h.loop || mine ? '' : `<div class="seg ways" role="group" aria-label="Parcours">${[['Aller-retour', both], ['Aller simple', !both]].map(([t, on]) => `<button aria-pressed="${on}"${on ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`}${notes ? `<p class="muted">${esc(notes)}</p>` : ''}${h.info ? `<div class="fnote fiche">${infoHtml(h.info)}</div>` : h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données : ce passage est en ligne droite.</p>` : ''}
       <div class="acts">${mine ? '' : '<button class="btn ghost rev">Inverser le sens</button>'}<button class="btn add"></button></div>`;
     const c = box.querySelector('.chart'), b = box.querySelector('.add'), rev = box.querySelector('.rev');
-    if (el) { const t = { coords: h.line, eles: el }; if (geom(t).total) c.innerHTML = chartSvg(t, c.clientWidth, c.clientHeight, []); }
+    if (el) { const t = both ? { coords: backTo(h.line), eles: backTo(el) } : { coords: h.line, eles: el }; if (geom(t).total) c.innerHTML = chartSvg(t, c.clientWidth, c.clientHeight, []); }
     if (rev) { rev.disabled = !el && !f.eleWhy; rev.onclick = () => { flipHike(h); drawFind(); }; }
+    box.querySelectorAll('.ways button').forEach((w, i) => { w.onclick = () => { h.single = !!i; drawFind(); $('findBody').querySelectorAll('.ways button')[i]?.focus({ preventScroll: true }); }; });
     b.textContent = mine ? 'Voir dans mes tracés' : 'Ajouter';
     b.onclick = () => { if (mine) { stopFind(); openDetail('track', mine.id); } else addHike(h); };
   } else if (rows.length && !f.filt) {
@@ -4575,8 +4578,8 @@ function drawFind() {
     let group = '';
     rows.forEach(h => {
       if (findSort.by === 'src' && hikeFrom(h) !== group) { group = hikeFrom(h); const t = document.createElement('h4'); t.textContent = `${group} · ${rows.filter(o => hikeFrom(o) === group).length}`; l.appendChild(t); }
-      const b = document.createElement('button'), hot = h === f.hot; b.className = 'poi' + (h.loop ? '' : ' one') + (hot ? ' hot' : ''); b.setAttribute('aria-pressed', hot);
-      b.innerHTML = `<i></i><span>${esc(h.name || 'Sentier sans nom')}<small>${[hikeKind(h), esc(h.info?.k ? h.info.k.toLowerCase() : h.by), hikeMine(h) && '✓ dans tes tracés'].filter(Boolean).join(' · ')}</small></span><em>${fmtDist(h.dist)}${hot ? ' ›' : ''}${hikeUp(h) == null ? '' : `<small>+${fmtN(Math.round(hikeUp(h)))} m</small>`}</em>`;
+      const b = document.createElement('button'), hot = h === f.hot; b.className = 'poi' + (hikeKind(h) === 'boucle' ? '' : ' one') + (hot ? ' hot' : ''); b.setAttribute('aria-pressed', hot);
+      b.innerHTML = `<i></i><span>${esc(h.name || 'Sentier sans nom')}<small>${[hikeKind(h), esc(h.info?.k ? h.info.k.toLowerCase() : h.by), hikeMine(h) && '✓ dans tes tracés'].filter(Boolean).join(' · ')}</small></span><em>${fmtDist(hikeDist(h))}${hot ? ' ›' : ''}${hikeUp(h) == null ? '' : `<small>+${fmtN(Math.round(hikeUp(h)))} m</small>`}</em>`;
       b.onclick = () => { touchHike(h); if (find?.hot === h && !find.sel) frameLine(h.coords); }; l.appendChild(b);
     });
     box.appendChild(l); l.scrollTop = f.top; l.onscroll = () => { if (f.size) f.top = l.scrollTop; };
@@ -4651,8 +4654,9 @@ async function pickHike(h) {
   if (find === f && f.sel === h) { f.eleWhy = !raw; drawFind(); }
 }
 function addHike(h) {
+  const both = thereBack(h), way = l => both && l ? backTo(l) : l, up = h.up || 0, down = h.down || 0;
   const n = trackSeq++, t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: hikeName(h), visible: true, date: Date.now(), wpts: [],
-    coords: h.line || h.coords, eles: h.eles || null, dist: h.dist, up: h.up || 0, down: h.down || 0, bbox: h.bbox, osm: { id: h.osm, by: h.by, hole: h.hole, ...(h.twin && { twin: h.twin }), ...(h.info && { info: h.info }) } };
+    coords: way(h.line || h.coords), eles: way(h.eles) || null, dist: hikeDist(h), up: both ? up + down : up, down: both ? up + down : down, bbox: h.bbox, osm: { id: h.osm, by: h.by, hole: h.hole, ...(h.twin && { twin: h.twin }), ...(h.info && { info: h.info }) } };
   if (!t.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
   addTrackLayers(t); tracks.unshift(t); stopFind(); applyTrackOrder(); renderTracks(); saveTracks(); loadPois(t); openDetail('track', t.id);
   toast('Randonnée ajoutée à tes tracés.', 4000);
