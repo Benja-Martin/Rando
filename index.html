@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-GEPi1XQPL0PnMGinEU3xi3u9ihf6C00CrLpph/6gIyE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-MuJ1k6iYft1LQ5mA2qD4HjptNQ/pNNpOyywPV+Xcse4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -467,6 +467,10 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #findMsg { font-size:14px; color:var(--muted); margin:6px 0 10px; } #findMsg:empty { display:none; } #find .btn.big { width:100%; margin:10px 0 0; } #find p { margin:8px 0 0; } .fnote { font-size:14px; line-height:1.4; max-height:7em; overflow:auto; -webkit-overflow-scrolling:touch; } .fiche p { margin:0 0 8px; white-space:pre-line; overflow-wrap:anywhere; } #find .fiche p { margin:0 0 8px; } .fiche b { display:block; font-weight:600; } .fiche :last-child { margin-bottom:0; } #find .fiche { margin-top:8px; } #findCredit { margin-top:8px; font-size:12px; }
   #find .chart.cutting { position:relative; height:128px; padding-top:24px; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; cursor:ew-resize; } .cutting i { position:absolute; top:24px; bottom:18px; background:var(--page); opacity:.72; pointer-events:none; } .cutting .flat { position:absolute; top:70px; height:6px; border-radius:3px; background:var(--accent); }
   .cutting .tk { position:absolute; top:0; bottom:18px; width:0; border-left:2px solid #ff5a00; margin-left:-1px; outline:0; } .cutting .tk b { position:absolute; top:0; left:-14px; width:26px; height:26px; border-radius:13px; background:#ff5a00; color:#fff; font-size:13px; line-height:26px; text-align:center; } .cutting .tk[data-k=a] b { left:-25px; } .cutting .tk[data-k=b] b { left:-3px; } .cutting .tk:focus-visible b { box-shadow:0 0 0 3px var(--fg); }
+  .dirh { display:flex; align-items:center; gap:8px; min-height:48px; } .dirh button { border:0; background:none; font:inherit; color:inherit; min-height:44px; padding:0; cursor:pointer; } .dirh .dt { flex:1; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; opacity:1; } .dirh .dt svg { flex:none; color:var(--muted); } .dirh .dt[aria-expanded=true] svg { transform:rotate(90deg); } .dirh b { font-size:18px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .dirh small { color:var(--muted); font-size:15px; } .dirh .dm { flex:none; min-width:44px; padding:0 6px; color:var(--accent); font-size:15px; font-weight:600; } .dirh .dm span { font-size:22px; letter-spacing:1px; } .dire { margin:0 0 12px 22px; }
+  .dirof { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; margin-top:12px; padding:0 16px; border:0; border-radius:16px; background:var(--bg2); font:inherit; color:inherit; text-align:left; cursor:pointer; } .dirof span { color:var(--muted); } .dirof b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; text-align:right; } .dirof i { font-style:normal; color:var(--muted); font-size:20px; }
+  #dirBody > label { display:block; margin:12px 0 6px; } #dirName { width:100%; box-sizing:border-box; } #dirErr:empty { display:none; } #dirBody .dl { max-height:38vh; overflow:auto; overscroll-behavior:contain; } #dirBody .dl label { min-width:0; padding:6px 0; } #dirBody .dl b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #dirBody .dl small { color:var(--muted); } #dirBody .btn { margin-top:12px; }
+  .mv { display:block; width:100%; min-height:50px; padding:8px 40px 8px 14px; border:0; border-bottom:1px solid var(--line); background:none; font:inherit; color:inherit; text-align:left; overflow-wrap:anywhere; cursor:pointer; position:relative; } .mv.on { font-weight:650; } .mv.on::after { content:'✓'; position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--accent); } #movBody { margin-top:8px; } #movBody .btn { margin-top:14px; }
   #findTop { touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; } #find #findGrip:not([hidden]) { display:block; width:100%; height:20px; margin:-4px 0 0; padding:0; border:0; background:none; cursor:pointer; } #findGrip::before { content:''; display:block; width:40px; height:5px; border-radius:3px; margin:0 auto; background:var(--muted); opacity:.5; }
   #findTools:not([hidden]) { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 10px; } #findTools button { display:flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0; border:0; border-radius:14px; background:var(--bg2); color:var(--fg); font:inherit; font-size:14px; font-weight:650; cursor:pointer; } #findTools button.on { background:var(--accent); color:var(--on); } #findTools button:disabled, #findTools button.off { opacity:.45; }
   #find.small #findMsg, #find.small .poi:not(.hot), #find.small .chart, #find.small #findBody > p, #find.small #findBody > .fiche, #find.small #findCredit, #find.small #findBody > .acts, #find.small #findPois { display:none; } #find.small #findTools { margin-bottom:0; } #find.small .flist .hot { margin-top:8px; }
@@ -608,7 +612,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   :root[data-look=topo] .newr2 { display:flex; gap:6px; margin-bottom:8px; } :root[data-look=topo] .newr2 .newr { flex:1; margin:0 !important; padding:6px 4px; min-height:44px; font-size:13px; line-height:1.2; } :root[data-look=topo] .newr2 [hidden] { display:none; }
   :root[data-look=topo] .stl { border-radius:10px; padding:8px 12px; margin-bottom:8px; gap:10px; } :root[data-look=topo] .stl b { font-size:14px; } :root[data-look=topo] .stl small { font-size:12px; } :root[data-look=topo] #tab-tracks #trkQ { margin:0; padding:9px 12px; border-radius:10px !important; }
   :root[data-look=topo] #trkFilter { margin-top:8px; }
-  :root[data-look=topo] #gpxinfo, :root[data-look=topo] #offList { margin-top:8px; } :root[data-look=topo] .item { display:flex; align-items:center; margin:0; padding:0 0 0 6px; border-radius:0; border-bottom:1px solid var(--line); min-height:54px; } :root[data-look=topo] .item:first-child { border-radius:10px 10px 0 0; } :root[data-look=topo] .item:last-child { border-radius:0 0 10px 10px; border-bottom:0; } :root[data-look=topo] .item:only-child { border-radius:10px; }
+  :root[data-look=topo] #gpxinfo, :root[data-look=topo] #offList { margin-top:8px; } :root[data-look=topo] .item { display:flex; align-items:center; margin:0; padding:0 0 0 6px; border-radius:0; border-bottom:1px solid var(--line); min-height:54px; } :root[data-look=topo] .item:first-child { border-radius:10px 10px 0 0; } :root[data-look=topo] .item:last-child { border-radius:0 0 10px 10px; border-bottom:0; } :root[data-look=topo] .item:only-child { border-radius:10px; } :root[data-look=topo] .dirh + .item { border-radius:10px 10px 0 0; } :root[data-look=topo] .item:has(+ .dirh) { border-radius:0 0 10px 10px; border-bottom:0; } :root[data-look=topo] .dirh + .item:has(+ .dirh), :root[data-look=topo] .dirh + .item:last-child { border-radius:10px; }
   :root[data-look=topo] .item .ph { width:44px; height:44px; border-radius:8px; } :root[data-look=topo] .item .ph .cas { stroke-width:4px; } :root[data-look=topo] .item .ph .lin { stroke-width:2.5px; } :root[data-look=topo] .item .ln { gap:2px; padding-left:4px; } :root[data-look=topo] .item .grip { width:18px; } :root[data-look=topo] .item .go { min-height:52px; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; align-content:center; } :root[data-look=topo] .item .go b { font-size:15px; } :root[data-look=topo] .item .go > span { grid-column:1; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } :root[data-look=topo] .item .go span br { display:none; } :root[data-look=topo] .item .spark { grid-column:2; grid-row:1 / 3; align-self:center; width:58px; height:24px; margin:0; }
   /* Fiche */
   :root[data-look=topo] .hero { height:calc(180px + var(--top)); margin:-8px -12px 0; overflow:hidden; } :root[data-look=topo] .hero .ph { height:calc(100% + 55px); margin-top:-55px; }  :root[data-look=topo] .hero ~ .tn { margin-top:8px !important; } :root[data-look=topo] .hero ~ .tn b { font-size:21px; } :root[data-look=topo] .sum { margin-top:4px; } :root[data-look=topo] .tiles b { font-size:16px; } :root[data-look=topo] .tiles span { font-size:12px; } :root[data-look=topo] #page .chart { height:96px; }
@@ -942,6 +946,12 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
 </div>
 <div id="blocked" role="alertdialog" aria-labelledby="blockedT" aria-describedby="blockedTxt" hidden><b id="blockedT"></b><p id="blockedTxt"></p>
   <div class="row2"><button class="btn ghost" id="blockedNo">Fermer</button><button class="btn" id="blockedCopy">Copier</button></div></div>
+<div id="dir" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="dirT"><div class="sh"><h2 id="dirT"></h2><button class="hb" id="dirX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="dirBody"></div></div>
+</div>
+<div id="mov" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="movT"><div class="sh"><h2 id="movT">Choisir un dossier</h2><button class="hb" id="movX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="movBody"></div></div>
+</div>
 <div id="rte" class="modal" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="rteT">
     <div class="sh"><h2 id="rteT">Itinéraire à suivre</h2><button class="hb" id="rteX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -2226,8 +2236,8 @@ function gpxText(t) {
 }
 const isPt = c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite);
 // Ce qu'une sauvegarde garde d'un tracé ; le reste (points d'intérêt, météo) se recharge
-const backupTrack = ({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, via, osm, turn, parts, rec, walk }) =>
-  ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, via, osm, turn, parts, rec, walk, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) });
+const backupTrack = ({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, dir, via, osm, turn, parts, rec, walk }) =>
+  ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, dir, via, osm, turn, parts, rec, walk, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) });
 // Anciennes sauvegardes, non chiffrées : les tracés seulement
 async function restoreBackup(file) {
   const data = JSON.parse(await file.text());
@@ -2254,6 +2264,7 @@ function addBackupTracks(list) {
       t.stops = list.map(x => x.d); t.nights = list.map(x => x.n);
     }
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
+    if (typeof r.dir === 'string' && r.dir.trim()) t.dir = addDir(r.dir);
     if (turnOf(r)) t.turn = r.turn;
     if (/^\d{4}-\d{2}-\d{2}$/.test(r.walk?.day)) t.walk = { day: r.walk.day, at: clamp(num(r.walk.at), 0, 1439), rest: clamp(num(r.walk.rest), 0, 600) };
     if (r.rec && r.rec.ms > 0) t.rec = { ms: num(r.rec.ms) };
@@ -2402,7 +2413,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, dir: t.dir, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2451,11 +2462,6 @@ function applyTrackOrder() {
   if (map.getLayer('pois')) map.moveLayer('pois');
   refreshTerrain();
 }
-function moveTrack(from, to) {
-  if (to < 0 || to >= tracks.length || from === to) return;
-  const [t] = tracks.splice(from, 1); tracks.splice(to, 0, t);
-  applyTrackOrder(); renderTracks(); saveTracks();
-}
 function removeTrack(i) {
   const [t] = tracks.splice(i, 1);
   if (follow && follow.t === t) stopFollow();
@@ -2480,6 +2486,51 @@ let trkFilter = '';       // statut : '' (tous) | 'todo' | 'done'
 document.querySelectorAll('#trkFilter button').forEach(b => b.onclick = () => { trkFilter = b.dataset.v; renderTracks(); });
 const fmtDay = d => d ? d.split('-').reverse().join('/') : '';
 const logText = t => t.log?.st === 'done' ? `<br>✓ Faite${t.log.day ? ' le ' + fmtDay(t.log.day) : ''}` : '<br>À faire';
+/* Dossiers : un tracé est dans un seul dossier, t.dir, ou dans aucun (« Non classés »). dirs : leurs noms, tous différents ; dirShut : ceux qui sont repliés, '' pour « Non classés » */
+const NO_DIR = 'Non classés', readNames = k => { try { const l = JSON.parse(localStorage.getItem(k)); return Array.isArray(l) ? l.filter(n => typeof n === 'string') : []; } catch (e) { return []; } };
+let dirs = readNames('dossiers').filter(Boolean); const dirShut = new Set(readNames('dossiers-replies'));
+const saveDirs = () => { try { localStorage.setItem('dossiers', JSON.stringify(dirs)); localStorage.setItem('dossiers-replies', JSON.stringify([...dirShut])); } catch (e) {} };
+const cleanDir = n => n.trim().replace(/\s+/g, ' ').slice(0, 60), sameDir = n => dirs.find(d => norm(d) === norm(cleanDir(n)));
+const addDir = n => { const had = sameDir(n); if (had) return had; dirs.push(cleanDir(n)); saveDirs(); return cleanDir(n); };
+const sortedDirs = () => { tracks.forEach(t => { if (t.dir && !dirs.includes(t.dir)) dirs.push(t.dir); }); return [...dirs].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })); };
+const setDir = (t, dir) => { if (dir) t.dir = dir; else delete t.dir; };
+function dirHead(dir, n, all) {
+  const el = document.createElement('div'), open = all || !dirShut.has(dir); el.className = 'dirh'; el.dataset.dir = dir;
+  el.innerHTML = `<button class="dt" aria-expanded="${open}"${all ? ' disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><b></b><small>${n}</small></button><button class="dm">${dir ? '<span aria-hidden="true">···</span>' : 'Nouveau dossier'}</button>`;
+  el.querySelector('b').textContent = dir || NO_DIR; if (dir) el.querySelector('.dm').setAttribute('aria-label', `Modifier le dossier ${dir}`);
+  el.querySelector('.dt').onclick = () => { if (!dirShut.delete(dir)) dirShut.add(dir); saveDirs(); renderTracks(); [...document.querySelectorAll('#gpxinfo .dirh')].find(h => h.dataset.dir === dir)?.querySelector('.dt').focus({ preventScroll: true }); };
+  el.querySelector('.dm').onclick = () => openDir(dir); return el;
+}
+// Créer ou modifier un dossier : son nom, et les tracés qu'il contient. pick : tracé coché d'avance
+function openDir(dir, pick) {
+  const box = $('dirBody'), was = t => dir ? t.dir === dir : t === pick; $('dirT').textContent = dir ? 'Modifier le dossier' : 'Nouveau dossier';
+  box.innerHTML = `<label for="dirName">Nom</label><input type="text" id="dirName" maxlength="60" autocomplete="off" enterkeyhint="done"><p class="warn" id="dirErr" role="alert"></p>${tracks.length ? '<h3>Tracés dans ce dossier</h3><div class="dl"></div>' : ''}<button class="btn big dok">${dir ? 'Enregistrer' : 'Créer le dossier'}</button>${dir ? '<button class="btn del big ddel"></button><p class="muted">Supprimer le dossier ne supprime pas ses tracés : ils retournent dans « Non classés ».</p>' : ''}`;
+  $('dirName').value = dir; const rows = [...tracks].sort((a, b) => was(b) - was(a) || a.name.localeCompare(b.name, 'fr')).map((t, i) => {
+    const el = document.createElement('div'), here = was(t); el.className = 'row'; el.innerHTML = `<input type="checkbox" id="dirT${i}"${here ? ' checked' : ''}><label for="dirT${i}"><b></b><small></small></label>`;
+    el.querySelector('b').textContent = t.name; el.querySelector('small').textContent = t.dir && t.dir !== dir ? `Dans « ${t.dir} »` : fmtDist(t.dist); box.querySelector('.dl').appendChild(el); return { t, here, on: el.querySelector('input') };
+  });
+  const save = () => {
+    const name = cleanDir($('dirName').value), twin = sameDir(name), bad = !name ? 'Donne un nom au dossier.' : (twin && twin !== dir) || norm(name) === norm(NO_DIR) ? 'Ce nom est déjà pris.' : '';
+    $('dirErr').textContent = bad; if (bad) { $('dirName').focus(); return; }
+    if (dir) { dirs = dirs.map(d => d === dir ? name : d); if (dirShut.delete(dir)) dirShut.add(name); } else dirs.push(name);
+    rows.forEach(({ t, here, on }) => { if (on.checked) setDir(t, name); else if (here && dir) setDir(t, ''); });
+    saveDirs(); saveTracks(); showModal('dir', false); renderTracks(); if (detail?.kind === 'track') drawDirOf(); toast(dir ? 'Dossier enregistré.' : `Dossier « ${name} » créé.`, 3000);
+  };
+  $('dirName').oninput = () => { $('dirErr').textContent = ''; }; box.querySelector('.dok').onclick = save; $('dirName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('dirName').blur(); } };
+  if (dir) confirmBtn(box.querySelector('.ddel'), 'Supprimer ce dossier', () => { tracks.forEach(t => { if (t.dir === dir) setDir(t, ''); }); dirs = dirs.filter(d => d !== dir); dirShut.delete(dir); saveDirs(); saveTracks(); showModal('dir', false); renderTracks(); toast('Dossier supprimé. Ses tracés sont dans « Non classés ».', 4000); });
+  showModal('dir', true);
+}
+// Depuis la fiche d'un tracé : choisir son dossier
+function openMove(t) {
+  const box = $('movBody'); box.innerHTML = '';
+  ['', ...sortedDirs()].forEach(d => {
+    const b = document.createElement('button'), on = (t.dir || '') === d; b.className = 'mv' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on); b.textContent = d || NO_DIR;
+    b.onclick = () => { setDir(t, d); saveTracks(); showModal('mov', false); renderTracks(); drawDirOf(); if (!on) toast(`Tracé déplacé dans « ${d || NO_DIR} ».`, 3000); }; box.appendChild(b);
+  });
+  const n = document.createElement('button'); n.className = 'btn ghost big'; n.textContent = 'Nouveau dossier'; n.onclick = () => { showModal('mov', false); openDir('', t); }; box.appendChild(n);
+  showModal('mov', true);
+}
+function drawDirOf() { const t = tracks.find(t => t.id === detail?.id), b = $('trkDetail').querySelector('.dirof'); if (t && b) { b.querySelector('b').textContent = t.dir || NO_DIR; b.onclick = () => openMove(t); } }
 let trkSort = 'order';
 try { trkSort = localStorage.getItem('tri-traces') || 'order'; } catch (e) {}
 function renderTracks() {
@@ -2496,11 +2547,16 @@ function renderTracks() {
   const cmp = { recent: (a, b) => b.t.date - a.t.date, name: (a, b) => a.t.name.localeCompare(b.t.name, 'fr'),
                 dist: (a, b) => a.t.dist - b.t.dist, up: (a, b) => a.t.up - b.t.up }[trkSort];
   if (cmp) view.sort(cmp);
-  const canReorder = !cmp && !q && !trkFilter && tracks.length > 1;
-  $('gpxhint').textContent = (tracks.length ? 'Glisse un tracé vers la gauche pour le supprimer. ' : '') + (canReorder ? 'Glisse-le par sa poignée pour changer l\'ordre : le premier est dessiné au-dessus des autres.' : '');
+  const all = !!(q || trkFilter), names = sortedDirs(), canReorder = !cmp && !all && (tracks.length > 1 || names.length > 0);
+  $('gpxhint').textContent = (tracks.length ? 'Glisse un tracé vers la gauche pour le supprimer. ' : '') + (canReorder ? 'Glisse-le par sa poignée pour changer l\'ordre ou le mettre dans un autre dossier. Le premier est dessiné au-dessus des autres.' : '');
   drawStatLink();
-  view.forEach(({ t, i }) => {
-    const li = document.createElement('div');
+  if (newIds.length) { tracks.forEach(t => { if (newIds.includes(t.id)) dirShut.delete(t.dir || ''); }); saveDirs(); }
+  if (tracks.length || names.length) ['', ...names].forEach(dir => {
+  const own = view.filter(({ t }) => (t.dir || '') === dir); if (all && !own.length) return;
+  list.appendChild(dirHead(dir, own.length, all)); if (!all && dirShut.has(dir)) return;
+  if (!own.length) list.appendChild(Object.assign(document.createElement('p'), { className: 'muted dire', textContent: dir ? 'Dossier vide.' : 'Tous tes tracés sont classés.' }));
+  own.forEach(({ t }) => {
+    const li = document.createElement('div'); li.dataset.id = t.id;
     li.className = 'item' + (t.visible ? '' : ' off') + (newIds.includes(t.id) ? ' new' : '');
     li.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(t, 'wide')}</button><div class="ln">${canReorder ? '<span class="grip" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></span>' : ''}
       <button class="go"><b></b><span>${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m · ≈ ${fmtTime(t.dist, t.up)}${logText(t)}</span>${sparkSvg(t)}</button>
@@ -2509,18 +2565,19 @@ function renderTracks() {
     li.querySelector('.go').onclick = li.querySelector('.shot').onclick = () => openDetail('track', t.id);
     li.querySelector('.eye').onclick = () => { setTrackVisible(t, !t.visible); renderTracks(); saveTracks(); };
     swipeRow(li, t.name, () => { removeTrack(tracks.indexOf(t)); toast('Tracé supprimé.', 3000); });
-    if (canReorder) dragRow(li, i);
+    if (canReorder) dragRow(li, t);
     list.appendChild(li);
   });
+  });
   watchShots(list);
-  if (!tracks.length) list.innerHTML = '<p class="empty">Aucun tracé pour le moment.<br>Crée un itinéraire sur la carte, ou touche + pour importer un fichier GPX.</p>';
-  else if (!view.length) list.innerHTML = '<p class="empty">Aucun tracé ne correspond.</p>';
+  if (!tracks.length && !names.length) list.innerHTML = '<p class="empty">Aucun tracé pour le moment.<br>Crée un itinéraire sur la carte, ou touche + pour importer un fichier GPX.</p>';
+  else if (all && !view.length) list.innerHTML = '<p class="empty">Aucun tracé ne correspond.</p>';
 }
 // Réordonner au doigt ou à la souris : la ligne suit le doigt, l'ordre est enregistré au relâchement
-function dragRow(li, from) {
+function dragRow(li, t) {
   const grip = li.querySelector('.grip'), list = li.parentNode || $('gpxinfo');
-  let on = false;
-  grip.addEventListener('pointerdown', e => { on = true; e.preventDefault(); grip.setPointerCapture(e.pointerId); li.classList.add('drag'); });
+  let on = false, was = null;
+  grip.addEventListener('pointerdown', e => { on = true; was = li.nextElementSibling; e.preventDefault(); grip.setPointerCapture(e.pointerId); li.classList.add('drag'); });
   grip.addEventListener('pointermove', e => {
     if (!on) return;
     const page = $('page').getBoundingClientRect();
@@ -2528,15 +2585,23 @@ function dragRow(li, from) {
     const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
     const prev = li.previousElementSibling, next = li.nextElementSibling;
     // déplacer la ligne dans la page libère la capture du doigt : on déplace ses voisines autour d'elle
-    if (prev && e.clientY < mid(prev)) list.insertBefore(prev, li.nextElementSibling);
+    if (prev?.previousElementSibling && e.clientY < mid(prev)) list.insertBefore(prev, li.nextElementSibling);
     else if (next && e.clientY > mid(next)) list.insertBefore(next, li);
   });
   const end = () => {
     if (!on) return; on = false; li.classList.remove('drag');
-    const to = [...list.children].indexOf(li);
-    if (to !== from) moveTrack(from, to);
+    if (li.nextElementSibling !== was) dropTrack(li, t);
   };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+}
+
+// Au relâchement : le dossier est celui du titre au-dessus, la place celle entre les deux voisines
+function dropTrack(li, t) {
+  let h = li.previousElementSibling; while (h && !h.matches('.dirh')) h = h.previousElementSibling;
+  const dir = h?.dataset.dir || '', was = t.dir || '', from = tracks.indexOf(t), near = el => el?.matches('.item') ? tracks.find(o => o.id === el.dataset.id) : null, next = near(li.nextElementSibling), prev = near(li.previousElementSibling);
+  tracks.splice(from, 1); const to = next ? tracks.indexOf(next) : prev ? tracks.indexOf(prev) + 1 : from; tracks.splice(to, 0, t); setDir(t, dir);
+  if (to === from && dir === was) return;
+  applyTrackOrder(); renderTracks(); saveTracks(); if (dir !== was) toast(`Tracé déplacé dans « ${dir || NO_DIR} ».`, 3000);
 }
 
 /* Fiche d'un tracé */
@@ -2548,6 +2613,7 @@ function drawTrackDetail() {
   box.innerHTML = `<div class="hero"><div class="car"><div class="sl pic0" role="button" tabindex="0" aria-label="Illustration du trajet, agrandir">${shotBox(t, 'tall')}</div></div><div class="cdots" hidden></div><button class="cam" aria-label="Ajouter des photos">${CAMERA}</button><input type="file" class="phi" accept="image/*" multiple hidden></div>
     <div class="tn" style="margin-top:14px"><b></b><button class="ren">Renommer</button></div>
     <div class="sta" role="group" aria-label="Statut"><button data-v="todo">À faire</button><button data-v="done">Faite</button><label class="dchip"><span></span><input type="date" id="logDay" aria-label="Date de la rando"></label></div>
+    <button class="dirof"><span>Dossier</span><b></b><i aria-hidden="true">›</i></button>
     <div class="sum"><div class="tiles" style="margin-top:12px"></div>
     <button class="link pc" style="font-size:13px"></button>
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
@@ -2594,7 +2660,7 @@ function drawTrackDetail() {
     const both = !turnOf(t); setReturn(t, both); redraw('.oneway');
     toast(both ? 'Retour ajouté : le tracé revient au départ par le même chemin.' : 'Aller simple gardé : le tracé s\'arrête au bout.', 4000);
   };
-  drawPrep(); drawStages(t); drawLog(t); drawPhotos(t); drawWalk(t);
+  drawPrep(); drawStages(t); drawLog(t); drawDirOf(); drawPhotos(t); drawWalk(t);
   if (t.via) q('.edit').onclick = () => startDraw(t);
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
@@ -5493,7 +5559,7 @@ function showModal(id, on) {
 }
 // Ce qui est rangé à la fermeture
 const modalOff = { wxm: () => { wxOpen = null; $('wxmBody').innerHTML = ''; }, stp: () => { stp?.marks.forEach(m => m.remove()); stp = null; dropMiniMap(); } };
-['tell', 'home', 'rte', 'wxm', 'stp'].forEach(id => {
+['tell', 'home', 'rte', 'wxm', 'stp', 'dir', 'mov'].forEach(id => {
   const off = () => { showModal(id, false); modalOff[id]?.(); };
   $(id + 'X').onclick = off;
   $(id).onclick = e => { if (e.target === $(id)) off(); };
@@ -6721,11 +6787,11 @@ async function backupData() {
     photos.push(p); list.push({ trk: i, date: p.date, size: p.blob.size, thumb: p.thumb.size });
   }
   const settings = {}; for (const k in BAK_SET) { const v = localStorage.getItem(k); if (v != null) settings[k] = v; }
-  return { photos, data: { app: 'carte-relief', version: 2, date: new Date().toISOString(), pace, settings, zones, photos: list, tracks: tracks.map(backupTrack) } };
+  return { photos, data: { app: 'carte-relief', version: 2, date: new Date().toISOString(), pace, settings, zones, photos: list, dirs, tracks: tracks.map(backupTrack) } };
 }
 // Ce qui change quand il y a quelque chose de nouveau à sauvegarder
 async function backupMark() {
-  const n = await photoStore('readonly', s => s.count()).catch(() => 0), s = JSON.stringify([n, zonesCache.length, tracks.map(t => [t.name, t.coords.length, t.log, t.stops, t.nights, (t.wpts || []).map(w => [w.name, w.note])])]);
+  const n = await photoStore('readonly', s => s.count()).catch(() => 0), s = JSON.stringify([n, zonesCache.length, tracks.map(t => [t.name, t.coords.length, t.log, t.stops, t.nights, ...(t.dir ? [t.dir] : []), (t.wpts || []).map(w => [w.name, w.note])])]);
   let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0;
   return h;
 }
@@ -6832,6 +6898,7 @@ function openRestore(file) {
   ask();
 }
 async function applyBackup(file, pass, data, step) {
+  if (Array.isArray(data.dirs)) data.dirs.slice(0, 500).forEach(n => { if (typeof n === 'string' && n.trim()) addDir(n); });
   const { at, fresh, old } = addBackupTracks(data.tracks); await saveTracks();
   const r = { tracks: fresh, oldT: old, photos: 0, oldP: 0, lost: 0, zones: 0, oldZ: 0 }, have = new Map();
   if ((await idb('tracks', 'readonly', s => s.count())) < tracks.length) throw new Error('place');
