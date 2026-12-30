@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-Z11v/ZVQicBitjPOQmu77rw0/uFSuxQbVYAxGzqje+c='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ldiSdLdqTz7c/jHa2IcH3swZZkuzFODsO7vIw9odk/Q='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -347,6 +347,15 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .acts3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
   .acts3 .btn { background:var(--bg); color:var(--fg); box-shadow:var(--card); border-radius:20px; padding:13px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:500; margin:0; font-size:15px; } .acts3 svg { color:var(--accent); }
   #tab-sos ol { list-style:none; padding:0; margin:0; counter-reset:n; } #tab-sos ol li { counter-increment:n; display:flex; gap:12px; margin-top:8px; } #tab-sos ol li::before { content:counter(n); font-weight:700; color:var(--accent); }
+  /* Enregistrement d'un parcours */
+  #tabs button { min-width:0; } #tabs button span:not(.badge) { white-space:nowrap; font-variant-numeric:tabular-nums; } @media (max-width:389px) { #tabs button { font-size:11px; } #tabs .pill { padding:5px 3px; } } @media (max-width:339px) { #tabs { padding-left:8px; padding-right:8px; } #tabs button { font-size:10.5px; } }
+  #tabs #liveTab.run { color:var(--sos); font-weight:650; } [data-theme=dark] #tabs #liveTab.run { color:var(--red); } #liveTab.run circle:last-child { animation:lvp 1.6s ease-in-out infinite; } @keyframes lvp { 50% { opacity:.25; } }
+  @media (prefers-reduced-motion:reduce) { #liveTab.run circle:last-child { animation:none; } }
+  .lvt { background:var(--bg); border-radius:24px; box-shadow:var(--card); padding:16px; margin-top:8px; text-align:center; } .lvt .clk { font-size:60px; line-height:1.1; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .lvt .tiles { margin-top:12px; } .lvt .tiles > * { flex:1; min-width:0; }
+  .lvt .st { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; } .lvt .st::before { content:''; width:10px; height:10px; border-radius:5px; background:var(--off); } .lvt .st.on::before { background:var(--sos); }
+  .lvt .gps { margin-top:10px; font-size:13px; color:var(--muted); } .lvt .gps.bad { color:var(--amber); font-weight:600; }
+  .lvs { display:block; width:100%; height:180px; margin-top:12px; border-radius:24px; background:var(--bg2); } .lvs path { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; } .lvs .hole { stroke-dasharray:2 8; opacity:.7; }
+  #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
   /* Carte : recherche, boutons, panneaux */
   #search { max-width:none; left:12px; right:12px; pointer-events:none; } #search > * { pointer-events:auto; }
   #search .bar { display:flex; gap:8px; pointer-events:none; } #search .bar > * { pointer-events:auto; }
@@ -591,6 +600,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   /* Fiche */
   :root[data-look=topo] .hero { height:calc(180px + var(--top)); margin:-8px -12px 0; overflow:hidden; } :root[data-look=topo] .hero .ph { height:calc(100% + 55px); margin-top:-55px; }  :root[data-look=topo] .hero ~ .tn { margin-top:8px !important; } :root[data-look=topo] .hero ~ .tn b { font-size:21px; } :root[data-look=topo] .sum { margin-top:4px; } :root[data-look=topo] .tiles b { font-size:16px; } :root[data-look=topo] .tiles span { font-size:12px; } :root[data-look=topo] #page .chart { height:96px; }
   :root[data-look=topo] .wx { margin-bottom:4px; } :root[data-look=topo] .wx button, :root[data-look=topo] .cam { border-radius:10px; } :root[data-look=topo] .sta { margin-top:6px; } :root[data-look=topo] .sta button { height:36px; padding:0 12px; border-radius:10px; font-size:14px; } :root[data-look=topo] .dchip { height:36px; font-size:14px; } :root[data-look=topo] .two { gap:6px; margin-top:6px; } :root[data-look=topo] .wx svg { margin:0 auto; } :root[data-look=topo] #page.over .hb { background:var(--glass); }
+  :root[data-look=topo] .lvt { padding:10px 12px; border-radius:10px; } :root[data-look=topo] .lvt .clk { font-size:46px; } :root[data-look=topo] .lvs { height:130px; border-radius:10px; margin-top:8px; }
   /* Carte et panneaux */
   :root[data-look=topo] #search { top:calc(6px + var(--top)); left:8px; right:8px; } :root[data-look=topo] #search .bar { gap:6px; } :root[data-look=topo] #search .box { flex:1; min-width:0; height:42px; border-radius:10px; } :root[data-look=topo] #search .find { width:40px; height:42px; } :root[data-look=topo] #search .cog { width:42px; height:42px; border-radius:10px; } :root[data-look=topo] #search .go { border-radius:8px; } :root[data-look=topo] #results { border-radius:10px; }
   :root[data-look=topo] .maplibregl-ctrl-top-right { top:calc(54px + var(--top)); right:8px; background:var(--glass); border-radius:10px; box-shadow:var(--float); } :root[data-look=topo] .maplibregl-ctrl-top-right .maplibregl-ctrl { margin:0; background:none; float:none; } :root[data-look=topo] .maplibregl-ctrl-group button { width:42px !important; height:42px !important; } :root[data-look=topo] .maplibregl-ctrl-group button.dim { font-size:14px; line-height:42px; } :root[data-look=topo] .maplibregl-ctrl-top-left { top:calc(52px + var(--top)); } :root[data-look=topo] #legend { left:8px; top:calc(94px + var(--top)); border-radius:10px; }
@@ -750,6 +760,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
       <div id="paceView" class="pace" hidden></div>
       <div id="statsView" hidden></div>
     </div>
+    <div class="tab" id="tab-live" hidden></div>
     <div class="tab" id="tab-sos" hidden>
       <div id="sosPos" role="status"></div>
       <a class="btn big sos" href="tel:112"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.800a12 12 0 0 0 5.700 5.700L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Appeler le 112</a>
@@ -907,6 +918,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
 <nav id="tabs"><div class="pill">
   <button data-tab="map" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Carte</span></button>
   <button data-tab="tracks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg><span>Tracés</span><span class="badge" id="nTracks"></span></button>
+  <button data-tab="live" id="liveTab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg><span id="liveLbl">Enregistrer</span></button>
   <button data-tab="zones"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Zones</span><span class="badge" id="nZones"></span></button>
   <button data-tab="sos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg><span>Urgence</span></button>
 </div></nav>
@@ -1636,7 +1648,7 @@ function refreshTerrain() {
 const vis = (id, on) => { map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); refreshTerrain(); };
 
 /* ---------- Pages : la carte, et deux pages plein écran ---------- */
-const PAGE_TITLES = { tracks: 'Mes tracés', zones: 'Cartes hors ligne', sos: 'Urgence' };
+const PAGE_TITLES = { tracks: 'Mes tracés', live: 'Enregistrer', zones: 'Cartes hors ligne', sos: 'Urgence' };
 let currentTab = 'map';
 function showTab(name) {
   if (draw && name !== 'map') { toast('Enregistre ou ferme d\'abord ton itinéraire.'); return; }
@@ -1678,6 +1690,7 @@ function drawPage() {
   $('trkListView').hidden = $('zoneListView').hidden = !!detail;
   $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('paceView').hidden = !detail || detail.kind !== 'pace'; $('statsView').hidden = !detail || detail.kind !== 'stats'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
   if (!detail || detail.kind !== 'zone') dropMiniMap();
+  if (currentTab === 'live') drawLive();
   if (detail) ({ track: drawTrackDetail, zone: drawZoneDetail, pace: drawPace, stats: drawStats })[detail.kind]();
 }
 function showMenu(on) { $('trkMenu').hidden = !on; $('trkMore').setAttribute('aria-expanded', on); }
@@ -2165,7 +2178,7 @@ function gpxText(t) {
 async function saveBackup() {
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, via, osm, turn, parts }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, via, osm, turn, parts, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
+    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, via, osm, turn, parts, rec }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, via, osm, turn, parts, rec, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
   if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
 }
 // Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
@@ -2187,6 +2200,7 @@ async function restoreBackup(file) {
     }
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     if (turnOf(r)) t.turn = r.turn;
+    if (r.rec && r.rec.ms > 0) t.rec = { ms: num(r.rec.ms) };
     if (Array.isArray(r.parts)) t.parts = r.parts.filter(p => p && p.name).slice(0, 50).map(p => ({ name: String(p.name).slice(0, 200), src: String(p.src || '').slice(0, 200) }));
     if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
     if (Number.isInteger(r.osm?.id) || typeof r.osm?.id === 'string') {
@@ -2333,7 +2347,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2377,6 +2391,7 @@ function trackCoverage(t, zones = zonesCache) {
 // Réempile les couches : on part du tracé le plus en arrière, chaque moveLayer le met au sommet
 function applyTrackOrder() {
   for (let i = tracks.length - 1; i >= 0; i--) { map.moveLayer(tracks[i].id + '-casing'); map.moveLayer(tracks[i].id); }
+  ['live-casing', 'live', 'live-hole'].forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
   if (map.getLayer('pois')) map.moveLayer('pois');
   refreshTerrain();
 }
@@ -2483,7 +2498,7 @@ function drawTrackDetail() {
     <div class="chart"><p class="muted">Lecture des altitudes…</p></div>
     <div class="grades" ${gradeOn ? '' : 'hidden'}>${$('profGrades').innerHTML}</div></div>
     <dl class="facts"><dt>Type</dt><dd>${turnOf(t) ? 'Aller-retour' : loop ? 'Retour au point de départ' : 'Aller simple'}</dd><dt>Altitude</dt><dd class="alt">…</dd>
-      ${t.osm ? `<dt>Source</dt><dd>${esc(hikeSrc(t.osm.info))}</dd>` : ''}${t.parts ? `<dt>Assemblé avec</dt><dd>${t.parts.map(p => esc(p.name + (p.src ? ` (${p.src})` : ''))).join('<br>')}</dd>` : ''}<dt>${t.via || t.parts ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
+      ${t.osm ? `<dt>Source</dt><dd>${esc(hikeSrc(t.osm.info))}</dd>` : ''}${t.parts ? `<dt>Assemblé avec</dt><dd>${t.parts.map(p => esc(p.name + (p.src ? ` (${p.src})` : ''))).join('<br>')}</dd>` : ''}${t.rec ? `<dt>Durée réelle</dt><dd>${fmtMs(t.rec.ms)}</dd>` : ''}<dt>${t.rec ? 'Enregistré le' : t.via || t.parts ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
     <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button>${turnOf(t) ? '<button class="btn ghost big oneway">Garder l\'aller simple</button>' : canReturn(t) ? '<button class="btn ghost big oneway">Ajouter le retour</button>' : ''}${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}</div>
@@ -3330,7 +3345,12 @@ function beep() {
   try { navigator.vibrate?.([200, 100, 200]); } catch (e) {}
 }
 // Écran maintenu allumé : dans une page web, le GPS s'arrête quand l'écran se verrouille
-async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); if (!follow) wake.release(); } catch (e) {} }
+const needAwake = () => !!follow || live?.st === 'on';
+async function keepAwake() {
+  if (wake && !wake.released) return;
+  try { const w = await navigator.wakeLock.request('screen'); if (!needAwake() || (wake && !wake.released)) w.release(); else wake = w; } catch (e) {}
+}
+function letSleep() { if (needAwake()) return; try { wake?.release(); } catch (e) {} wake = null; }
 function watchPos() {
   if (follow.watch != null) navigator.geolocation.clearWatch(follow.watch);
   follow.watch = navigator.geolocation.watchPosition(onPosition, e => {
@@ -3353,7 +3373,7 @@ function startFollow(t, saved) {
 function stopFollow() {
   if (!follow) return;
   navigator.geolocation.clearWatch(follow.watch); follow = null;
-  try { wake?.release(); } catch (e) {} wake = null;
+  letSleep();
   try { localStorage.removeItem('suivi'); } catch (e) {}
   if (prof) { prof.mini = false; drawProfile(); }
 }
@@ -3368,6 +3388,151 @@ function resumeFollow() {
 }
 setInterval(() => { if (follow && !document.hidden) drawFollow(); }, 60000);      // l'heure d'arrivée avance aussi pendant une pause
 document.addEventListener('visibilitychange', () => { if (follow && document.visibilityState === 'visible') { keepAwake(); watchPos(); } });
+
+/* ---------- Enregistrer mon parcours ---------- */
+// live : { st: 'on' | 'pause' | 'end', ms: durée déjà comptée, from: début du morceau en cours, pts: [[lng, lat, altitude du GPS, altitude du relief, heure, trou]] }
+// Le GPS s'arrête quand l'application n'est plus à l'écran : le trou est relié en ligne droite, et signalé.
+const LIVE_ACC = 40, LIVE_STEP = 8, HOLE_MS = 60000, HOLE_M = 50;
+let live = null, liveWatch = null, liveFix = null, liveErr = '', liveKept = 0, liveFull = false;
+const fmtMs = ms => { const m = Math.round(ms / 60e3); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+const fmtClk = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), p = v => String(v).padStart(2, '0'); return h ? `${h}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}` : `${p(Math.floor(s / 60))}:${p(s % 60)}`; };
+const liveMs = () => live ? live.ms + (live.st === 'on' ? Math.max(0, Date.now() - live.from) : 0) : 0;
+function keepLive() {
+  liveKept = Date.now();
+  try { if (live) localStorage.setItem('parcours', JSON.stringify(live)); else localStorage.removeItem('parcours'); liveFull = false; }
+  catch (e) { if (!liveFull) toast('Mémoire pleine : ne ferme pas l\'application avant d\'avoir enregistré ton parcours.', 10000); liveFull = true; }
+}
+// Altitudes : le relief de la carte s'il est connu presque partout, sinon celles du GPS
+function liveEles() {
+  const pts = live.pts, col = k => pts.map(p => p[k]), known = k => pts.filter(p => p[k] != null).length / pts.length, k = known(3) >= 0.8 ? 3 : known(2) >= 0.8 ? 2 : known(3) ? 3 : 2;
+  const full = pts.length ? fillGaps(col(k)) : null;
+  return full && smooth(full, k === 3 ? 1.5 : 4).map(v => +v.toFixed(1));
+}
+function liveFacts() {
+  const coords = live.pts.map(p => [p[0], p[1]]), eles = liveEles(); let dist = 0;
+  for (let i = 1; i < coords.length; i++) dist += haversine(coords[i - 1], coords[i]);
+  const { up, down } = climb(eles);
+  return { coords, eles, dist, up, down };
+}
+function onLive(pos) {
+  if (live?.st !== 'on') return;
+  const { longitude, latitude, accuracy, altitude } = pos.coords, now = Math.abs(Date.now() - pos.timestamp) < HOLE_MS ? pos.timestamp : Date.now(), last = live.pts[live.pts.length - 1];
+  liveErr = ''; liveFix = { acc: accuracy, at: Date.now() }; keepPos(pos);
+  const c = [+longitude.toFixed(6), +latitude.toFixed(6)], d = last ? haversine(last, c) : Infinity, dt = last ? now - last[4] : Infinity;
+  // position imprécise, déjà connue, trop proche, ou saut du GPS (plus de 43 km/h)
+  if (accuracy > LIVE_ACC || dt <= 0 || d < Math.max(LIVE_STEP, Math.min(accuracy, 20) * 0.6) || (last && d / dt * 1000 > 12)) { drawLiveGps(); return; }
+  const p = [...c, altitude == null ? null : Math.round(altitude), null, now, last && dt > HOLE_MS && d > HOLE_M ? 1 : 0], l = live;
+  live.pts.push(p);
+  elevAt(c[0], c[1]).then(h => { if (h != null) p[3] = +h.toFixed(1); if (live === l && currentTab === 'live') drawLiveNow(); }, () => {});
+  if (Date.now() - liveKept > 5000) keepLive();
+  drawLiveNow(); drawLiveLine();
+}
+function watchLive(on) {
+  if (liveWatch != null) { navigator.geolocation.clearWatch(liveWatch); liveWatch = null; }
+  if (on) liveWatch = navigator.geolocation.watchPosition(onLive, e => {
+    liveErr = e.code === 1 ? 'Localisation non autorisée : active-la dans les réglages du téléphone.' : 'Pas de signal GPS pour le moment.'; drawLiveGps();
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+}
+function setLive(st) {
+  if (st === 'on' && !navigator.geolocation) { toast('Localisation non disponible sur cet appareil.'); return; }
+  if (!live) live = { st: 'pause', ms: 0, from: 0, pts: [] };
+  live.ms = liveMs(); live.from = Date.now(); live.st = st;
+  if (st === 'on') { liveFix = null; liveErr = ''; watchLive(true); keepAwake(); } else { watchLive(false); letSleep(); }
+  keepLive(); drawLiveTab(); drawLiveLine(); if (currentTab === 'live') { drawLive(); $('page').scrollTop = 0; }
+}
+function dropLive() { watchLive(false); live = null; keepLive(); letSleep(); drawLiveTab(); drawLiveLine(); }
+function saveLive(name) {
+  const f = liveFacts(), first = new Date(live.pts[0][4]), n = trackSeq++;
+  const t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: name.trim() || liveName(), visible: true, date: Date.now(), wpts: [], ...f, bbox: bboxOf(f.coords), rec: { ms: live.ms }, log: { st: 'done', day: dayKey(first), note: '' } };
+  if (!f.eles) t.fix = true;                                    // dénivelé à calculer dès que les altitudes seront lisibles
+  addTrackLayers(t); tracks.unshift(t); dropLive();
+  applyTrackOrder(); renderTracks(); saveTracks().then(() => toast('Parcours enregistré dans tes tracés.', 4000)); loadPois(t); openDetail('track', t.id);
+}
+const liveName = () => `Parcours du ${new Date(live.pts[0]?.[4] || Date.now()).toLocaleDateString('fr-FR')}`;
+function drawLiveTab() {
+  const on = live?.st === 'on', txt = !live ? 'Enregistrer' : on ? fmtClk(liveMs()) : live.st === 'pause' ? 'En pause' : 'À garder ?';
+  $('liveTab').classList.toggle('run', on); if ($('liveLbl').textContent !== txt) $('liveLbl').textContent = txt;
+  $('liveTab').setAttribute('aria-label', !live ? 'Enregistrer mon parcours' : on ? 'Enregistrement en cours' : live.st === 'pause' ? 'Enregistrement en pause' : 'Parcours terminé, à enregistrer');
+}
+// Page : au repos, en cours ou en pause, puis terminé
+function drawLive() {
+  const box = $('tab-live'), st = live?.st, q = c => box.querySelector(c);
+  const top = (txt, on) => `<div class="lvt"><div class="st${on ? ' on' : ''}">${txt}</div><div class="clk"></div><div class="tiles"></div><div class="gps" role="status"></div></div>`, shape = '<svg class="lvs" aria-hidden="true" hidden></svg>';
+  const warn = '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
+  if (!live) {
+    box.innerHTML = `${top('Prêt à enregistrer')}<button class="btn big go" style="margin-top:12px">Démarrer</button>${warn}`;
+    q('.go').onclick = () => setLive('on');
+  } else if (st === 'end') {
+    const ok = live.pts.length > 1;
+    box.innerHTML = `${top('Parcours terminé')}${shape}${ok ? '<label class="nm" for="liveNm">Nom du parcours</label><input type="text" id="liveNm" maxlength="120"><button class="btn big save" style="margin-top:12px">Enregistrer dans mes tracés</button>' : '<p class="muted note">Trop peu de positions reçues pour créer un tracé.</p>'}<button class="btn ghost big more">Reprendre l'enregistrement</button><button class="btn del big drop"></button>`;
+    if (ok) { q('#liveNm').value = live.name ?? liveName(); q('#liveNm').oninput = e => { live.name = e.target.value; keepLive(); }; q('.save').onclick = () => saveLive(q('#liveNm').value); }
+    q('.more').onclick = () => setLive('on');
+    confirmBtn(q('.drop'), 'Supprimer ce parcours', () => { dropLive(); drawLive(); toast('Parcours supprimé.', 3000); });
+  } else {
+    box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button><button class="btn stop">Terminer</button></div>${shape}<button class="btn ghost big see">Voir sur la carte</button>${st === 'on' ? warn : ''}`;
+    q('.hold').onclick = () => setLive(st === 'on' ? 'pause' : 'on'); q('.stop').onclick = () => setLive('end');
+    q('.see').onclick = () => { showTab('map'); if (prof && !follow) closeProfile(); locate(); };
+  }
+  drawLiveNow();
+}
+function drawLiveClk() { const el = $('tab-live').querySelector('.clk'); if (el) el.textContent = fmtClk(liveMs()); }
+function drawLiveNow() {
+  if (currentTab !== 'live') return;
+  const box = $('tab-live'), f = live?.pts.length ? liveFacts() : null, alt = f?.eles && f.eles[f.eles.length - 1];
+  drawLiveClk(); drawLiveGps();
+  box.querySelector('.tiles').innerHTML = tilesHtml([[fmtDist(f?.dist || 0), 'distance'], [`+${fmtN(Math.round(f?.up || 0))} m`, 'dénivelé'], live?.st === 'end' ? [`−${fmtN(Math.round(f?.down || 0))} m`, 'descente'] : [alt == null ? '–' : `${fmtN(Math.round(alt))} m`, 'altitude']]);
+  const svg = box.querySelector('.lvs'); if (!svg) return;
+  const show = f && f.coords.length > 1; svg.toggleAttribute('hidden', !show); svg.style.display = show ? '' : 'none'; if (!show) return;
+  const W = svg.clientWidth || 340, H = svg.clientHeight || 180, [w, s, e, n] = bboxOf(f.coords), kx = Math.cos((s + n) / 2 * Math.PI / 180), k = Math.min((W - 40) / Math.max((e - w) * kx, 1e-4), (H - 40) / Math.max(n - s, 1e-4));
+  const xy = c => [W / 2 + (c[0] - (w + e) / 2) * kx * k, H / 2 - (c[1] - (s + n) / 2) * k].map(v => v.toFixed(1)).join(' ');
+  let walk = '', hole = ''; f.coords.forEach((c, i) => { const g = i && live.pts[i][5]; if (g) hole += `M${xy(f.coords[i - 1])}L${xy(c)}`; walk += (i && !g ? 'L' : 'M') + xy(c); });
+  const [ax, ay] = xy(f.coords[0]).split(' '), [bx, by] = xy(f.coords[f.coords.length - 1]).split(' ');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<path d="${walk}" style="stroke:var(--c1)"/><path class="hole" d="${hole}" style="stroke:var(--c1)"/><circle cx="${ax}" cy="${ay}" r="5" style="fill:var(--bg);stroke:var(--c1)" stroke-width="3"/><circle cx="${bx}" cy="${by}" r="7" style="fill:var(--c1);stroke:var(--bg)" stroke-width="3"/>`;
+}
+function drawLiveGps() {
+  const el = currentTab === 'live' && $('tab-live').querySelector('.gps'); if (!el) return;
+  const holes = live ? live.pts.filter(p => p[5]).length : 0, lost = liveFix && Date.now() - liveFix.at > 30000;
+  const gps = live?.st !== 'on' ? '' : liveErr || (!liveFix ? 'Recherche du signal GPS…' : lost ? 'Signal GPS perdu, en attente…' : liveFix.acc > LIVE_ACC ? `Signal GPS trop faible (à ${fmtN(Math.round(liveFix.acc))} m près)` : `Signal GPS : à ${fmtN(Math.round(liveFix.acc))} m près`);
+  const txt = [gps, holes ? `${holes} trou${holes > 1 ? 's' : ''} dans le parcours, relié${holes > 1 ? 's' : ''} en ligne droite` : ''].filter(Boolean).join(' · ');
+  if (el.textContent !== txt) el.textContent = txt;
+  el.classList.toggle('bad', !!liveErr && live?.st === 'on' || !!lost || !!liveFix && live?.st === 'on' && liveFix.acc > LIVE_ACC);
+}
+// Le parcours sur la carte, au-dessus des tracés ; les trous en pointillés
+function drawLiveLine() {
+  if (!map.style?._loaded) { map.once('style.load', drawLiveLine); return; }
+  const pts = live?.pts || [], runs = [], holes = [];
+  pts.forEach((p, i) => { const c = [p[0], p[1]]; if (!i || p[5]) { if (i) holes.push([[pts[i - 1][0], pts[i - 1][1]], c]); runs.push([c]); } else runs[runs.length - 1].push(c); });
+  const line = (coordinates, hole) => ({ type: 'Feature', properties: { hole }, geometry: { type: 'LineString', coordinates } });
+  const data = { type: 'FeatureCollection', features: [...runs.filter(r => r.length > 1).map(r => line(r, false)), ...holes.map(h => line(h, true))] };
+  if (map.getSource('live')) map.getSource('live').setData(data);
+  else {
+    if (!pts.length) return;
+    const layout = { 'line-cap': 'round', 'line-join': 'round' };
+    map.addSource('live', { type: 'geojson', data });
+    map.addLayer({ id: 'live-casing', type: 'line', source: 'live', filter: ['!', ['get', 'hole']], paint: { 'line-color': '#fff', 'line-width': 8 }, layout });
+    map.addLayer({ id: 'live', type: 'line', source: 'live', filter: ['!', ['get', 'hole']], paint: { 'line-color': '#e0202b', 'line-width': 5 }, layout });
+    map.addLayer({ id: 'live-hole', type: 'line', source: 'live', filter: ['get', 'hole'], paint: { 'line-color': '#e0202b', 'line-width': 3, 'line-dasharray': [1, 2] } });
+    if (map.getLayer('pois')) map.moveLayer('pois');
+  }
+  refreshTerrain();
+}
+setInterval(() => { if (live?.st !== 'on' || document.hidden) return; drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (live?.st !== 'on') return;
+  if (document.hidden) { keepLive(); return; }
+  keepAwake(); watchLive(true); drawLiveTab();
+});
+window.addEventListener('pagehide', () => { if (live) keepLive(); });
+// Application fermée pendant un enregistrement : on le reprend à la réouverture ; après 12 h sans position, on le considère comme terminé
+(() => {
+  let s = null; try { s = JSON.parse(localStorage.getItem('parcours')); } catch (e) {}
+  if (!s || !['on', 'pause', 'end'].includes(s.st) || !Array.isArray(s.pts)) return;
+  live = s; const last = s.pts.length ? s.pts[s.pts.length - 1][4] : s.from;
+  if (s.st === 'on' && Date.now() - last > 12 * 3600e3) { s.ms += Math.max(0, last - s.from); s.st = 'end'; keepLive(); }
+  drawLiveTab(); drawLiveLine();
+  if (s.st === 'on') { watchLive(true); keepAwake(); }
+})();
 
 /* ---------- Survol 3D d'un tracé ---------- */
 // La caméra suit le tracé par l'arrière, au-dessus des photos aériennes. Tout son trajet est calculé avant le départ :
