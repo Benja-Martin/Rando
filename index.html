@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-b0sNp7J2NNY8hSzywpLp6RwWH3szf/NmHwfbOJQK8B0='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-/7+fAEmk11Tu/owodOzDfSIhfuwNdW44JeryORuxjhQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -357,6 +357,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .lvm { position:relative; height:clamp(260px, 100vh - 500px - var(--top), 440px); margin-top:12px; border-radius:24px; overflow:hidden; background:var(--bg2); isolation:isolate; } .lvm.end { height:220px; } #liveMap { position:absolute; inset:0; } #liveMap .maplibregl-ctrl-bottom-right { bottom:0; }
   .lvm button.mb { position:absolute; right:10px; top:10px; z-index:2; width:44px; height:44px; padding:0; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; } .lvm button.mb.me { top:62px; } .lvm button.mb[hidden] { display:none; }
   #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
+  .lvt .tiles:empty, .lvt .gps:empty { display:none; } .guide h4 { margin:16px 0 4px; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .guide p { margin:8px 0 0; } .guide a { color:var(--accent); font-weight:600; } .guide ol { margin:4px 0 0; padding-left:22px; } .guide li { margin:6px 0; line-height:1.4; } .guide li b { font-weight:650; }
+  .cpy { min-height:36px; padding:4px 14px; border:0; border-radius:18px; background:var(--tint); color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .guide .nmc { user-select:text; -webkit-user-select:text; } #tab-live .seg.pick button { min-height:42px; }
   /* Carte : recherche, boutons, panneaux */
   #search { max-width:none; left:12px; right:12px; pointer-events:none; } #search > * { pointer-events:auto; }
   #search .bar { display:flex; gap:8px; pointer-events:none; } #search .bar > * { pointer-events:auto; }
@@ -3391,13 +3393,13 @@ setInterval(() => { if (follow && !document.hidden) drawFollow(); }, 60000);    
 document.addEventListener('visibilitychange', () => { if (follow && document.visibilityState === 'visible') { keepAwake(); watchPos(); } });
 
 /* ---------- Enregistrer mon parcours ---------- */
-// live : { st: 'on' | 'pause' | 'end', ms: durée déjà comptée, from: début du morceau en cours, pts: [[lng, lat, altitude du GPS, altitude du relief, heure, trou]] }
+// live : { st: 'on' | 'pause' | 'end', ou 'ext' | 'got' avec app et start quand une autre application enregistre, ms: durée déjà comptée, from: début du morceau en cours, pts: [[lng, lat, altitude du GPS, altitude du relief, heure, trou]] }
 // Le GPS s'arrête quand l'application n'est plus à l'écran : le trou est relié en ligne droite, et signalé.
 const LIVE_ACC = 40, LIVE_STEP = 8, HOLE_MS = 60000, HOLE_M = 50;
 let live = null, liveWatch = null, liveFix = null, liveErr = '', liveKept = 0, liveFull = false;
 const fmtMs = ms => { const m = Math.round(ms / 60e3); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const fmtClk = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), p = v => String(v).padStart(2, '0'); return h ? `${h}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}` : `${p(Math.floor(s / 60))}:${p(s % 60)}`; };
-const liveMs = () => live ? live.ms + (live.st === 'on' ? Math.max(0, Date.now() - live.from) : 0) : 0;
+const liveMs = () => live ? live.ms + (['on', 'ext'].includes(live.st) ? Math.max(0, Date.now() - live.from) : 0) : 0;
 function keepLive() {
   liveKept = Date.now();
   try { if (live) localStorage.setItem('parcours', JSON.stringify(live)); else localStorage.removeItem('parcours'); liveFull = false; }
@@ -3451,9 +3453,77 @@ function saveLive(name) {
 }
 const liveName = () => `Parcours du ${new Date(live.pts[0]?.[4] || Date.now()).toLocaleDateString('fr-FR')}`;
 function drawLiveTab() {
-  const on = live?.st === 'on', txt = !live ? 'Enregistrer' : on ? fmtClk(liveMs()) : live.st === 'pause' ? 'En pause' : 'À garder ?';
+  const on = ['on', 'ext'].includes(live?.st), txt = !live ? 'Enregistrer' : on ? fmtClk(liveMs()) : live.st === 'pause' ? 'En pause' : live.st === 'got' ? 'À importer' : 'À garder ?';
   $('liveTab').classList.toggle('run', on); if ($('liveLbl').textContent !== txt) $('liveLbl').textContent = txt;
-  $('liveTab').setAttribute('aria-label', !live ? 'Enregistrer mon parcours' : on ? 'Enregistrement en cours' : live.st === 'pause' ? 'Enregistrement en pause' : 'Parcours terminé, à enregistrer');
+  $('liveTab').setAttribute('aria-label', !live ? 'Enregistrer mon parcours' : on ? 'Enregistrement en cours' : live.st === 'pause' ? 'Enregistrement en pause' : live.st === 'got' ? 'Parcours à récupérer' : 'Parcours terminé, à enregistrer');
+}
+/* Enregistrer avec une autre application, qui continue écran verrouillé. Une page web ne peut que lancer un raccourci de l'iPhone :
+   il démarre ou arrête l'autre application, puis rouvre celle-ci. Rien ne dit en retour si l'enregistrement a vraiment commencé. */
+const EXT = {
+  yul: { name: 'yul', url: 'https://apps.apple.com/app/id6740010980', start: 'Départ yul', stop: 'Fin yul', paste: true },
+  my: { name: 'myTracks', url: 'https://apps.apple.com/app/id358697908', start: 'Départ myTracks', stop: 'Fin myTracks' }
+};
+let extPref = '', extReady = {};
+try { extPref = localStorage.getItem('enreg-avec') || ''; extReady = JSON.parse(localStorage.getItem('enreg-pret')) || {}; } catch (e) {}
+if (!EXT[extPref]) extPref = '';
+const runShortcut = name => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name); };
+function setReady(k, on) { extReady[k] = on; try { localStorage.setItem('enreg-pret', JSON.stringify(extReady)); } catch (e) {} drawLive(); $('page').scrollTop = 0; }
+function setExt(st, app) {
+  live = { st, app, ms: liveMs(), from: Date.now(), pts: [] };
+  keepLive(); drawLiveTab(); drawLive(); $('page').scrollTop = 0;       // noté avant de partir : l'iPhone peut fermer la page pendant le raccourci
+}
+const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name])].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
+function extGuide(x) {
+  const cp = n => `<b class="nmc">${n}</b> <button class="cpy" data-n="${n}">Copier</button>`, back = '<b>Ouvrir l\'app</b> : choisis cette application (le nom sous son icône).';
+  return `<div class="sec guide"><label class="t">À préparer une seule fois</label>
+    <p>Installe <a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>, fais un premier essai et autorise la position « Toujours ». Crée ensuite deux raccourcis dans l'application Raccourcis, avec exactement ces noms.</p>
+    <h4>1. ${cp(x.start)}</h4><ol><li>L'action de ${x.name} qui démarre un enregistrement.</li><li>${back}</li></ol>
+    <h4>2. ${cp(x.stop)}</h4><ol><li>L'action de ${x.name} qui arrête l'enregistrement.</li>${x.paste ? `<li><b>Attendre</b> : 3 secondes.</li><li><b>Obtenir le contenu du dossier</b> : le dossier où ${x.name} range ses parcours.</li><li><b>Filtrer les fichiers</b> : trie par date de création, le plus récent d'abord, et limite à 1.</li><li><b>Encoder en base64</b>.</li><li><b>Copier dans le presse-papiers</b>.</li>` : ''}<li>${back}</li></ol>
+    <p class="muted">${x.paste ? 'Le parcours arrivera ici en touchant « Coller ». ' : `À la fin, tu exporteras le GPX depuis ${x.name} vers Fichiers, puis tu le choisiras ici. `}Le nom des actions peut varier un peu selon la version de l'iPhone.</p></div>`;
+}
+const bindGuide = box => box.querySelectorAll('.cpy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.n); toast('Nom copié.', 2000); } catch (e) { toast(`Copie impossible. Nom à saisir : ${b.dataset.n}`); } });
+// Presse-papiers rempli par le raccourci : le GPX, encodé en base64 ou non
+function gpxText(raw) {
+  let s = String(raw || '').trim();
+  if (s && !s.startsWith('<') && s.charCodeAt(0) !== 0xFEFF) try { s = new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0))); } catch (e) { return null; }
+  return /<gpx[\s>]/i.test(s.slice(0, 5000)) ? s : null;
+}
+async function takeGpx(text) {
+  $('gpxerr').innerHTML = '';
+  const l = live, t = await loadGpx(new File([text], `${liveName()}.gpx`, { type: 'application/gpx+xml' })).catch(() => null);
+  if (!t) { toast('Ce fichier ne contient pas de parcours lisible.'); return; }
+  const at = [...new DOMParser().parseFromString(text, 'application/xml').getElementsByTagName('trkpt')].map(p => Date.parse(p.getElementsByTagName('time')[0]?.textContent)).filter(Number.isFinite), first = at[0], last = at[at.length - 1];
+  t.log = { st: 'done', day: dayKey(new Date(first || l?.start || Date.now())), note: '' }; if (last > first) t.rec = { ms: last - first };
+  dropLive(); renderTracks(); await saveTracks(); loadPois(t); openDetail('track', t.id);
+  toast(first && Date.now() - last > 12 * HOUR ? `Parcours ajouté. Attention, il date du ${new Date(first).toLocaleDateString('fr-FR')} : vérifie que c'est le bon.` : 'Parcours ajouté à tes tracés.', first && Date.now() - last > 12 * HOUR ? 9000 : 4000);
+}
+async function pasteGpx() {
+  let raw; try { raw = await navigator.clipboard.readText(); } catch (e) { toast('Collage refusé ou impossible. Touche « Coller » dans la bulle qui s\'affiche, ou choisis le fichier GPX.'); return; }
+  const text = gpxText(raw); if (!text) { toast('Le presse-papiers ne contient pas de parcours. Attends quelques secondes et réessaie, ou choisis le fichier GPX.', 8000); return; }
+  await takeGpx(text);
+}
+// Page pendant un enregistrement confié à une autre application, puis pour récupérer le parcours ; vrai si elle s'en est chargée
+function drawExt(box, top, shape) {
+  const x = EXT[live ? live.app : extPref], st = live?.st, q = c => box.querySelector(c); if (!x) return false;
+  if (!live) {
+    const ok = !!extReady[extPref];
+    box.innerHTML = `${extPick()}${ok ? `${top(`Prêt, avec ${x.name}`)}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}<p class="muted note">Le raccourci s'ouvre un instant, puis te ramène ici. Tu peux ensuite verrouiller l'écran.</p><button class="link redo">Revoir la préparation</button>` : `${extGuide(x)}<button class="btn big ready" style="margin-top:12px">Mes raccourcis sont prêts</button>`}`;
+    if (ok) { q('.go').onclick = () => { const k = extPref; setExt('ext', k); live.start = Date.now(); keepLive(); runShortcut(x.start); }; q('.redo').onclick = () => setReady(extPref, false); }
+    else { q('.ready').onclick = () => setReady(extPref, true); bindGuide(box); }
+  } else if (st === 'ext') {
+    box.innerHTML = `${top(`Lancé dans ${x.name}`, true)}<div class="two"><button class="btn ghost undo"></button><button class="btn stop">Terminer</button></div>${shape}<p class="muted note">Cette page ne voit pas si ${x.name} enregistre : vérifie-le au départ. L'écran peut ensuite être verrouillé. Le temps affiché est celui écoulé depuis « Démarrer ».</p>`;
+    q('.stop').onclick = () => { const s = live.start; setExt('got', live.app); live.start = s; keepLive(); runShortcut(x.stop); };
+    confirmBtn(q('.undo'), 'Annuler', () => { dropLive(); drawLive(); toast(`Suivi annulé ici. Si ${x.name} enregistre, arrête-le dans ${x.name}.`); });
+  } else {
+    box.innerHTML = `${top('Récupérer le parcours')}${x.paste ? '<button class="btn big put" style="margin-top:12px">Coller le parcours</button>' : ''}<button class="btn ${x.paste ? 'ghost ' : ''}big pickf"${x.paste ? '' : ' style="margin-top:12px"'}>Choisir le fichier GPX</button><input type="file" class="gpf" accept=".gpx,application/gpx+xml" hidden>
+      <p class="muted note">${x.paste ? `Le raccourci « ${x.stop} » a copié ton parcours. Touche « Coller », puis encore « Coller » dans la bulle de l'iPhone.` : `Dans ${x.name}, exporte le parcours en GPX et enregistre-le dans Fichiers. Reviens ensuite le choisir ici.`}</p>
+      <button class="btn ghost big again">Relancer « ${x.stop} »</button><button class="btn del big drop"></button>`;
+    if (x.paste) q('.put').onclick = pasteGpx;
+    q('.pickf').onclick = () => q('.gpf').click(); q('.gpf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await takeGpx(await f.text()); };
+    q('.again').onclick = () => runShortcut(x.stop);
+    confirmBtn(q('.drop'), 'Abandonner', () => { dropLive(); drawLive(); toast(`Le parcours reste dans ${x.name}.`, 4000); });
+  }
+  return true;
 }
 // Page : au repos, en cours ou en pause, puis terminé
 function drawLive() {
@@ -3462,8 +3532,10 @@ function drawLive() {
   const svg = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const shape = `<div class="lvm${st === 'end' ? ' end' : ''}"><div id="liveMap"></div><button class="mb see" aria-label="Voir en grand sur la carte">${svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>')}</button><button class="mb me" aria-label="Revenir à ma position" hidden>${svg('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>')}</button></div>`;
   const warn = '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
-  if (!live) {
-    box.innerHTML = `${top('Prêt à enregistrer')}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}${warn}`;
+  if (drawExt(box, top, shape)) {
+    if (!$('liveMap')) dropMiniMap();
+  } else if (!live) {
+    box.innerHTML = `${extPick()}${top('Prêt à enregistrer')}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}${warn}`;
     q('.go').onclick = () => setLive('on');
   } else if (st === 'end') {
     const ok = live.pts.length > 1;
@@ -3475,15 +3547,18 @@ function drawLive() {
     box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button><button class="btn stop">Terminer</button></div>${shape}${st === 'on' ? warn : ''}`;
     q('.hold').onclick = () => setLive(st === 'on' ? 'pause' : 'on'); q('.stop').onclick = () => setLive('end');
   }
-  q('.see').onclick = () => { showTab('map'); if (prof && !follow) closeProfile(); if (st === 'end' && live.pts.length > 1) frameLine(live.pts.map(p => [p[0], p[1]])); else locate(); };
-  q('.me').onclick = () => { if (miniMap?.id === 'live') { miniMap.free = false; liveSpot(true); } };
-  drawLiveMap(); drawLiveNow();
+  box.querySelectorAll('.pick button').forEach(b => b.onclick = () => { extPref = b.dataset.v; try { localStorage.setItem('enreg-avec', extPref); } catch (e) {} drawLive(); });
+  if (!q('.lvt')) return;
+  if ($('liveMap')) q('.see').onclick = () => { showTab('map'); if (prof && !follow) closeProfile(); if (st === 'end' && live.pts.length > 1) frameLine(live.pts.map(p => [p[0], p[1]])); else locate(); };
+  if ($('liveMap')) q('.me').onclick = () => { if (miniMap?.id === 'live') { miniMap.free = false; liveSpot(true); } };
+  if ($('liveMap')) drawLiveMap(); drawLiveNow();
 }
 function drawLiveClk() { const el = $('tab-live').querySelector('.clk'); if (el) el.textContent = fmtClk(liveMs()); }
 function drawLiveNow() {
   if (currentTab !== 'live') return;
   const box = $('tab-live'), f = live?.pts.length ? liveFacts() : null, alt = f?.eles && f.eles[f.eles.length - 1];
-  drawLiveClk(); drawLiveGps();
+  if (!box.querySelector('.lvt')) return;
+  drawLiveClk(); drawLiveGps(); if (live?.app || (!live && extPref)) return;
   box.querySelector('.tiles').innerHTML = tilesHtml([[fmtDist(f?.dist || 0), 'distance'], [`+${fmtN(Math.round(f?.up || 0))} m`, 'dénivelé'], live?.st === 'end' ? [`−${fmtN(Math.round(f?.down || 0))} m`, 'descente'] : [alt == null ? '–' : `${fmtN(Math.round(alt))} m`, 'altitude']]);
 }
 function drawLiveGps() {
@@ -3549,8 +3624,9 @@ function drawLiveLine() {
   }
   refreshTerrain();
 }
-setInterval(() => { if (live?.st !== 'on' || document.hidden) return; drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
+setInterval(() => { if (!['on', 'ext'].includes(live?.st) || document.hidden) return; drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
 document.addEventListener('visibilitychange', () => {
+  if (live?.st === 'ext' && !document.hidden) drawLiveTab();
   if (live?.st !== 'on') return;
   if (document.hidden) { keepLive(); return; }
   keepAwake(); watchLive(true); drawLiveTab();
@@ -3559,7 +3635,7 @@ window.addEventListener('pagehide', () => { if (live) keepLive(); });
 // Application fermée pendant un enregistrement : on le reprend à la réouverture ; après 12 h sans position, on le considère comme terminé
 (() => {
   let s = null; try { s = JSON.parse(localStorage.getItem('parcours')); } catch (e) {}
-  if (!s || !['on', 'pause', 'end'].includes(s.st) || !Array.isArray(s.pts)) return;
+  if (!s || !(['on', 'pause', 'end'].includes(s.st) || (['ext', 'got'].includes(s.st) && EXT[s.app])) || !Array.isArray(s.pts)) return;
   live = s; const last = s.pts.length ? s.pts[s.pts.length - 1][4] : s.from;
   if (s.st === 'on' && Date.now() - last > 12 * 3600e3) { s.ms += Math.max(0, last - s.from); s.st = 'end'; keepLive(); }
   drawLiveTab(); drawLiveLine();
