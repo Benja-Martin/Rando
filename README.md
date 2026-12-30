@@ -3,7 +3,8 @@
 Carte de randonnée installable sur téléphone : relief 3D, pentes et altitude en couleurs,
 tracés GPX avec profil altimétrique, survol 3D animé sur les photos aériennes, suivi pendant la rando et météo, points d'intérêt,
 zones téléchargeables pour un usage hors ligne, création d'itinéraire le long des sentiers, noms des sommets en 3D,
-photos et statistiques des randos, vidéo du survol, enregistrement du parcours tant que l'application reste à l'écran.
+photos et statistiques des randos, vidéo du survol, enregistrement du parcours tant que l'application reste à l'écran,
+ou par yul ou myTracks, lancés par des raccourcis de l'iPhone à créer soi-même.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
