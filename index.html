@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-GFh7u8l25PpzBt8jtxovQrER6MO20MALEGUmfVMR5Ao='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-oEc7e+z2A48UtxgHnwd5nhsVSm/ip/mpWxbpCHDJmTg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -354,9 +354,14 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .lvt { background:var(--bg); border-radius:24px; box-shadow:var(--card); padding:16px; margin-top:8px; text-align:center; } .lvt .clk { font-size:60px; line-height:1.1; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .lvt .tiles { margin-top:12px; } .lvt .tiles > * { flex:1; min-width:0; }
   .lvt .st { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; } .lvt .st::before { content:''; width:10px; height:10px; border-radius:5px; background:var(--off); } .lvt .st.on::before { background:var(--sos); }
   .lvt .gps { margin-top:10px; font-size:13px; color:var(--muted); } .lvt .gps.bad { color:var(--amber); font-weight:600; }
+  .lvr { background:var(--bg); border-radius:24px; box-shadow:var(--card); padding:4px 16px; margin-top:12px; } .lvr .rt { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:6px 0; border:0; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; } .lvr .rt span { flex:1; min-width:0; } .lvr .rt small { display:block; font-size:13px; color:var(--muted); } .lvr .rt b { display:block; font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .lvr .rt svg { flex:none; color:var(--muted); }
+  .lvr .tiles { margin:4px 0 12px; } .lvr .tiles b { font-size:17px; } .lvr .tiles span { white-space:nowrap; } @media (max-width:360px) { .lvr .tiles { gap:6px; } .lvr .tiles b { font-size:14px; } .lvr .tiles span { font-size:11px; } } .lvr .msg { margin:0 0 12px; font-size:14px; color:var(--muted); } .lvr .tiles:empty, .lvr .msg:empty { display:none; } .lvr .msg.warn { color:var(--amber); font-weight:650; font-size:16px; } :root[data-look=topo] .lvr { border-radius:10px; margin-top:8px; padding:2px 12px; } #trkDetail .walkit { margin-top:8px; }
+  #dark { position:fixed; inset:0; z-index:50; width:100%; border:0; border-radius:0; padding:24px; background:#000; color:#8a8a8a; font:inherit; font-size:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; text-align:center; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; outline:0; cursor:pointer; } #dark[hidden] { display:none; }
+  #dark .w { color:#d08a1d; font-size:20px; font-weight:600; } #dark .w:empty, #dark .s:empty { display:none; } #dark .h { display:flex; flex-direction:column; gap:10px; opacity:0; transition:opacity .3s; } #dark.hint .h { opacity:1; } #dark b { font-size:44px; font-weight:600; font-variant-numeric:tabular-nums; } #dark.hold b { color:#d0d0d0; }
+  html.black, html.black body { background:#000 !important; } html.black #page, html.black #map, html.black #tabs, html.black #toast { visibility:hidden; }
   .lvm { position:relative; height:clamp(260px, 100vh - 500px - var(--top), 440px); margin-top:12px; border-radius:24px; overflow:hidden; background:var(--bg2); isolation:isolate; } .lvm.end { height:220px; } #liveMap { position:absolute; inset:0; } #liveMap .maplibregl-ctrl-bottom-right { bottom:0; }
   .lvm button.mb { position:absolute; right:10px; top:10px; z-index:2; width:44px; height:44px; padding:0; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; } .lvm button.mb[hidden] { display:none; }
-  #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
+  #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .two.tri .btn { font-size:16px; padding:15px 4px; white-space:nowrap; } @media (max-width:360px) { #tab-live .two.tri .btn { font-size:14px; } } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
   .lvt .tiles:empty, .lvt .gps:empty { display:none; } .guide h4 { margin:16px 0 4px; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .guide p { margin:8px 0 0; } .guide a { color:var(--accent); font-weight:600; } .guide ol { margin:4px 0 0; padding-left:22px; } .guide li { margin:6px 0; line-height:1.4; } .guide li b { font-weight:650; }
   #tab-live .note.tap { font-weight:600; font-size:16px; text-align:center; } .cpy { min-height:36px; padding:4px 14px; border:0; border-radius:18px; background:var(--tint); color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .guide .nmc { user-select:text; -webkit-user-select:text; } #tab-live .seg.pick button { min-height:42px; }
   /* Carte : recherche, boutons, panneaux */
@@ -545,8 +550,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #tell textarea { margin:10px 0 12px; font-size:16px; line-height:1.4; } #tell .row2 { display:flex; gap:10px; } #tell .btn { flex:1; padding:14px; font-size:16px; }
   /* Rentrer au plus court */
   #homeBtn { display:block; width:100%; margin-top:8px; padding:9px 10px; font-size:14px; } #homeBtn[hidden], #prof.mini #homeBtn { display:none; }
-  #homeList { background:var(--bg); border-radius:20px; overflow:hidden; margin-top:10px; } #homeList button { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:9px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
-  #homeList button + button { border-top:1px solid var(--line); } #homeList span { flex:1; min-width:0; overflow-wrap:anywhere; } #homeList small { display:block; color:var(--muted); font-size:13px; } #homeList em { flex:none; font-style:normal; font-weight:650; text-align:right; } #homeList em small { color:var(--accent); font-weight:600; } #homeList button:disabled { opacity:.6; }
+  :is(#homeList, #rteList) { background:var(--bg); border-radius:20px; overflow:hidden; margin-top:10px; } :is(#homeList, #rteList) button { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:9px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+  :is(#homeList, #rteList) button + button { border-top:1px solid var(--line); } :is(#homeList, #rteList) span { flex:1; min-width:0; overflow-wrap:anywhere; } :is(#homeList, #rteList) small { display:block; color:var(--muted); font-size:13px; } :is(#homeList, #rteList) em { flex:none; font-style:normal; font-weight:650; text-align:right; } :is(#homeList, #rteList) em small { color:var(--accent); font-weight:600; } :is(#homeList, #rteList) button:disabled { opacity:.6; }
 
   /* Fonds et détail d'une randonnée */
   .lvls { background:var(--bg); border-radius:20px; overflow:hidden; } .lvls button { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:8px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
@@ -917,6 +922,14 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
 </div>
 <div id="blocked" role="alertdialog" aria-labelledby="blockedT" aria-describedby="blockedTxt" hidden><b id="blockedT"></b><p id="blockedTxt"></p>
   <div class="row2"><button class="btn ghost" id="blockedNo">Fermer</button><button class="btn" id="blockedCopy">Copier</button></div></div>
+<div id="rte" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="rteT">
+    <div class="sh"><h2 id="rteT">Itinéraire à suivre</h2><button class="hb" id="rteX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="muted" id="rteMsg" hidden></p>
+    <div id="rteList"></div>
+  </div>
+</div>
+<button id="dark" hidden aria-label="Écran noir, appuyer longuement pour rallumer"><span class="w" role="status"></span><span class="h"><b></b><span>Garde le doigt appuyé pour rallumer</span><span class="s"></span></span></button>
 <div id="toast"></div>
 <nav id="tabs"><div class="pill">
   <button data-tab="map" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Carte</span></button>
@@ -2504,6 +2517,7 @@ function drawTrackDetail() {
       ${t.osm ? `<dt>Source</dt><dd>${esc(hikeSrc(t.osm.info))}</dd>` : ''}${t.parts ? `<dt>Assemblé avec</dt><dd>${t.parts.map(p => esc(p.name + (p.src ? ` (${p.src})` : ''))).join('<br>')}</dd>` : ''}${t.rec ? `<dt>Durée réelle</dt><dd>${fmtMs(t.rec.ms)}</dd>` : ''}<dt>${t.rec ? 'Enregistré le' : t.via || t.parts ? 'Créé le' : t.osm ? 'Ajouté le' : 'Importé le'}</dt><dd>${t.date > 1e12 ? new Date(t.date).toLocaleDateString('fr-FR') : 'date inconnue'}</dd></dl>
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
+    <button class="btn ghost big walkit">Partir sur ce tracé</button>
     <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button>${turnOf(t) ? '<button class="btn ghost big oneway">Garder l\'aller simple</button>' : canReturn(t) ? '<button class="btn ghost big oneway">Ajouter le retour</button>' : ''}${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}</div>
     <div class="sec"><label class="t">Plan de marche</label><div class="walk"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
@@ -2517,6 +2531,10 @@ function drawTrackDetail() {
   q('.ren').onclick = () => renameRow(q('.tn'), t.name, async name => { t.name = name; await saveTracks(); }, () => { renderTracks(); if (prof) drawProfileName(); });
   q('.fly').onclick = () => startFly(t);
   q('.see').onclick = () => { showTab('map'); focusTrack(t); };
+  q('.walkit').onclick = () => {
+    if (['end', 'got'].includes(live?.st)) { showTab('live'); toast('Garde ou supprime d\'abord ton dernier parcours.'); return; }
+    pickRoute(t.id); showTab('live');
+  };
   q('.pc').textContent = `Durée calculée à ${paceText()}. Modifier`;
   q('.pc').onclick = () => { openDetail('pace'); detail.from = t.id; drawPage(); };
   q('.gpx').onclick = () => shareFile(gpxText(t), fileName(t.name) + '.gpx', 'application/gpx+xml');
@@ -2932,10 +2950,8 @@ function drawTiles() {
   const { t, at } = prof;
   let tiles;
   if (at != null && t.eles) tiles = pointTiles(t, at);
-  else if (isFollowed() && follow.along != null) {
-    const r = remaining();
-    tiles = [[fmtDist(r.dist), r.n > 1 ? `reste étape ${r.i}/${r.n}` : 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]];
-  } else tiles = trackTiles(t);
+  else if (isFollowed() && follow.along != null) tiles = leftTiles();
+  else tiles = trackTiles(t);
   $('profTiles').innerHTML = tilesHtml(tiles);
   drawFollowMsg();
 }
@@ -3259,7 +3275,7 @@ $('areaDel').hidden = !areaPois.length;
 
 // Points encore devant, du plus proche au plus lointain ; hors suivi, tous depuis le départ
 function poisAhead(t) {
-  const from = isFollowed() && follow.along != null ? follow.along : null;
+  const from = follow?.t === t && follow.along != null ? follow.along : null;
   return ptsOf(t).filter(p => !poiOff.includes(p.kind))
     .map(p => ({ p, d: from == null ? p.at[0] : p.at.find(a => a > from + 20) - from }))
     .filter(x => !isNaN(x.d)).sort((a, b) => a.d - b.d);
@@ -3329,20 +3345,21 @@ function onPosition(pos) {
   try { localStorage.setItem('suivi', JSON.stringify({ id: follow.t.id, along: follow.along, peak: follow.peak, joined: follow.joined, date: Date.now() })); } catch (e) {}
   drawFollow();
 }
-function drawFollow() { if (isFollowed()) { drawTiles(); if (prof.at == null) drawChart(); drawPoiList(); } }
-function drawFollowMsg() {
-  const el = $('profMsg'); el.className = '';
-  if (!isFollowed()) { el.textContent = ''; return; }
+const leftTiles = () => { const r = remaining(); return [[fmtDist(r.dist), r.n > 1 ? `reste étape ${r.i}/${r.n}` : 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]]; };
+function drawFollow() {
+  if (isFollowed()) { drawTiles(); if (prof.at == null) drawChart(); drawPoiList(); }
+  drawDark(); if (currentTab === 'live' && !darkOn) { drawRoute(); liveSpot(); }
+}
+function drawFollowMsg() { const el = $('profMsg'), m = isFollowed() ? followMsg() : { txt: '' }; el.className = m.warn ? 'warn' : ''; el.textContent = m.txt; }
+function followMsg() {
   const f = follow, next = f.along != null && poisAhead(f.t)[0];
-  if (f.err) el.textContent = f.err;
-  else if (f.off == null) el.textContent = 'Recherche de ta position…';
-  else if (f.joined && f.away >= 2) { el.className = 'warn'; el.textContent = `Tu t'écartes du tracé : il est à ${fmtDist(f.off)}.`; }
-  else if (!f.joined) el.textContent = `Tu es à ${fmtDist(f.off)} du tracé. Le suivi commencera quand tu le rejoindras.`;
-  else if (geom(f.t).total - f.along < 30) el.textContent = 'Tu es arrivé au bout du tracé.';
-  else {
-    const r = remaining(), sun = sunTimes(new Date(), coordAt(f.t, r.end)), late = sun && Date.now() < sun.set && Date.now() + walkMs(r.dist, r.up) > sun.set;
-    el.textContent = [next ? `Prochain point : ${next.p.name} dans ${fmtDist(next.d)}` : '', late ? `Arrivée prévue après le coucher du soleil (${fmtClock(sun.set)}).` : ''].filter(Boolean).join(' · ');
-  }
+  if (f.err) return { txt: f.err };
+  if (f.off == null) return { txt: 'Recherche de ta position…' };
+  if (f.joined && f.away >= 2) return { warn: true, txt: `Tu t'écartes du tracé : il est à ${fmtDist(f.off)}.` };
+  if (!f.joined) return { txt: `Tu es à ${fmtDist(f.off)} du tracé. Le suivi commencera quand tu le rejoindras.` };
+  if (geom(f.t).total - f.along < 30) return { txt: 'Tu es arrivé au bout du tracé.' };
+  const r = remaining(), sun = sunTimes(new Date(), coordAt(f.t, r.end)), late = sun && Date.now() < sun.set && Date.now() + walkMs(r.dist, r.up) > sun.set;
+  return { txt: [next ? `Prochain point : ${next.p.name} dans ${fmtDist(next.d)}` : '', late ? `Arrivée prévue après le coucher du soleil (${fmtClock(sun.set)}).` : ''].filter(Boolean).join(' · ') };
 }
 function beep() {
   try {
@@ -3355,7 +3372,8 @@ function beep() {
   try { navigator.vibrate?.([200, 100, 200]); } catch (e) {}
 }
 // Écran maintenu allumé : dans une page web, le GPS s'arrête quand l'écran se verrouille
-const needAwake = () => !!follow || live?.st === 'on';
+// (avec une autre application qui enregistre, l'écran peut se verrouiller : le suivi reprend au déverrouillage)
+const needAwake = () => live?.st === 'on' || (!!follow && live?.st !== 'ext');
 async function keepAwake() {
   if (wake && !wake.released) return;
   try { const w = await navigator.wakeLock.request('screen'); if (!needAwake() || (wake && !wake.released)) w.release(); else wake = w; } catch (e) {}
@@ -3386,6 +3404,7 @@ function stopFollow() {
   letSleep();
   try { localStorage.removeItem('suivi'); } catch (e) {}
   if (prof) { prof.mini = false; drawProfile(); }
+  if (currentTab === 'live') drawRoute();
 }
 $('followBtn').onclick = () => { if (!prof) return; if (isFollowed()) { if (prof.t.ret) endHome(prof.t); else stopFollow(); } else { unlockAudio(); startFollow(prof.t); } };
 // L'iPhone peut fermer l'application en arrière-plan : on reprend le suivi en cours à la réouverture
@@ -3445,12 +3464,14 @@ function watchLive(on) {
 }
 function setLive(st) {
   if (st === 'on' && !navigator.geolocation) { toast('Localisation non disponible sur cet appareil.'); return; }
-  if (!live) live = { st: 'pause', ms: 0, from: 0, pts: [] };
+  const fresh = !live || live.st === 'end'; if (!live) live = { st: 'pause', ms: 0, from: 0, pts: [], route: liveRoute()?.id };
+  if (st !== 'on') setDark(false);
   live.ms = liveMs(); live.from = Date.now(); live.st = st;
   if (st === 'on') { liveFix = null; liveErr = ''; watchLive(true); keepAwake(); } else { watchLive(false); letSleep(); }
+  if (st === 'on' && fresh) goRoute(); else if (st === 'end') endRoute();
   keepLive(); drawLiveTab(); drawLiveLine(); if (currentTab === 'live') { drawLive(); $('page').scrollTop = 0; }
 }
-function dropLive() { watchLive(false); live = null; keepLive(); letSleep(); drawLiveTab(); drawLiveLine(); }
+function dropLive() { watchLive(false); live = null; livePick = ''; keepLive(); letSleep(); drawLiveTab(); drawLiveLine(); }
 function saveLive(name) {
   const f = liveFacts(), first = new Date(live.pts[0][4]), n = trackSeq++;
   const t = { id: 'gpx' + n, seq: n, color: palette[n % palette.length], name: name.trim() || liveName(), visible: true, date: Date.now(), wpts: [], ...f, bbox: bboxOf(f.coords), rec: { ms: live.ms }, log: { st: 'done', day: dayKey(first), note: '' } };
@@ -3472,14 +3493,15 @@ const EXT = {
 };
 let extPref = '', extReady = {}, extHand = false;
 try { extHand = localStorage.getItem('enreg-dos') === '1'; extPref = localStorage.getItem('enreg-avec') || ''; extReady = JSON.parse(localStorage.getItem('enreg-pret')) || {}; } catch (e) {}
-if (!EXT[extPref]) extPref = '';
+if (!EXT[extPref] && extPref !== 'noir') extPref = '';
 const runShortcut = name => { if (!extHand) location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name); };
 function setReady(k, on) { extReady[k] = on; try { localStorage.setItem('enreg-pret', JSON.stringify(extReady)); } catch (e) {} drawLive(); $('page').scrollTop = 0; }
 function setExt(st, app) {
-  live = { st, app, ms: liveMs(), from: Date.now(), pts: [] };
+  const route = live ? live.route : liveRoute()?.id; live = { st, app, ms: liveMs(), from: Date.now(), pts: [], route };
+  if (st === 'ext') { goRoute(); letSleep(); } else endRoute();
   keepLive(); drawLiveTab(); drawLive(); $('page').scrollTop = 0;       // noté avant de partir : l'iPhone peut fermer la page pendant le raccourci
 }
-const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name])].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
+const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name]), ['noir', 'Écran noir']].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
 const extBox = () => `<div class="row"><input type="checkbox" id="extHand"${extHand ? ' checked' : ''}><label for="extHand">Je tapote le dos de l'iPhone</label></div>`;
 function extGuide(x) {
   const cp = n => `<b class="nmc">${n}</b> <button class="cpy" data-n="${n}">Copier</button>`;
@@ -3515,17 +3537,17 @@ async function pasteGpx() {
   await takeGpx(text);
 }
 // Page pendant un enregistrement confié à une autre application, puis pour récupérer le parcours ; vrai si elle s'en est chargée
-function drawExt(box, top, shape) {
+function drawExt(box, top, shape, way) {
   const x = EXT[live ? live.app : extPref], st = live?.st, q = c => box.querySelector(c); if (!x) return false;
   if (!live) {
     const ok = !!extReady[extPref];
-    box.innerHTML = `${extPick()}${ok ? `${top(`Prêt, avec ${x.name}`)}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}<p class="muted note">${extHand ? `Touche Démarrer, puis tapote 2 fois le dos de l'iPhone : c'est ce geste qui lance ${x.name}.` : 'Raccourcis s\'ouvre : reviens ici avec la petite flèche en haut à gauche de l\'écran.'} Tu peux ensuite verrouiller l'écran.</p><button class="link redo">Revoir la préparation</button>` : `${extGuide(x)}<button class="btn big ready" style="margin-top:12px">Mes raccourcis sont prêts</button>`}`;
-    if (ok) { q('.go').onclick = () => { const k = extPref; setExt('ext', k); live.start = Date.now(); keepLive(); runShortcut(x.start); }; q('.redo').onclick = () => setReady(extPref, false); }
+    box.innerHTML = `${extPick()}${ok ? `${top(`Prêt, avec ${x.name}`)}${way}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}<p class="muted note">${extHand ? `Touche Démarrer, puis tapote 2 fois le dos de l'iPhone : c'est ce geste qui lance ${x.name}.` : 'Raccourcis s\'ouvre : reviens ici avec la petite flèche en haut à gauche de l\'écran.'} Tu peux ensuite verrouiller l'écran.</p><button class="link redo">Revoir la préparation</button>` : `${extGuide(x)}<button class="btn big ready" style="margin-top:12px">Mes raccourcis sont prêts</button>`}`;
+    if (ok) { q('.go').onclick = () => { const k = extPref; if (liveRoute()) unlockAudio(); setExt('ext', k); live.start = Date.now(); keepLive(); runShortcut(x.start); }; q('.redo').onclick = () => setReady(extPref, false); }
     else { q('.ready').onclick = () => setReady(extPref, true); bindGuide(box); $('extHand').onchange = e => { extHand = e.target.checked; try { localStorage.setItem('enreg-dos', extHand ? '1' : '0'); } catch (err) {} }; }
   } else if (st === 'ext') {
-    box.innerHTML = `${top(extHand ? `Avec ${x.name}` : `Lancé dans ${x.name}`, true)}${extHand ? `<p class="note tap">Tapote 2 fois le dos de l'iPhone pour lancer ${x.name}, si ce n'est pas déjà fait.</p>` : ''}<div class="two"><button class="btn ghost undo"></button><button class="btn stop">Terminer</button></div>${shape}<p class="muted note">Cette page ne voit pas si ${x.name} enregistre : vérifie-le au départ. L'écran peut ensuite être verrouillé. Le temps affiché est celui écoulé depuis « Démarrer ».</p>`;
+    box.innerHTML = `${top(extHand ? `Avec ${x.name}` : `Lancé dans ${x.name}`, true)}${extHand ? `<p class="note tap">Tapote 2 fois le dos de l'iPhone pour lancer ${x.name}, si ce n'est pas déjà fait.</p>` : ''}<div class="two"><button class="btn ghost undo"></button><button class="btn stop">Terminer</button></div>${way}${shape}<p class="muted note">${follow ? 'Écran verrouillé, le suivi de l\'itinéraire est en pause et l\'alerte d\'écart ne sonne pas : il reprend quand tu reviens ici. ' : ''}Cette page ne voit pas si ${x.name} enregistre : vérifie-le au départ. L'écran peut ensuite être verrouillé. Le temps affiché est celui écoulé depuis « Démarrer ».</p>`;
     q('.stop').onclick = () => { const s = live.start; setExt('got', live.app); live.start = s; keepLive(); runShortcut(x.stop); };
-    confirmBtn(q('.undo'), 'Annuler', () => { dropLive(); drawLive(); toast(`Suivi annulé ici. Si ${x.name} enregistre, arrête-le dans ${x.name}.`); });
+    confirmBtn(q('.undo'), 'Annuler', () => { endRoute(); dropLive(); drawLive(); toast(`Suivi annulé ici. Si ${x.name} enregistre, arrête-le dans ${x.name}.`); });
   } else {
     box.innerHTML = `${top('Récupérer le parcours')}${extHand ? `<p class="note tap">Tapote 3 fois le dos de l'iPhone pour arrêter ${x.name}, attends la fin du raccourci, puis récupère le parcours.</p>` : ''}<button class="btn big put" style="margin-top:12px">Coller le parcours</button><button class="btn ghost big pickf">Choisir le fichier GPX</button><input type="file" class="gpf" accept=".gpx,application/gpx+xml" hidden>
       <p class="muted note">« Coller » marche si ton raccourci « ${x.stop} » copie le parcours : touche encore « Coller » dans la bulle de l'iPhone. Sinon, choisis le GPX le plus récent dans le dossier de ${x.name}.</p>
@@ -3543,12 +3565,13 @@ function drawLive() {
   const top = (txt, on) => `<div class="lvt"><div class="st${on ? ' on' : ''}">${txt}</div><div class="clk"></div><div class="tiles"></div><div class="gps" role="status"></div></div>`;
   const svg = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const shape = `<div class="lvm${st === 'end' ? ' end' : ''}"><div id="liveMap"></div><button class="mb me" aria-label="Revenir à ma position" hidden>${svg('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>')}</button></div>`;
-  const warn = '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
-  if (drawExt(box, top, shape)) {
+  const way = '<div class="lvr"><button class="rt"><span><small>Itinéraire à suivre</small><b></b></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="tiles"></div><div class="msg" role="status"></div></div>';
+  const warn = !live && extPref === 'noir' ? '<p class="muted note">L\'écran devient noir au départ, mais il reste allumé : l\'enregistrement et l\'alerte d\'écart continuent. Garde le doigt appuyé une seconde pour revenir. Ne verrouille pas le téléphone : l\'iPhone couperait le GPS.</p>' : '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
+  if (drawExt(box, top, shape, way)) {
     if (!$('liveMap')) dropMiniMap();
   } else if (!live) {
-    box.innerHTML = `${extPick()}${top('Prêt à enregistrer')}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}${warn}`;
-    q('.go').onclick = () => setLive('on');
+    box.innerHTML = `${extPick()}${top('Prêt à enregistrer')}${way}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}${warn}`;
+    q('.go').onclick = () => { if (liveRoute()) unlockAudio(); setLive('on'); if (extPref === 'noir' && live?.st === 'on') setDark(true); };
   } else if (st === 'end') {
     const ok = live.pts.length > 1;
     box.innerHTML = `${top('Parcours terminé')}${shape}${ok ? '<label class="nm" for="liveNm">Nom du parcours</label><input type="text" id="liveNm" maxlength="120"><button class="btn big save" style="margin-top:12px">Enregistrer dans mes tracés</button>' : '<p class="muted note">Trop peu de positions reçues pour créer un tracé.</p>'}<button class="btn ghost big more">Reprendre l'enregistrement</button><button class="btn del big drop"></button>`;
@@ -3556,20 +3579,91 @@ function drawLive() {
     q('.more').onclick = () => setLive('on');
     confirmBtn(q('.drop'), 'Supprimer ce parcours', () => { dropLive(); drawLive(); toast('Parcours supprimé.', 3000); });
   } else {
-    box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button><button class="btn stop">Terminer</button></div>${shape}${st === 'on' ? warn : ''}`;
+    box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two${st === 'on' ? ' tri' : ''}"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button>${st === 'on' ? '<button class="btn ghost blk">Écran noir</button>' : ''}<button class="btn stop">Terminer</button></div>${way}${shape}${st === 'on' ? warn : ''}`;
+    if (q('.blk')) q('.blk').onclick = () => setDark(true);
     q('.hold').onclick = () => setLive(st === 'on' ? 'pause' : 'on'); q('.stop').onclick = () => setLive('end');
   }
   box.querySelectorAll('.pick button').forEach(b => b.onclick = () => { extPref = b.dataset.v; try { localStorage.setItem('enreg-avec', extPref); } catch (e) {} drawLive(); });
   if (!q('.lvt')) return;
   if ($('liveMap')) q('.me').onclick = () => { if (miniMap?.id === 'live') { miniMap.free = false; liveSpot(true); } };
+  if (q('.rt')) q('.rt').onclick = showRoutes; drawRoute();
   if ($('liveMap')) drawLiveMap(); drawLiveNow();
 }
+/* Itinéraire à suivre pendant l'enregistrement : le suivi d'un tracé existant, lancé et arrêté avec lui. Le parcours est enregistré à part. */
+let livePick = '';                  // tracé choisi avant le départ
+const liveRoute = () => follow ? follow.t : live ? null : tracks.find(t => t.id === livePick) || null;
+function goRoute() { const t = tracks.find(t => t.id === live.route); if (t && !follow) startFollow(t); }
+function endRoute() { if (!follow) return; const t = follow.t; stopFollow(); if (t.ret) removeTrack(tracks.indexOf(t)); }
+function pickRoute(id) {
+  const t = tracks.find(t => t.id === id), busy = ['on', 'pause', 'ext'].includes(live?.st); livePick = id;
+  if (busy) { live.route = id; keepLive(); }
+  if (follow && follow.t !== t) endRoute();
+  if (busy && t && !follow) { unlockAudio(); startFollow(t); }
+  if (miniMap?.id === 'live') miniMap.free = false;
+  if (currentTab === 'live') drawLive();
+}
+function drawRoute() {
+  const box = $('tab-live').querySelector('.lvr'), t = liveRoute(); drawRouteLine(); if (!box) return;
+  const m = follow ? followMsg() : { txt: '' }, el = box.querySelector('.msg');
+  box.querySelector('b').textContent = t ? t.name : 'Aucun';
+  box.querySelector('.tiles').innerHTML = !t ? '' : tilesHtml(!follow ? trackTiles(t) : follow.along != null ? leftTiles() : []);
+  if (el.textContent !== m.txt) el.textContent = m.txt; el.classList.toggle('warn', !!m.warn);
+}
+function drawRouteLine() {
+  if (miniMap?.id !== 'live') return;
+  const t = liveRoute(), k = t && t.coords; if (miniMap.way === k) return;
+  const src = miniMap.map.getSource('way'); if (!src) return;
+  miniMap.way = k; src.setData(wayGeo());
+}
+const wayGeo = () => { const t = liveRoute(); return { type: 'FeatureCollection', features: t ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: t.coords } }] : [] }; };
+// Les tracés les plus proches d'abord
+function showRoutes() {
+  const cur = liveRoute()?.id || '', fill = () => {
+    const near = lastPos && Date.now() - lastPos.date < 24 * HOUR, kx = near && Math.cos(lastPos.lat * Math.PI / 180);
+    const away = t => { let b = Infinity; for (const c of t.coords) { const x = (c[0] - lastPos.lng) * kx, y = c[1] - lastPos.lat, d = x * x + y * y; if (d < b) b = d; } return Math.sqrt(b) * 111000; };
+    const list = tracks.filter(t => !t.ret).map(t => ({ t, d: near ? away(t) : null })); if (near) list.sort((a, b) => a.d - b.d);
+    $('rteList').innerHTML = '';
+    [{ t: null }, ...list].forEach(({ t, d }) => {
+      const b = document.createElement('button'), on = (t?.id || '') === cur; b.setAttribute('aria-pressed', on);
+      b.innerHTML = `<span>${t ? esc(t.name) : 'Aucun'}<small>${t ? [`${fmtDist(t.dist)} · +${fmtN(Math.round(t.up))} m`, d == null ? '' : d < 150 ? 'tu y es' : `à ${fmtDist(d)} d'ici`].filter(Boolean).join(' · ') : 'Enregistrer sans suivre de tracé'}</small></span><em>${on ? '✓' : ''}</em>`;
+      b.onclick = () => { showModal('rte', false); pickRoute(t ? t.id : ''); }; $('rteList').appendChild(b);
+    });
+    $('rteMsg').textContent = list.length ? '' : 'Tu n\'as pas encore de tracé.'; $('rteMsg').hidden = !!list.length;
+  };
+  fill(); showModal('rte', true);
+  if (navigator.geolocation && (!lastPos || Date.now() - lastPos.date > 10 * 60e3)) navigator.geolocation.getCurrentPosition(p => { keepPos(p); if (!$('rte').hidden) fill(); }, () => {}, { timeout: 15000, maximumAge: 60000 });
+}
+/* Écran noir : la page reste active et l'écran allumé, sinon l'iPhone couperait le GPS. Un appui d'une seconde le rallume, pour ignorer les frôlements dans la poche. */
+let darkOn = false, darkHold = null, darkHint = null, darkColor = '';
+function setDark(on) {
+  if (on === darkOn) return; darkOn = on; clearTimeout(darkHold); clearTimeout(darkHint);
+  const bar = document.querySelector('meta[name=theme-color]');
+  if (on) { darkColor = bar.content; bar.content = '#000000'; } else bar.content = darkColor;
+  document.documentElement.classList.toggle('black', on); $('dark').hidden = !on;
+  if (on) { drawDark(); hintDark(5000); $('dark').focus({ preventScroll: true }); keepAwake().then(drawDark); }
+  else { $('dark').classList.remove('hint', 'hold'); drawLiveLine(); if (currentTab === 'live') { drawRoute(); drawLiveNow(); liveSpot(true); } }
+}
+function hintDark(ms) { $('dark').classList.add('hint'); clearTimeout(darkHint); darkHint = setTimeout(() => $('dark').classList.remove('hint'), ms); }
+function drawDark() {
+  if (!darkOn) return;
+  const m = follow ? followMsg() : {}, txt = m.warn ? m.txt : liveErr, el = $('dark').querySelector('.w');
+  if (el.textContent !== txt) el.textContent = txt;
+  $('dark').querySelector('b').textContent = fmtClk(liveMs());
+  $('dark').querySelector('.s').textContent = wake && !wake.released ? '' : 'L\'iPhone risque de se verrouiller tout seul : désactive le mode économie d\'énergie.';
+}
+(() => {
+  const el = $('dark'), up = () => { clearTimeout(darkHold); el.classList.remove('hold'); };
+  el.addEventListener('pointerdown', () => { hintDark(3000); el.classList.add('hold'); clearTimeout(darkHold); darkHold = setTimeout(() => setDark(false), 1000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, up));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', e => { if (!e.detail) setDark(false); });      // clavier ou VoiceOver
+})();
 function drawLiveClk() { const el = $('tab-live').querySelector('.clk'); if (el) el.textContent = fmtClk(liveMs()); }
 function drawLiveNow() {
-  if (currentTab !== 'live') return;
+  if (currentTab !== 'live' || darkOn) return;
   const box = $('tab-live'), f = live?.pts.length ? liveFacts() : null, alt = f?.eles && f.eles[f.eles.length - 1];
   if (!box.querySelector('.lvt')) return;
-  drawLiveClk(); drawLiveGps(); if (live?.app || (!live && extPref)) return;
+  drawLiveClk(); drawLiveGps(); if (live?.app || (!live && EXT[extPref])) return;
   box.querySelector('.tiles').innerHTML = tilesHtml([[fmtDist(f?.dist || 0), 'distance'], [`+${fmtN(Math.round(f?.up || 0))} m`, 'dénivelé'], live?.st === 'end' ? [`−${fmtN(Math.round(f?.down || 0))} m`, 'descente'] : [alt == null ? '–' : `${fmtN(Math.round(alt))} m`, 'altitude']]);
 }
 function drawLiveGps() {
@@ -3600,29 +3694,33 @@ function drawLiveMap() {
   dropMiniMap();
   const base = $('base').value, c = map.getCenter(), at = lastPos ? [lastPos.lng, lastPos.lat] : [c.lng, c.lat];
   const m = new maplibregl.Map({ container: el, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 17, center: at, zoom: lastPos ? 15 : Math.min(map.getZoom(), 15),
-    style: { version: 8, sources: { base: map.getStyle().sources[base], live: { type: 'geojson', data: liveGeo() } },
+    style: { version: 8, sources: { base: map.getStyle().sources[base], way: { type: 'geojson', data: wayGeo() }, live: { type: 'geojson', data: liveGeo() } },
       layers: [{ id: 'base', type: 'raster', source: 'base', paint: { 'raster-brightness-max': isDark() ? 0.6 : 1 } },
-        ...liveLayers()] } });
+        { id: 'way-casing', type: 'line', source: 'way', paint: { 'line-color': '#fff', 'line-width': 9 }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
+        { id: 'way', type: 'line', source: 'way', paint: { 'line-color': '#1565d8', 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } }, ...liveLayers()] } });
   miniMap = { id: 'live', map: m, free: false, st, dot: null };
   m.addControl(new maplibregl.AttributionControl({ compact: true })); m.touchZoomRotate.disableRotation(); m.on('error', () => {});      // tuile absente hors ligne : le parcours reste visible
   m.once('idle', () => m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
-  m.once('style.load', () => m.getSource('live').setData(liveGeo()));
+  m.once('style.load', () => { m.getSource('live').setData(liveGeo()); if (miniMap?.map === m) drawRouteLine(); });
   m.on('dragstart', () => { if (miniMap?.map === m) { miniMap.free = true; liveMe(); } });
   liveSpot(true);
 }
 const liveMe = () => { const b = $('tab-live').querySelector('.me'); if (b) b.hidden = !miniMap?.free || (live?.st !== 'end' && !lastPos); };
 function liveSpot(now) {
-  if (miniMap?.id !== 'live') return;
+  if (miniMap?.id !== 'live' || darkOn) return;
   const v = miniMap, m = v.map, end = live?.st === 'end', p = lastPos && Date.now() - lastPos.date < 600e3 ? [lastPos.lng, lastPos.lat] : null; liveMe();
   if (p && !end) { if (!v.dot) v.dot = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'maplibregl-user-location-dot' }) }).setLngLat(p).addTo(m); v.dot.setLngLat(p); }
   else if (v.dot) { v.dot.remove(); v.dot = null; }
   if (v.free) return;
   if (end) { if (now && live.pts.length) { const [w, s, e, n] = bboxOf(live.pts); m.fitBounds([[w, s], [e, n]], { padding: 36, maxZoom: 16, animate: false }); } }
+  else if (!live && liveRoute()) { if (now) { const [w, s, e, n] = bboxOf(liveRoute().coords); m.fitBounds([[w, s], [e, n]], { padding: 36, maxZoom: 16, animate: false }); } }
+  else if (p && now && m.getZoom() < 14) m.jumpTo({ center: p, zoom: 15 });
   else if (p && !m.isZooming()) m.easeTo({ center: p, duration: now ? 0 : 600 });
 }
 geo.on('geolocate', () => liveSpot());
 document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => { if (miniMap?.id === 'live') miniMap.map.setPaintProperty('base', 'raster-brightness-max', isDark() ? 0.6 : 1); }));
 function drawLiveLine() {
+  if (darkOn) return;
   if (!map.style?._loaded) { map.once('style.load', drawLiveLine); return; }
   const data = liveGeo();
   if (miniMap?.id === 'live') miniMap.map.getSource('live')?.setData(data);
@@ -3634,7 +3732,7 @@ function drawLiveLine() {
   }
   refreshTerrain();
 }
-setInterval(() => { if (!['on', 'ext'].includes(live?.st) || document.hidden) return; drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
+setInterval(() => { if (!['on', 'ext'].includes(live?.st) || document.hidden) return; if (darkOn) { drawDark(); return; } drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
 document.addEventListener('visibilitychange', () => {
   if (live?.st === 'ext' && !document.hidden) drawLiveTab();
   if (live?.st !== 'on') return;
@@ -5286,7 +5384,7 @@ function showModal(id, on) {
 }
 // Ce qui est rangé à la fermeture
 const modalOff = { wxm: () => { wxOpen = null; $('wxmBody').innerHTML = ''; }, stp: () => { stp?.marks.forEach(m => m.remove()); stp = null; dropMiniMap(); } };
-['tell', 'home', 'wxm', 'stp'].forEach(id => {
+['tell', 'home', 'rte', 'wxm', 'stp'].forEach(id => {
   const off = () => { showModal(id, false); modalOff[id]?.(); };
   $(id + 'X').onclick = off;
   $(id).onclick = e => { if (e.target === $(id)) off(); };
