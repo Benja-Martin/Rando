@@ -2,7 +2,7 @@
 // Les tuiles de carte et les tracés sont stockés à part (IndexedDB) par la page.
 const CACHE = 'carte-relief-app';
 const FILES = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
+  './icons/georando-192.png', './icons/georando-512.png', './icons/georando-maskable-512.png', './icons/georando-iphone.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
