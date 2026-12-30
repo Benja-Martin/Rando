@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-VUUSDBJIHnSwkrnv4Qzt95zzpjOG9VpXy4o0iM8jEAE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-46W1FHzHIGm966VzMVEDz6tG2jM6LZpO52vW2f1h4Lc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -2385,6 +2385,7 @@ function pages(el, k, on) {
   return to => { goal = to === k ? null : to; k = to; el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' }); };
 }
 function addTrackLayers(t) {
+  if (t.log?.st !== 'done') t.log = { day: '', note: '', ...t.log, st: 'todo' };      // un tracé est toujours « à faire » ou « faite »
   map.addSource(t.id, { type: 'geojson', data: trackData(t) });
   const v = t.visible ? 'visible' : 'none';
   map.addLayer({ id: t.id + '-casing', type: 'line', source: t.id, paint: { 'line-color': '#fff', 'line-width': 7 }, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: v } });
@@ -2471,7 +2472,7 @@ const eyeSvg = on => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none
 let trkFilter = '';       // statut : '' (tous) | 'todo' | 'done'
 document.querySelectorAll('#trkFilter button').forEach(b => b.onclick = () => { trkFilter = b.dataset.v; renderTracks(); });
 const fmtDay = d => d ? d.split('-').reverse().join('/') : '';
-const logText = t => t.log?.st === 'done' ? `<br>✓ Faite${t.log.day ? ' le ' + fmtDay(t.log.day) : ''}` : t.log?.st === 'todo' ? '<br>À faire' : '';
+const logText = t => t.log?.st === 'done' ? `<br>✓ Faite${t.log.day ? ' le ' + fmtDay(t.log.day) : ''}` : '<br>À faire';
 let trkSort = 'order';
 try { trkSort = localStorage.getItem('tri-traces') || 'order'; } catch (e) {}
 function renderTracks() {
@@ -2482,8 +2483,7 @@ function renderTracks() {
   if (currentTab === 'tracks' && !detail) $('trkMore').hidden = !tracks.length;
   document.querySelectorAll('#trkSort button').forEach(b => b.classList.toggle('on', b.dataset.v === trkSort));
   const q = tracks.length < 2 ? '' : norm($('trkQ').value.trim());
-  const logged = tracks.some(t => t.log?.st);
-  $('trkFilter').hidden = !logged; if (!logged) trkFilter = '';
+  $('trkFilter').hidden = !tracks.length; if (!tracks.length) trkFilter = '';
   document.querySelectorAll('#trkFilter button').forEach(b => { b.classList.toggle('on', b.dataset.v === trkFilter); b.setAttribute('aria-pressed', b.dataset.v === trkFilter); });
   const view = tracks.map((t, i) => ({ t, i })).filter(({ t }) => (!q || norm(t.name).includes(q)) && (!trkFilter || t.log?.st === trkFilter));
   const cmp = { recent: (a, b) => b.t.date - a.t.date, name: (a, b) => a.t.name.localeCompare(b.t.name, 'fr'),
@@ -2770,10 +2770,10 @@ function drawStages(t) {
 
 /* Statut (à faire ou faite, avec la date) et note */
 function drawLog(t) {
-  const box = $('trkDetail'), log = () => t.log || (t.log = { st: '', day: '', note: '' }), st = t.log?.st || '';
+  const box = $('trkDetail'), log = () => t.log || (t.log = { st: 'todo', day: '', note: '' }), st = t.log?.st || 'todo';
   box.querySelectorAll('.sta button').forEach(b => {
     const on = b.dataset.v === st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-    b.onclick = () => { const l = log(); l.st = on ? '' : b.dataset.v; if (l.st === 'done' && !l.day) l.day = dayKey(new Date()); saveTracks(); renderTracks(); drawLog(t); };      // retoucher enlève le statut
+    b.onclick = () => { const l = log(); l.st = b.dataset.v; if (l.st === 'done' && !l.day) l.day = dayKey(new Date()); saveTracks(); renderTracks(); drawLog(t); };
   });
   const chip = box.querySelector('.dchip'), day = t.log?.day; chip.hidden = st !== 'done';
   chip.querySelector('span').textContent = day ? new Date(day + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Ajouter la date';
