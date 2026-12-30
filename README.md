@@ -33,6 +33,8 @@ Itinéraires : calcul à pied de la Géoplateforme de l'IGN ; les points placés
 Découpe en étapes : refuges, gîtes et campings à moins de 1,5 km du tracé, tirés de la BD TOPO de l'IGN et d'OpenStreetMap ;
 le cadre du tracé et une version simplifiée de celui-ci sont envoyés à ces services. L'application ne sait pas si le bivouac est autorisé.
 Sommets : noms de la BD TOPO de l'IGN complétés par OpenStreetMap, altitudes d'OpenStreetMap ; le cadre de la vue 3D ou du tracé est envoyé à ces services.
-Photos : réduites puis gardées sur l'appareil, jamais envoyées, et absentes de la sauvegarde.
+Photos : réduites puis gardées sur l'appareil, jamais envoyées.
+Sauvegarde : tracés, étapes, notes, photos, réglages et liste des zones, dans un fichier `.georando` chiffré sur l'appareil (AES-GCM 256, clé tirée du mot de passe par PBKDF2-SHA-256, 600 000 tours).
+Le mot de passe n'est gardé nulle part : oublié, le fichier est perdu. Les cartes des zones sont à retélécharger. Les anciennes sauvegardes `.json` restent lisibles.
 Météo : Open-Meteo (CC BY 4.0), modèles de Météo-France ; les coordonnées du départ et du point haut du tracé lui sont envoyées.
 MapLibre GL JS : licence BSD-3-Clause.

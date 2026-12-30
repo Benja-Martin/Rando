@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-E/04Y1+e5IzoA3+0ai5ESTDqi9DHwR0OO5G7Kvabpgk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-t3rHcpgP/DiPFadI/1Elh7keA96GlTPUqUPGreVPIjY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -545,6 +545,11 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .wkr { display:flex; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); } .wkr > b { flex:none; width:64px; font-variant-numeric:tabular-nums; } .wkr > span { flex:1; min-width:0; overflow-wrap:anywhere; } .wkr small { display:block; color:var(--muted); font-size:13px; } .wkr small.hot { color:var(--red); font-weight:600; }
   .wkr em { flex:none; font-style:normal; text-align:center; font-size:14px; } .wkr svg { display:block; margin:0 auto; } .wkr .w-sun { color:var(--sun); } .wkr .w-wet { color:var(--rain); }
   #tell textarea { margin:10px 0 12px; font-size:16px; line-height:1.4; } #tell .row2 { display:flex; gap:10px; } #tell .btn { flex:1; padding:14px; font-size:16px; }
+  /* Sauvegarde */
+  :is(#settings, #bak, #bakHint) .row2 { display:flex; gap:10px; margin-top:12px; } :is(#settings, #bak, #bakHint) .row2 .btn { flex:1; padding:12px; font-size:16px; } #bakHint[hidden], #bakFirst[hidden] { display:none; }
+  #page #bakHint { margin:0 0 12px; } #bakHint b, #bakHint span { display:block; } #bakHint span { color:var(--muted); font-size:14px; margin-top:2px; } #bakFirst { margin-bottom:12px; }
+  #bakBody { line-height:1.4; } #bakBody p { margin:10px 0; } #bakBody form > label { display:block; font-weight:600; margin:14px 0 6px; } #bakBody input:is([type=password], [type=text]) { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--fg); font:inherit; font-size:16px; }
+  #bakBody .row { margin-top:12px; } #bakBody input.who { position:absolute; width:1px; height:1px; padding:0; border:0; opacity:0; pointer-events:none; } #bakBody .warn { color:var(--red); } #bakBody .warn:empty { display:none; } #bakBody .big { width:100%; margin-top:8px; } #bakBody progress { width:100%; accent-color:var(--accent); } #bakBody ul { margin:0; padding-left:20px; line-height:1.7; }
   /* Rentrer au plus court */
   #homeBtn { display:block; width:100%; margin-top:8px; padding:9px 10px; font-size:14px; } #homeBtn[hidden], #prof.mini #homeBtn { display:none; }
   :is(#homeList, #rteList) { background:var(--bg); border-radius:20px; overflow:hidden; margin-top:10px; } :is(#homeList, #rteList) button { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:9px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
@@ -732,7 +737,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <button class="hb" id="pageSet" data-set aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
     <button class="hb" id="trkMore" aria-label="Tri et actions sur les tracés" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <button class="hb add" id="gpxAdd" aria-label="Importer un GPX ou une sauvegarde"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <input type="file" id="gpx" accept=".gpx,application/gpx+xml,.json,application/json" multiple hidden>
+    <input type="file" id="gpx" accept=".gpx,application/gpx+xml,.json,application/json,.georando,application/octet-stream" multiple hidden>
+    <input type="file" id="bakFile" hidden>
     <div id="trkMenu" hidden>
       <div class="grp">Trier les tracés</div>
       <div id="trkSort">
@@ -745,7 +751,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
       <div class="grp">Tous les tracés</div>
       <button id="trkAllOn">Tout afficher</button>
       <button id="trkAllOff">Tout masquer</button>
-      <button id="backup">Sauvegarder mes tracés</button>
+      <button id="backup">Sauvegarder mes données</button>
       <button id="paceBtn">Mon rythme de marche</button>
       <button id="clearGpx" class="danger">Tout effacer</button>
     </div>
@@ -756,6 +762,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
         <div id="gpxerr"></div>
         <div class="newr2"><button class="btn big newr" id="newRoute">Créer un itinéraire</button><button class="btn ghost big newr" id="findNew">Trouver une randonnée</button><button class="btn ghost big newr" id="joinNew" hidden>Assembler des tracés</button></div>
         <button class="stl" id="statLink" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b>Statistiques</b><small></small></span><i aria-hidden="true">›</i></button>
+        <div id="bakHint" class="sec" hidden><b>Pense à sauvegarder</b><span></span><div class="row2"><button class="btn" id="bakHintGo">Sauvegarder</button><button class="btn ghost" id="bakLater">Plus tard</button></div></div>
+        <button class="btn ghost big" id="bakFirst" hidden>Restaurer une sauvegarde</button>
         <input type="text" id="trkQ" placeholder="Rechercher un tracé…" aria-label="Rechercher un tracé">
         <div class="seg" id="trkFilter" hidden><button data-v="">Tous</button><button data-v="todo">À faire</button><button data-v="done">Faites</button></div>
         <div id="gpxinfo"></div>
@@ -870,6 +878,15 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <h3>Mode</h3>
     <div class="seg" id="theme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button><button data-v="auto">Automatique</button></div>
     <p class="info">Automatique suit le mode clair ou sombre du téléphone.</p>
+    <h3>Sauvegarde</h3>
+    <p class="info">Tracés, photos, notes et réglages dans un fichier protégé par un mot de passe, pour les retrouver sur un autre téléphone. <span id="bakLast"></span></p>
+    <div class="row2"><button class="btn" id="bakSave">Sauvegarder</button><button class="btn ghost" id="bakLoad">Restaurer</button></div>
+  </div>
+</div>
+<div id="bak" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="bakT">
+    <div class="sh"><h2 id="bakT"></h2><button class="hb" id="bakX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="bakBody"></div>
   </div>
 </div>
 <div id="trip" class="modal" hidden>
@@ -2113,6 +2130,7 @@ async function importGpx(files) {
   const added = [];
   for (const f of files) {
     try {
+      if (await isBackup(f)) { openRestore(f); return; }
       if (/\.json$/i.test(f.name) || f.type === 'application/json') { await restoreBackup(f); if (files.length === 1) return; continue; }
       const t = await loadGpx(f); if (t) added.push(t);
     }
@@ -2187,20 +2205,26 @@ function gpxText(t) {
   const pts = t.coords.map(([lon, lat], i) => `      <trkpt lat="${lat}" lon="${lon}">${t.eles ? `<ele>${t.eles[i]}</ele>` : ''}</trkpt>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carte relief" xmlns="http://www.topografix.com/GPX/1/1">\n${w}  <trk>\n    <name>${x(t.name)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>\n</gpx>\n`;
 }
-async function saveBackup() {
-  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const data = { app: 'carte-relief', version: 1, date: d.toISOString(), pace,
-    tracks: tracks.map(({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, via, osm, turn, parts, rec }) => ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, via, osm, turn, parts, rec, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) })) };
-  if (await shareFile(JSON.stringify(data), `Sauvegarde traces ${day}.json`, 'application/json')) toast(`Sauvegarde créée : ${tracks.length} tracé${tracks.length > 1 ? 's' : ''}. Pour la relire, touche + et choisis ce fichier.`);
-}
-// Ajoute les tracés de la sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés
+const isPt = c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite);
+// Ce qu'une sauvegarde garde d'un tracé ; le reste (points d'intérêt, météo) se recharge
+const backupTrack = ({ name, color, visible, coords, eles, dist, up, down, date, wpts, stops, nights, log, via, osm, turn, parts, rec, walk }) =>
+  ({ name, color, visible, coords, eles, dist, up, down, date, stops, nights, log, via, osm, turn, parts, rec, walk, wpts: (wpts || []).map(({ c, name, note, ele }) => ({ c, name, note, ele })) });
+// Anciennes sauvegardes, non chiffrées : les tracés seulement
 async function restoreBackup(file) {
   const data = JSON.parse(await file.text());
   if (data?.app !== 'carte-relief' || !Array.isArray(data.tracks)) throw new Error('format');
-  const same = r => tracks.some(t => t.name === r.name && t.coords.length === r.coords.length && [t.coords[0], t.coords[t.coords.length - 1]].some(c => String(c) === String(r.coords[0])));      // même inversé
-  const isPt = c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite), num = v => Number.isFinite(v) ? v : 0;
-  const good = data.tracks.filter(r => r && Array.isArray(r.coords) && r.coords.length && r.coords.every(isPt)), fresh = good.filter(r => !same(r));
-  fresh.forEach(r => {
+  const { fresh, old } = addBackupTracks(data.tracks);
+  if (data.pace) setPace(data.pace);
+  await saveTracks();
+  toast(`${fresh} tracé${fresh > 1 ? 's' : ''} restauré${fresh > 1 ? 's' : ''}${old ? `, ${old} déjà présent${old > 1 ? 's' : ''}` : ''}.`);
+}
+// Ajoute les tracés d'une sauvegarde ; ceux qui sont déjà dans l'application ne sont pas doublés. at : tracé de l'application pour chaque rang de la liste
+function addBackupTracks(list) {
+  const had = tracks.slice(), at = [], num = v => Number.isFinite(v) ? v : 0;
+  const same = r => had.find(t => t.name === r.name && t.coords.length === r.coords.length && [t.coords[0], t.coords[t.coords.length - 1]].some(c => String(c) === String(r.coords[0])));      // même inversé
+  const good = list.map((r, i) => ({ r, i })).filter(({ r }) => r && Array.isArray(r.coords) && r.coords.length && r.coords.every(isPt));
+  good.forEach(({ r, i }) => {
+    const twin = same(r); if (twin) { at[i] = twin; return; }
     const n = trackSeq++;
     const t = { id: 'gpx' + n, seq: n, color: palette.includes(r.color) ? r.color : palette[n % palette.length], name: String(r.name || 'Tracé'), visible: r.visible !== false,
       dist: num(r.dist), up: num(r.up), down: num(r.down), date: num(r.date) || Date.now(), coords: r.coords, bbox: bboxOf(r.coords),
@@ -2212,6 +2236,7 @@ async function restoreBackup(file) {
     }
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     if (turnOf(r)) t.turn = r.turn;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.walk?.day)) t.walk = { day: r.walk.day, at: clamp(num(r.walk.at), 0, 1439), rest: clamp(num(r.walk.rest), 0, 600) };
     if (r.rec && r.rec.ms > 0) t.rec = { ms: num(r.rec.ms) };
     if (Array.isArray(r.parts)) t.parts = r.parts.filter(p => p && p.name).slice(0, 50).map(p => ({ name: String(p.name).slice(0, 200), src: String(p.src || '').slice(0, 200) }));
     if (goodVia(r.via, r.coords.length)) t.via = r.via.map(v => ({ c: v.c, i: v.i, line: !!v.line, miss: !!v.miss }));
@@ -2219,14 +2244,12 @@ async function restoreBackup(file) {
       t.osm = { id: r.osm.id, by: String(r.osm.by || ''), hole: num(r.osm.hole) }; if (Number.isInteger(r.osm.twin)) t.osm.twin = r.osm.twin;
       if (r.osm.info && typeof r.osm.info === 'object') t.osm.info = goodInfo(r.osm.info);
     }
-    addTrackLayers(t); tracks.push(t);
+    addTrackLayers(t); tracks.push(t); at[i] = t;
   });
-  if (data.pace) setPace(data.pace);
-  applyTrackOrder(); newIds = tracks.slice(tracks.length - fresh.length).map(t => t.id); renderTracks(); newIds = [];
+  const fresh = tracks.length - had.length;
+  applyTrackOrder(); newIds = tracks.slice(had.length).map(t => t.id); renderTracks(); newIds = [];
   if (currentTab === 'tracks') drawPage();
-  await saveTracks();
-  const old = good.length - fresh.length;
-  toast(`${fresh.length} tracé${fresh.length > 1 ? 's' : ''} restauré${fresh.length > 1 ? 's' : ''}${old ? `, ${old} déjà présent${old > 1 ? 's' : ''}` : ''}.`);
+  return { at, fresh, old: good.length - fresh };
 }
 
 /* Rythme de marche : sert à toutes les durées */
@@ -2782,7 +2805,7 @@ document.querySelectorAll('#trkSort button').forEach(b => b.onclick = () => {
 $('trkAllOn').onclick = () => { showMenu(false); tracks.forEach(t => setTrackVisible(t, true)); renderTracks(); saveTracks(); };
 $('trkAllOff').onclick = () => { showMenu(false); tracks.forEach(t => setTrackVisible(t, false)); renderTracks(); saveTracks(); };
 $('gpx').onchange = e => { importGpx([...e.target.files]); e.target.value = ''; };
-$('backup').onclick = () => { showMenu(false); saveBackup(); };
+$('backup').onclick = () => openBackup();
 $('paceBtn').onclick = () => openDetail('pace');
 confirmBtn($('clearGpx'), 'Tout effacer', () => { while (tracks.length) removeTrack(0); $('gpxerr').innerHTML = ''; drawPage(); });
 
@@ -4957,7 +4980,7 @@ let statYear = '', statBy = 'dist';
 const doneTracks = () => tracks.filter(t => t.log?.st === 'done');
 function drawStatLink() {
   const l = doneTracks(), km = l.reduce((a, t) => a + t.dist, 0), up = l.reduce((a, t) => a + t.up, 0);
-  $('statLink').hidden = !tracks.length;
+  drawBakHint(); $('statLink').hidden = !tracks.length;
   $('statLink').querySelector('small').textContent = l.length ? `${l.length} rando${l.length > 1 ? 's' : ''} faite${l.length > 1 ? 's' : ''} · ${fmtDist(km)} · +${fmtN(Math.round(up))} m` : 'Aucune rando marquée comme faite';
 }
 $('statLink').onclick = () => openDetail('stats');
@@ -6170,12 +6193,18 @@ async function renderZones() {
   if (!zonesCache.length) list.innerHTML = '<p class="empty">Aucune zone enregistrée. Télécharge celle de ta prochaine sortie pour avoir la carte sans réseau.</p>';
   zonesCache.forEach(zone => {
     const el = document.createElement('div'); el.className = 'item';
-    el.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(zone, 'wide')}</button><div class="ln"><button class="go"><b></b><span>${zoneLayers(zone)} · ${fmtMB(zone.bytes)}${zone.missing ? ' · <span class="cov part">incomplète</span>' : ''}</span></button>${zone.missing ? '<span class="chev" aria-hidden="true">›</span>' : '<span class="ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Zone complète"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span>'}</div>`;
+    el.innerHTML = `<button class="shot" tabindex="-1" aria-hidden="true">${shotBox(zone, 'wide')}</button><div class="ln"><button class="go"><b></b><span>${zoneLayers(zone)} · ${zone.bytes ? fmtMB(zone.bytes) : 'cartes à télécharger'}${zone.missing && zone.bytes ? ' · <span class="cov part">incomplète</span>' : ''}</span></button>${zone.missing ? '<span class="chev" aria-hidden="true">›</span>' : '<span class="ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Zone complète"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span>'}</div>`;
     el.querySelector('b').textContent = zone.name;
     el.querySelector('.go').onclick = el.querySelector('.shot').onclick = () => openDetail('zone', zone.id);
     swipeRow(el, zone.name, () => { if (downloading) { toast('Attends la fin du téléchargement pour supprimer une zone.'); return; } return deleteZone(zone).then(() => toast('Zone supprimée.', 3000)); });
     list.appendChild(el);
   });
+  const bare = zonesCache.filter(z => z.missing && !z.bytes);       // zones restaurées d'une sauvegarde
+  if (bare.length && !downloading) {
+    const b = document.createElement('button'); b.className = 'btn big'; b.style.marginBottom = '12px'; b.textContent = `Télécharger les cartes (≈ ${fmtMB(bare.reduce((a, z) => a + zoneEstimate(z).bytes, 0))})`;
+    b.onclick = async () => { for (const z of bare) { if (!await downloadZone(z, z.layers, false)) break; } };
+    list.prepend(b);
+  }
   if (zonesCache.length) list.insertAdjacentHTML('beforeend', '<p class="muted">Glisse une zone vers la gauche pour la supprimer.</p>');
   watchShots(list);
   renderTracks();
@@ -6453,8 +6482,200 @@ async function downloadZone(zone, layers, refresh) {
   if (isNew) previewBox = null;
   await renderZones();
   if (detail && detail.kind === 'track') drawPage();
+  return !dl.stop && !quotaErr && ok > 0;
 }
 $('offStop').onclick = () => { if (downloading) downloading.stop = true; };
+
+/* ---------- Sauvegarde complète, chiffrée ---------- */
+// Tout se passe sur l'appareil. Le mot de passe donne une clé (PBKDF2), qui chiffre le fichier morceau par morceau (AES-GCM) : aucun morceau
+// ne peut être lu, modifié, déplacé ou retiré sans que cela se voie. Ni le mot de passe ni la clé ne sont gardés.
+// Fichier : entête de 32 octets (GEORANDO, version, tours, sel), puis des morceaux [longueur, contenu chiffré] : contrôle, données, une photo par morceau.
+const BAK = { magic: 'GEORANDO', head: 32, turns: 600000, min: 10, days: 30 };
+// Réglages repris d'un téléphone à l'autre, avec ce qu'on accepte de relire
+const isJson = ok => v => { try { return !!ok(JSON.parse(v)); } catch (e) { return false; } }, isIn = (...l) => v => l.includes(v), isObj = o => o && typeof o === 'object' && !Array.isArray(o);
+const BAK_SET = { look: isIn('pano', 'crep', 'topo'), theme: isIn('light', 'dark', 'auto'), 'noms-sommets': isIn('0', '1'), 'tracé-pente': isIn('0', '1'), 'tri-traces': isIn('order', 'recent', 'name', 'dist', 'up'),
+  'enreg-avec': v => !v || !!EXT[v], 'poi-masques': isJson(l => Array.isArray(l) && l.every(k => typeof k === 'string')), rythme: isJson(isObj), etapes: isJson(isObj), video: isJson(isObj),
+  itineraire: isJson(p => Array.isArray(p.coords) && p.coords.every(isPt) && goodVia(p.via, p.coords.length)) };
+const plural = (n, one, many) => `${fmtN(n)} ${n > 1 ? many || one + 's' : one}`;
+function bakKey(pass, salt, turns) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey'])
+    .then(k => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: turns }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+}
+// La clé ne sert qu'à un fichier : le numéro du morceau suffit comme vecteur. Le dernier est marqué, pour repérer un fichier coupé.
+function bakAlgo(head, i, last) {
+  const iv = new Uint8Array(12); iv[0] = last ? 1 : 0; new DataView(iv.buffer).setUint32(8, i);
+  return { name: 'AES-GCM', iv, additionalData: head };
+}
+async function packBackup(pass, data, photos, step = () => {}) {
+  const head = new Uint8Array(BAK.head), dv = new DataView(head.buffer), salt = crypto.getRandomValues(new Uint8Array(16));
+  head.set(new TextEncoder().encode(BAK.magic)); dv.setUint32(8, 1); dv.setUint32(12, BAK.turns); head.set(salt, 16);
+  const key = await bakKey(pass, salt, BAK.turns), out = [head], n = photos.length + 2;
+  for (let i = 0; i < n; i++) {
+    const plain = i === 0 ? new Uint8Array(1) : i === 1 ? new TextEncoder().encode(JSON.stringify(data)) : await new Blob([photos[i - 2].blob, photos[i - 2].thumb]).arrayBuffer();
+    const box = await crypto.subtle.encrypt(bakAlgo(head, i, i === n - 1), key, plain), len = new Uint8Array(4);
+    new DataView(len.buffer).setUint32(0, box.byteLength); out.push(len, new Blob([box])); step((i + 1) / n);
+  }
+  return new Blob(out, { type: 'application/octet-stream' });
+}
+const isBackup = async f => f.size > BAK.head && new TextDecoder().decode(await f.slice(0, 8).arrayBuffer()) === BAK.magic;
+// Lit les morceaux dans l'ordre : onPart(numéro, octets). Erreurs : « passe », « abime », « version »
+async function readBackup(file, pass, onPart) {
+  const head = new Uint8Array(await file.slice(0, BAK.head).arrayBuffer()), dv = new DataView(head.buffer), turns = dv.getUint32(12);
+  if (dv.getUint32(8) !== 1) throw new Error('version');
+  if (turns < 1e5 || turns > 5e6) throw new Error('abime');
+  const key = await bakKey(pass, head.slice(16, 32), turns); let at = BAK.head;
+  for (let i = 0; at < file.size; i++) {
+    const len = at + 4 <= file.size ? new DataView(await file.slice(at, at + 4).arrayBuffer()).getUint32(0) : 0, end = at + 4 + len;
+    if (len < 16 || end > file.size) throw new Error('abime');
+    const box = await file.slice(at + 4, end).arrayBuffer(), last = end === file.size; let plain;
+    try { plain = await crypto.subtle.decrypt(bakAlgo(head, i, last), key, box); } catch (e) { throw new Error(i ? 'abime' : 'passe'); }
+    await onPart(i, plain, end / file.size); at = end;
+  }
+}
+async function backupData() {
+  const list = [], photos = [], zones = (await zonesAll()).map(z => ({ name: z.name, bbox: z.bbox, layers: z.layers, maxZ: z.maxZ, date: z.date, trk: tracks.findIndex(t => t.id === z.trk) }));
+  for (let i = 0; i < tracks.length; i++) for (const p of await photoStore('readonly', s => s.index('trk').getAll(tracks[i].id))) {      // une photo illisible arrête tout : mieux vaut le dire
+    photos.push(p); list.push({ trk: i, date: p.date, size: p.blob.size, thumb: p.thumb.size });
+  }
+  const settings = {}; for (const k in BAK_SET) { const v = localStorage.getItem(k); if (v != null) settings[k] = v; }
+  return { photos, data: { app: 'carte-relief', version: 2, date: new Date().toISOString(), pace, settings, zones, photos: list, tracks: tracks.map(backupTrack) } };
+}
+// Ce qui change quand il y a quelque chose de nouveau à sauvegarder
+async function backupMark() {
+  const n = await photoStore('readonly', s => s.count()).catch(() => 0), s = JSON.stringify([n, zonesCache.length, tracks.map(t => [t.name, t.coords.length, t.log, t.stops, t.nights, (t.wpts || []).map(w => [w.name, w.note])])]);
+  let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0;
+  return h;
+}
+const bakNote = () => { try { const o = JSON.parse(localStorage.getItem('sauvegarde')); return isObj(o) ? o : {}; } catch (e) { return {}; } };
+const setBakNote = o => { try { localStorage.setItem('sauvegarde', JSON.stringify({ ...bakNote(), ...o })); } catch (e) {} };
+let bakHintJob = 0;
+async function drawBakHint() {
+  const job = ++bakHintJob, o = bakNote(), box = $('bakHint'), d = 864e5, now = Date.now();
+  $('bakFirst').hidden = !!tracks.length;
+  $('bakLast').textContent = o.at ? `Dernière sauvegarde le ${new Date(o.at).toLocaleDateString('fr-FR')}.` : 'Aucune sauvegarde pour le moment.';
+  let show = tracks.length > 0 && !(o.later > now) && (!o.at ? tracks.length > 2 || doneTracks().length > 0 : now - o.at > BAK.days * d);
+  if (show && o.at) show = await backupMark() !== o.mark;
+  if (job !== bakHintJob) return;
+  box.hidden = !show; if (!show) return;
+  box.querySelector('span').textContent = o.at ? `Ta dernière sauvegarde a ${Math.floor((now - o.at) / d)} jours, et tes données ont changé depuis.` : 'Tes tracés et tes photos ne sont que sur ce téléphone.';
+}
+$('bakHintGo').onclick = $('bakSave').onclick = () => { showSettings(false); openBackup(); };
+$('bakLater').onclick = () => { setBakNote({ later: Date.now() + 14 * 864e5 }); drawBakHint(); };
+$('bakFirst').onclick = $('bakLoad').onclick = () => { showSettings(false); $('bakFile').click(); };
+$('bakFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickBackup(f); };
+async function pickBackup(f) {
+  if (await isBackup(f)) { openRestore(f); return; }
+  try { await restoreBackup(f); } catch (e) { toast('Ce fichier n\'est pas une sauvegarde de l\'application.'); }
+}
+
+/* Fenêtre : bak = { busy, done } */
+let bak = null;
+function showBak(title) { bak = { busy: false, done: false }; $('bakT').textContent = title; showModal('bak', true); return bak; }
+function closeBak() {
+  if (!bak) return;
+  if (bak.busy) { toast('Attends la fin de l\'opération.', 3000); return; }
+  if (bak.done) { location.reload(); return; }             // les réglages restaurés sont lus au démarrage
+  bak = null; $('bakBody').innerHTML = ''; showModal('bak', false);
+}
+$('bakX').onclick = closeBak; $('bak').onclick = e => { if (e.target === $('bak') && !$('bakBody').querySelector('input')) closeBak(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bak').hidden) closeBak(); });
+const passField = (id, label, auto) => `<label for="${id}">${label}</label><input type="password" id="${id}" autocomplete="${auto}" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+const passUser = '<input type="text" class="who" autocomplete="username" value="Sauvegarde GéoRando" readonly tabindex="-1" aria-hidden="true">';
+const passShow = '<div class="row"><input type="checkbox" id="bakEye"><label for="bakEye">Afficher le mot de passe</label></div><p class="warn" id="bakErr" role="alert"></p>';
+function wirePass(onGo) {
+  const f = $('bakBody').querySelector('form'), ins = [...f.querySelectorAll('input[type=password]')];
+  $('bakEye').onchange = () => ins.forEach(i => { i.type = $('bakEye').checked ? 'text' : 'password'; });
+  f.onsubmit = e => { e.preventDefault(); onGo(...ins.map(i => i.value)); };
+}
+const bakWork = text => { $('bakBody').innerHTML = `<p role="status">${esc(text)}</p><progress max="1" value="0"></progress><p class="muted">Garde l'application ouverte.</p>`; const p = $('bakBody').querySelector('progress'); return v => { p.value = v; }; };
+
+async function openBackup() {
+  showMenu(false);
+  if (!tracks.length && !zonesCache.length) { toast('Il n\'y a encore rien à sauvegarder.'); return; }
+  const me = showBak('Sauvegarder'); $('bakBody').innerHTML = '<p class="muted">Lecture de tes données…</p>';
+  let all; try { all = await backupData(); } catch (e) { if (bak === me) $('bakBody').innerHTML = '<p>Tes données n\'ont pas pu être lues en entier. Ferme puis rouvre l\'application, et réessaie.</p>'; return; }
+  if (bak !== me) return;
+  const { data, photos } = all, size = photos.reduce((a, p) => a + p.blob.size + p.thumb.size, 0) + data.tracks.reduce((a, t) => a + t.coords.length * 30, 0);
+  const what = [plural(data.tracks.length, 'tracé'), plural(photos.length, 'photo'), plural(data.zones.length, 'zone')].join(', ');
+  $('bakBody').innerHTML = `<p><b>${what}</b> et tes réglages, environ ${fmtMB(size)}.</p>${data.zones.length ? '<p class="muted">Les cartes des zones ne sont pas dans le fichier : tu les retéléchargeras après la restauration.</p>' : ''}
+    <form>${passUser}${passField('bakP1', 'Mot de passe', 'new-password')}${passField('bakP2', 'Le même, encore une fois', 'new-password')}${passShow}
+    <p class="note">Sans ce mot de passe, la sauvegarde est perdue : personne ne peut le retrouver. Note-le dans l'app Mots de passe de ton téléphone.</p><button class="btn big">Créer la sauvegarde</button></form>`;
+  wirePass(async (a, b) => {
+    const bad = a.length < BAK.min ? `Choisis au moins ${BAK.min} caractères, par exemple quatre mots sans rapport entre eux.` : a !== b ? 'Les deux mots de passe sont différents.' : '';
+    $('bakErr').textContent = bad; if (bad) return;
+    me.busy = true; const step = bakWork('Chiffrement de la sauvegarde…'); let file = null;
+    try { file = await packBackup(a, data, photos, v => step(v / 2)); await readBackup(file, a, (i, x, v) => step(0.5 + v / 2)); } catch (e) { file = null; }       // relu avant d'être proposé
+    me.busy = false;
+    if (!file) { $('bakBody').innerHTML = '<p>La sauvegarde n\'a pas pu être créée. Il manque peut-être de la place sur le téléphone.</p>'; return; }
+    const d = new Date(), name = `Sauvegarde GéoRando ${dayKey(d)}.georando`, mark = await backupMark();
+    $('bakBody').innerHTML = `<p><b>La sauvegarde est prête</b> et protégée : ${what}, ${fmtMB(file.size)}.</p><p class="muted">Enregistre-la hors de ce téléphone, par exemple dans iCloud Drive : touche le bouton, puis « Enregistrer dans Fichiers ».</p><button class="btn big">Enregistrer le fichier</button>`;
+    const go = $('bakBody').querySelector('.btn');
+    // le partage doit partir d'un appui : c'est pourquoi le fichier est préparé avant
+    go.onclick = async () => {
+      go.disabled = true; const ok = await shareFile(file, name, 'application/octet-stream'); go.disabled = false; if (!ok) return;
+      setBakNote({ at: d.getTime(), mark, later: 0 }); drawBakHint(); closeBak(); toast('Sauvegarde créée. Pour la relire : Réglages, puis Restaurer.');
+    };
+  });
+}
+
+function openRestore(file) {
+  if (live || follow || downloading || draw) { toast('Termine d\'abord ce qui est en cours : suivi, enregistrement, itinéraire ou téléchargement.'); return; }
+  const me = showBak('Restaurer');
+  const ask = err => {
+    $('bakBody').innerHTML = `<p class="muted">Ce qui est déjà dans l'application est gardé, et rien n'est mis en double. Les réglages de la sauvegarde remplacent ceux d'ici.</p>
+      <form>${passUser}${passField('bakP1', 'Mot de passe de la sauvegarde', 'current-password')}${passShow}<button class="btn big">Restaurer</button></form>`;
+    $('bakErr').textContent = err || '';
+    wirePass(async pass => {
+      if (!pass) { $('bakErr').textContent = 'Tape le mot de passe choisi pour cette sauvegarde.'; return; }
+      me.busy = true; const step = bakWork('Vérification de la sauvegarde…'); let data = null, parts = 0;
+      try {        // tout est vérifié une première fois : un fichier abîmé ne change rien à l'application
+        await readBackup(file, pass, (i, x, v) => { parts++; if (i === 1) data = JSON.parse(new TextDecoder().decode(x)); step(v / 2); });
+        if (data?.app !== 'carte-relief' || !Array.isArray(data.tracks) || !Array.isArray(data.photos) || parts !== data.photos.length + 2) throw new Error('abime');
+      } catch (e) {
+        me.busy = false;
+        ask(e.message === 'passe' ? 'Ce mot de passe n\'ouvre pas cette sauvegarde.' : e.message === 'version' ? 'Cette sauvegarde vient d\'une version plus récente : mets l\'application à jour.' : 'Ce fichier est abîmé ou incomplet. Rien n\'a été changé.'); return;
+      }
+      $('bakBody').querySelector('p').textContent = 'Restauration…';
+      let r; try { r = await applyBackup(file, pass, data, v => step(0.5 + v / 2)); } catch (e) { r = null; }
+      me.busy = false; me.done = true;
+      $('bakBody').innerHTML = (r ? `<p><b>Dans l'application :</b></p><ul>${[[r.tracks, r.oldT, 'tracé', 'restauré'], [r.photos, r.oldP, 'photo', 'restaurée'], [r.zones, r.oldZ, 'zone', 'restaurée']]
+          .map(([n, old, w, v]) => `<li>${n || !old ? `${plural(n, w)} ${v}${n > 1 ? 's' : ''}` : ''}${old ? `${n ? ', ' : ''}${n ? fmtN(old) : plural(old, w)} déjà présent${w === 'tracé' ? '' : 'e'}${old > 1 ? 's' : ''}` : ''}</li>`).join('')}</ul>
+          ${r.lost ? `<p class="warn">${plural(r.lost, 'photo')} n'${r.lost > 1 ? 'ont' : 'a'} pas pu être enregistrée${r.lost > 1 ? 's' : ''}, sans doute par manque de place.</p>` : ''}
+          ${r.zones ? '<p class="muted">Pour avoir les cartes sans réseau, va dans Zones et touche « Télécharger les cartes », de préférence en Wi-Fi.</p>' : ''}`
+        : '<p>La restauration s\'est arrêtée en route, sans doute par manque de place. Libère de l\'espace, puis recommence : rien ne sera mis en double.</p>') + '<button class="btn big">Terminer</button>';
+      $('bakBody').querySelector('.btn').onclick = closeBak;
+    });
+  };
+  ask();
+}
+async function applyBackup(file, pass, data, step) {
+  const { at, fresh, old } = addBackupTracks(data.tracks); await saveTracks();
+  const r = { tracks: fresh, oldT: old, photos: 0, oldP: 0, lost: 0, zones: 0, oldZ: 0 }, have = new Map();
+  if ((await idb('tracks', 'readonly', s => s.count())) < tracks.length) throw new Error('place');
+  const num = v => Number.isFinite(v) ? v : 0;
+  await readBackup(file, pass, async (i, x, v) => {
+    step(v); const p = data.photos[i - 2], t = p && at[p.trk]; if (!t) return;
+    if (!have.has(t.id)) have.set(t.id, new Set((await photosOf(t.id)).map(q => `${q.date}/${q.blob.size}`)));
+    const seen = have.get(t.id), k = `${p.date}/${p.size}`; if (seen.has(k)) { r.oldP++; return; }
+    const cut = Math.max(0, Math.min(x.byteLength, num(p.size))), img = b => new Blob([b], { type: 'image/jpeg' });
+    try { await photoStore('readwrite', s => s.put({ id: `${t.id}-${Date.now()}-${i}`, trk: t.id, date: num(p.date) || Date.now(), blob: img(x.slice(0, cut)), thumb: img(x.slice(cut)) })); seen.add(k); r.photos++; } catch (e) { r.lost++; }
+  });
+  const zones = await zonesAll(), n = Date.now();
+  for (const [i, z] of (Array.isArray(data.zones) ? data.zones : []).entries()) {
+    if (!z || !Array.isArray(z.bbox) || z.bbox.length !== 4 || !z.bbox.every(Number.isFinite) || !Array.isArray(z.layers) || !DETAIL_NAMES[z.maxZ]) continue;
+    if (zones.some(o => String(o.bbox) === String(z.bbox) && o.maxZ === z.maxZ)) { r.oldZ++; continue; }
+    const zone = { id: 'z' + n + '-' + i, name: String(z.name || 'Zone').slice(0, 200), bbox: z.bbox, layers: ['plan', 'ortho', 'dem'].filter(l => z.layers.includes(l)), maxZ: z.maxZ, date: num(z.date) || n, bytes: 0, rel: 2 };
+    if (at[z.trk]) zone.trk = at[z.trk].id;
+    zone.missing = zoneEstimate(zone).n; if (!zone.missing || zone.missing > MAX_TILES) continue;
+    await idb('zones', 'readwrite', s => s.put(zone)); r.zones++;
+  }
+  for (const k in BAK_SET) {
+    const v = data.settings?.[k]; if (typeof v !== 'string' || !BAK_SET[k](v) || (k === 'itineraire' && localStorage.getItem(k))) continue;
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  try { navigator.storage?.persist?.(); } catch (e) {}
+  return r;
+}
 
 /* ---------- Application installable ---------- */
 
@@ -6548,7 +6769,7 @@ window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => {
   if (!isFileDrag(e)) return;
   e.preventDefault(); dragDepth = 0; $('drop').style.display = 'none';
-  const files = [...e.dataTransfer.files].filter(f => /\.(gpx|json)$/i.test(f.name));
+  const files = [...e.dataTransfer.files].filter(f => /\.(gpx|json|georando)$/i.test(f.name));
   if (files.length) importGpx(files);
 });
 </script>
