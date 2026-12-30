@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ZozCSusYNJjbQnxgCuq+46+/hVDfUpQeIeNJAGrQg/U='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-GFh7u8l25PpzBt8jtxovQrER6MO20MALEGUmfVMR5Ao='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -3468,8 +3468,7 @@ function drawLiveTab() {
    il démarre ou arrête l'autre application. Le retour ici se fait par la flèche en haut de l'écran : l'action « Ouvrir l'app » ne propose pas
    toujours les applications web. Lancé en tapotant le dos de l'iPhone (extHand), le raccourci ne fait pas quitter la page. Rien ne dit en retour si l'enregistrement a vraiment commencé. */
 const EXT = {
-  yul: { name: 'yul', url: 'https://apps.apple.com/app/id6740010980', start: 'Départ yul', stop: 'Fin yul', paste: true, on: 'Start new unlimited recording', off: 'Stop current recording' },
-  my: { name: 'myTracks', url: 'https://apps.apple.com/app/id358697908', start: 'Départ myTracks', stop: 'Fin myTracks' }
+  yul: { name: 'yul', url: 'https://apps.apple.com/app/id6740010980', start: 'Départ yul', stop: 'Fin yul', on: 'Start new unlimited recording', off: 'Stop current recording' }
 };
 let extPref = '', extReady = {}, extHand = false;
 try { extHand = localStorage.getItem('enreg-dos') === '1'; extPref = localStorage.getItem('enreg-avec') || ''; extReady = JSON.parse(localStorage.getItem('enreg-pret')) || {}; } catch (e) {}
@@ -3486,13 +3485,13 @@ function extGuide(x) {
   const cp = n => `<b class="nmc">${n}</b> <button class="cpy" data-n="${n}">Copier</button>`;
   return `<div class="sec guide"><label class="t">À préparer une seule fois</label>
     <p>Installe <a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>, fais un premier essai et autorise la position « Toujours ». Crée ensuite deux raccourcis dans l'application Raccourcis, avec exactement ces noms.</p>
-    <h4>1. ${cp(x.start)}</h4><ol><li>${x.on ? `Dans les actions de ${x.name} : <b>${x.on}</b>.` : `L'action de ${x.name} qui démarre un enregistrement.`}</li></ol>
-    <h4>2. ${cp(x.stop)}</h4><ol><li>${x.off ? `Dans les actions de ${x.name} : <b>${x.off}</b>.` : `L'action de ${x.name} qui arrête l'enregistrement.`}</li></ol>${x.paste ? `
+    <h4>1. ${cp(x.start)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.on}</b>.</li></ol>
+    <h4>2. ${cp(x.stop)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.off}</b>.</li></ol>
     <p>C'est suffisant : à la fin, tu choisiras le fichier GPX. Pour le coller sans le chercher, ajoute à la suite, <b>dans le même raccourci</b> :</p><ol start="2"><li><b>Attendre</b> : 3 secondes.</li><li>Cherche « dossier » : l'action qui obtient le contenu d'un dossier, avec celui de ${x.name}.</li><li>Cherche « filtrer » : l'action qui filtre les fichiers. Touche « fichiers » et choisis le contenu du dossier, puis trie par date de création, en ordre chronologique <b>décroissant</b>, avec une limite de 1.</li><li>Cherche « base64 » : l'action réglée sur Encoder.</li><li>Cherche « presse-papiers » : l'action qui copie.</li></ol>
-    <p class="muted">Ces actions sont celles de l'iPhone, pas de ${x.name}. Si tu ne les trouves pas, efface d'abord le filtre « ${x.name} » dans la barre de recherche.</p>` : ''}
+    <p class="muted">Ces actions sont celles de l'iPhone, pas de ${x.name}. Si tu ne les trouves pas, efface d'abord le filtre « ${x.name} » dans la barre de recherche.</p>
     <h4>3. Pour ne pas quitter cette page</h4><p>Dans Réglages, ouvre Accessibilité, Toucher, puis <b>Toucher le dos de l'appareil</b> (tout en bas). Choisis « ${x.start} » pour 2 fois et « ${x.stop} » pour 3 fois.</p>${extBox()}
     <p class="muted">Sans ce réglage, Démarrer et Terminer ouvrent Raccourcis : reviens ici avec la petite flèche en haut à gauche de l'écran.</p>
-    <p class="muted">${x.paste ? '' : `À la fin, tu exporteras le GPX depuis ${x.name} vers Fichiers, puis tu le choisiras ici. `}Le nom des actions peut varier un peu selon la version de l'iPhone.</p></div>`;
+    <p class="muted">Le nom des actions peut varier un peu selon la version de l'iPhone.</p></div>`;
 }
 const bindGuide = box => box.querySelectorAll('.cpy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.n); toast('Nom copié.', 2000); } catch (e) { toast(`Copie impossible. Nom à saisir : ${b.dataset.n}`); } });
 // Presse-papiers rempli par le raccourci : le GPX, encodé en base64 ou non
@@ -3528,10 +3527,10 @@ function drawExt(box, top, shape) {
     q('.stop').onclick = () => { const s = live.start; setExt('got', live.app); live.start = s; keepLive(); runShortcut(x.stop); };
     confirmBtn(q('.undo'), 'Annuler', () => { dropLive(); drawLive(); toast(`Suivi annulé ici. Si ${x.name} enregistre, arrête-le dans ${x.name}.`); });
   } else {
-    box.innerHTML = `${top('Récupérer le parcours')}${extHand ? `<p class="note tap">Tapote 3 fois le dos de l'iPhone pour arrêter ${x.name}${x.paste ? ', attends la fin du raccourci, puis récupère le parcours' : ''}.</p>` : ''}${x.paste ? '<button class="btn big put" style="margin-top:12px">Coller le parcours</button>' : ''}<button class="btn ${x.paste ? 'ghost ' : ''}big pickf"${x.paste ? '' : ' style="margin-top:12px"'}>Choisir le fichier GPX</button><input type="file" class="gpf" accept=".gpx,application/gpx+xml" hidden>
-      <p class="muted note">${x.paste ? `« Coller » marche si ton raccourci « ${x.stop} » copie le parcours : touche encore « Coller » dans la bulle de l'iPhone. Sinon, choisis le GPX le plus récent dans le dossier de ${x.name}.` : `Dans ${x.name}, exporte le parcours en GPX et enregistre-le dans Fichiers. Reviens ensuite le choisir ici.`}</p>
+    box.innerHTML = `${top('Récupérer le parcours')}${extHand ? `<p class="note tap">Tapote 3 fois le dos de l'iPhone pour arrêter ${x.name}, attends la fin du raccourci, puis récupère le parcours.</p>` : ''}<button class="btn big put" style="margin-top:12px">Coller le parcours</button><button class="btn ghost big pickf">Choisir le fichier GPX</button><input type="file" class="gpf" accept=".gpx,application/gpx+xml" hidden>
+      <p class="muted note">« Coller » marche si ton raccourci « ${x.stop} » copie le parcours : touche encore « Coller » dans la bulle de l'iPhone. Sinon, choisis le GPX le plus récent dans le dossier de ${x.name}.</p>
       ${extHand ? '' : `<button class="btn ghost big again">Relancer « ${x.stop} »</button>`}<button class="btn del big drop"></button>`;
-    if (x.paste) q('.put').onclick = pasteGpx;
+    q('.put').onclick = pasteGpx;
     q('.pickf').onclick = () => q('.gpf').click(); q('.gpf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await takeGpx(await f.text()); };
     if (q('.again')) q('.again').onclick = () => runShortcut(x.stop);
     confirmBtn(q('.drop'), 'Abandonner', () => { dropLive(); drawLive(); toast(`Le parcours reste dans ${x.name}.`, 4000); });
