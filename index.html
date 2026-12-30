@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-46W1FHzHIGm966VzMVEDz6tG2jM6LZpO52vW2f1h4Lc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-sMU6NigFbiQSQALB82RlHyziZB9MWTn0+iPdVrG7vwk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -2136,7 +2136,7 @@ async function loadGpx(file) {
   applyTrackOrder(); renderTracks(); saveTracks();
   return t;
 }
-// Importe les fichiers sans changer de page ; un fichier déposé sur la carte y est montré
+// Un fichier importé ouvre sa fiche ; plusieurs restent dans la liste, où ils sont signalés
 async function importGpx(files) {
   $('gpxerr').innerHTML = '';
   const added = [];
@@ -2149,12 +2149,13 @@ async function importGpx(files) {
     catch (e) { $('gpxerr').appendChild(Object.assign(document.createElement('p'), { className: 'muted', textContent: `${f.name} : fichier illisible.` })); }
   }
   if (!added.length) { toast('Aucun tracé importé.', 4000); return; }
-  toast(added.length > 1 ? `${added.length} tracés importés` : `Tracé importé : ${added[0].name}`, 4000);
-  if (currentTab === 'map') focusTrack(added[0]);
+  if (added.length === 1 && files.length === 1 && !draw && !join && !trek) openDetail('track', added[0].id);
+  else if (currentTab === 'map') focusTrack(added[0]);
   else {
     newIds = added.map(t => t.id); renderTracks(); newIds = [];
     document.querySelector('.item.new')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+  toast(added.length > 1 ? `${added.length} tracés importés` : `Tracé importé : ${added[0].name}`, 4000);      // après le changement de page, qui efface les messages
   added.forEach(loadPois);
 }
 let newIds = [];
