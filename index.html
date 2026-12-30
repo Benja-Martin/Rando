@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-oEc7e+z2A48UtxgHnwd5nhsVSm/ip/mpWxbpCHDJmTg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-05i5kihjPmn4gju2ubj24e3/JnvpeFadkJfkxCBTa4o='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -356,12 +356,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .lvt .gps { margin-top:10px; font-size:13px; color:var(--muted); } .lvt .gps.bad { color:var(--amber); font-weight:600; }
   .lvr { background:var(--bg); border-radius:24px; box-shadow:var(--card); padding:4px 16px; margin-top:12px; } .lvr .rt { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:6px 0; border:0; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; } .lvr .rt span { flex:1; min-width:0; } .lvr .rt small { display:block; font-size:13px; color:var(--muted); } .lvr .rt b { display:block; font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .lvr .rt svg { flex:none; color:var(--muted); }
   .lvr .tiles { margin:4px 0 12px; } .lvr .tiles b { font-size:17px; } .lvr .tiles span { white-space:nowrap; } @media (max-width:360px) { .lvr .tiles { gap:6px; } .lvr .tiles b { font-size:14px; } .lvr .tiles span { font-size:11px; } } .lvr .msg { margin:0 0 12px; font-size:14px; color:var(--muted); } .lvr .tiles:empty, .lvr .msg:empty { display:none; } .lvr .msg.warn { color:var(--amber); font-weight:650; font-size:16px; } :root[data-look=topo] .lvr { border-radius:10px; margin-top:8px; padding:2px 12px; } #trkDetail .walkit { margin-top:8px; }
-  #dark { position:fixed; inset:0; z-index:50; width:100%; border:0; border-radius:0; padding:24px; background:#000; color:#8a8a8a; font:inherit; font-size:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; text-align:center; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; outline:0; cursor:pointer; } #dark[hidden] { display:none; }
-  #dark .w { color:#d08a1d; font-size:20px; font-weight:600; } #dark .w:empty, #dark .s:empty { display:none; } #dark .h { display:flex; flex-direction:column; gap:10px; opacity:0; transition:opacity .3s; } #dark.hint .h { opacity:1; } #dark b { font-size:44px; font-weight:600; font-variant-numeric:tabular-nums; } #dark.hold b { color:#d0d0d0; }
-  html.black, html.black body { background:#000 !important; } html.black #page, html.black #map, html.black #tabs, html.black #toast { visibility:hidden; }
   .lvm { position:relative; height:clamp(260px, 100vh - 500px - var(--top), 440px); margin-top:12px; border-radius:24px; overflow:hidden; background:var(--bg2); isolation:isolate; } .lvm.end { height:220px; } #liveMap { position:absolute; inset:0; } #liveMap .maplibregl-ctrl-bottom-right { bottom:0; }
   .lvm button.mb { position:absolute; right:10px; top:10px; z-index:2; width:44px; height:44px; padding:0; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; } .lvm button.mb[hidden] { display:none; }
-  #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .two.tri .btn { font-size:16px; padding:15px 4px; white-space:nowrap; } @media (max-width:360px) { #tab-live .two.tri .btn { font-size:14px; } } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
+  #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
   .lvt .tiles:empty, .lvt .gps:empty { display:none; } .guide h4 { margin:16px 0 4px; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .guide p { margin:8px 0 0; } .guide a { color:var(--accent); font-weight:600; } .guide ol { margin:4px 0 0; padding-left:22px; } .guide li { margin:6px 0; line-height:1.4; } .guide li b { font-weight:650; }
   #tab-live .note.tap { font-weight:600; font-size:16px; text-align:center; } .cpy { min-height:36px; padding:4px 14px; border:0; border-radius:18px; background:var(--tint); color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .guide .nmc { user-select:text; -webkit-user-select:text; } #tab-live .seg.pick button { min-height:42px; }
   /* Carte : recherche, boutons, panneaux */
@@ -929,7 +926,6 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div id="rteList"></div>
   </div>
 </div>
-<button id="dark" hidden aria-label="Écran noir, appuyer longuement pour rallumer"><span class="w" role="status"></span><span class="h"><b></b><span>Garde le doigt appuyé pour rallumer</span><span class="s"></span></span></button>
 <div id="toast"></div>
 <nav id="tabs"><div class="pill">
   <button data-tab="map" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Carte</span></button>
@@ -3348,7 +3344,7 @@ function onPosition(pos) {
 const leftTiles = () => { const r = remaining(); return [[fmtDist(r.dist), r.n > 1 ? `reste étape ${r.i}/${r.n}` : 'restants'], [`+${fmtN(Math.round(r.up))} / −${fmtN(Math.round(r.down))} m`, 'dénivelé restant'], [`≈ ${fmtTime(r.dist, r.up)}`, `arrivée ${fmtClock(Date.now() + walkMs(r.dist, r.up))}`]]; };
 function drawFollow() {
   if (isFollowed()) { drawTiles(); if (prof.at == null) drawChart(); drawPoiList(); }
-  drawDark(); if (currentTab === 'live' && !darkOn) { drawRoute(); liveSpot(); }
+  if (currentTab === 'live') { drawRoute(); liveSpot(); }
 }
 function drawFollowMsg() { const el = $('profMsg'), m = isFollowed() ? followMsg() : { txt: '' }; el.className = m.warn ? 'warn' : ''; el.textContent = m.txt; }
 function followMsg() {
@@ -3465,7 +3461,6 @@ function watchLive(on) {
 function setLive(st) {
   if (st === 'on' && !navigator.geolocation) { toast('Localisation non disponible sur cet appareil.'); return; }
   const fresh = !live || live.st === 'end'; if (!live) live = { st: 'pause', ms: 0, from: 0, pts: [], route: liveRoute()?.id };
-  if (st !== 'on') setDark(false);
   live.ms = liveMs(); live.from = Date.now(); live.st = st;
   if (st === 'on') { liveFix = null; liveErr = ''; watchLive(true); keepAwake(); } else { watchLive(false); letSleep(); }
   if (st === 'on' && fresh) goRoute(); else if (st === 'end') endRoute();
@@ -3493,7 +3488,7 @@ const EXT = {
 };
 let extPref = '', extReady = {}, extHand = false;
 try { extHand = localStorage.getItem('enreg-dos') === '1'; extPref = localStorage.getItem('enreg-avec') || ''; extReady = JSON.parse(localStorage.getItem('enreg-pret')) || {}; } catch (e) {}
-if (!EXT[extPref] && extPref !== 'noir') extPref = '';
+if (!EXT[extPref]) extPref = '';
 const runShortcut = name => { if (!extHand) location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name); };
 function setReady(k, on) { extReady[k] = on; try { localStorage.setItem('enreg-pret', JSON.stringify(extReady)); } catch (e) {} drawLive(); $('page').scrollTop = 0; }
 function setExt(st, app) {
@@ -3501,7 +3496,7 @@ function setExt(st, app) {
   if (st === 'ext') { goRoute(); letSleep(); } else endRoute();
   keepLive(); drawLiveTab(); drawLive(); $('page').scrollTop = 0;       // noté avant de partir : l'iPhone peut fermer la page pendant le raccourci
 }
-const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name]), ['noir', 'Écran noir']].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
+const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name])].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
 const extBox = () => `<div class="row"><input type="checkbox" id="extHand"${extHand ? ' checked' : ''}><label for="extHand">Je tapote le dos de l'iPhone</label></div>`;
 function extGuide(x) {
   const cp = n => `<b class="nmc">${n}</b> <button class="cpy" data-n="${n}">Copier</button>`;
@@ -3566,12 +3561,12 @@ function drawLive() {
   const svg = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const shape = `<div class="lvm${st === 'end' ? ' end' : ''}"><div id="liveMap"></div><button class="mb me" aria-label="Revenir à ma position" hidden>${svg('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>')}</button></div>`;
   const way = '<div class="lvr"><button class="rt"><span><small>Itinéraire à suivre</small><b></b></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="tiles"></div><div class="msg" role="status"></div></div>';
-  const warn = !live && extPref === 'noir' ? '<p class="muted note">L\'écran devient noir au départ, mais il reste allumé : l\'enregistrement et l\'alerte d\'écart continuent. Garde le doigt appuyé une seconde pour revenir. Ne verrouille pas le téléphone : l\'iPhone couperait le GPS.</p>' : '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
+  const warn = '<p class="muted note">Garde l\'application ouverte et l\'écran allumé : si tu verrouilles le téléphone ou changes d\'application, l\'iPhone coupe le GPS et ton parcours aura un trou.</p>';
   if (drawExt(box, top, shape, way)) {
     if (!$('liveMap')) dropMiniMap();
   } else if (!live) {
     box.innerHTML = `${extPick()}${top('Prêt à enregistrer')}${way}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}${warn}`;
-    q('.go').onclick = () => { if (liveRoute()) unlockAudio(); setLive('on'); if (extPref === 'noir' && live?.st === 'on') setDark(true); };
+    q('.go').onclick = () => { if (liveRoute()) unlockAudio(); setLive('on'); };
   } else if (st === 'end') {
     const ok = live.pts.length > 1;
     box.innerHTML = `${top('Parcours terminé')}${shape}${ok ? '<label class="nm" for="liveNm">Nom du parcours</label><input type="text" id="liveNm" maxlength="120"><button class="btn big save" style="margin-top:12px">Enregistrer dans mes tracés</button>' : '<p class="muted note">Trop peu de positions reçues pour créer un tracé.</p>'}<button class="btn ghost big more">Reprendre l'enregistrement</button><button class="btn del big drop"></button>`;
@@ -3579,8 +3574,7 @@ function drawLive() {
     q('.more').onclick = () => setLive('on');
     confirmBtn(q('.drop'), 'Supprimer ce parcours', () => { dropLive(); drawLive(); toast('Parcours supprimé.', 3000); });
   } else {
-    box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two${st === 'on' ? ' tri' : ''}"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button>${st === 'on' ? '<button class="btn ghost blk">Écran noir</button>' : ''}<button class="btn stop">Terminer</button></div>${way}${shape}${st === 'on' ? warn : ''}`;
-    if (q('.blk')) q('.blk').onclick = () => setDark(true);
+    box.innerHTML = `${top(st === 'on' ? 'Enregistrement en cours' : 'En pause', st === 'on')}<div class="two"><button class="btn ghost hold">${st === 'on' ? 'Pause' : 'Reprendre'}</button><button class="btn stop">Terminer</button></div>${way}${shape}${st === 'on' ? warn : ''}`;
     q('.hold').onclick = () => setLive(st === 'on' ? 'pause' : 'on'); q('.stop').onclick = () => setLive('end');
   }
   box.querySelectorAll('.pick button').forEach(b => b.onclick = () => { extPref = b.dataset.v; try { localStorage.setItem('enreg-avec', extPref); } catch (e) {} drawLive(); });
@@ -3633,34 +3627,9 @@ function showRoutes() {
   fill(); showModal('rte', true);
   if (navigator.geolocation && (!lastPos || Date.now() - lastPos.date > 10 * 60e3)) navigator.geolocation.getCurrentPosition(p => { keepPos(p); if (!$('rte').hidden) fill(); }, () => {}, { timeout: 15000, maximumAge: 60000 });
 }
-/* Écran noir : la page reste active et l'écran allumé, sinon l'iPhone couperait le GPS. Un appui d'une seconde le rallume, pour ignorer les frôlements dans la poche. */
-let darkOn = false, darkHold = null, darkHint = null, darkColor = '';
-function setDark(on) {
-  if (on === darkOn) return; darkOn = on; clearTimeout(darkHold); clearTimeout(darkHint);
-  const bar = document.querySelector('meta[name=theme-color]');
-  if (on) { darkColor = bar.content; bar.content = '#000000'; } else bar.content = darkColor;
-  document.documentElement.classList.toggle('black', on); $('dark').hidden = !on;
-  if (on) { drawDark(); hintDark(5000); $('dark').focus({ preventScroll: true }); keepAwake().then(drawDark); }
-  else { $('dark').classList.remove('hint', 'hold'); drawLiveLine(); if (currentTab === 'live') { drawRoute(); drawLiveNow(); liveSpot(true); } }
-}
-function hintDark(ms) { $('dark').classList.add('hint'); clearTimeout(darkHint); darkHint = setTimeout(() => $('dark').classList.remove('hint'), ms); }
-function drawDark() {
-  if (!darkOn) return;
-  const m = follow ? followMsg() : {}, txt = m.warn ? m.txt : liveErr, el = $('dark').querySelector('.w');
-  if (el.textContent !== txt) el.textContent = txt;
-  $('dark').querySelector('b').textContent = fmtClk(liveMs());
-  $('dark').querySelector('.s').textContent = wake && !wake.released ? '' : 'L\'iPhone risque de se verrouiller tout seul : désactive le mode économie d\'énergie.';
-}
-(() => {
-  const el = $('dark'), up = () => { clearTimeout(darkHold); el.classList.remove('hold'); };
-  el.addEventListener('pointerdown', () => { hintDark(3000); el.classList.add('hold'); clearTimeout(darkHold); darkHold = setTimeout(() => setDark(false), 1000); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, up));
-  el.addEventListener('contextmenu', e => e.preventDefault());
-  el.addEventListener('click', e => { if (!e.detail) setDark(false); });      // clavier ou VoiceOver
-})();
 function drawLiveClk() { const el = $('tab-live').querySelector('.clk'); if (el) el.textContent = fmtClk(liveMs()); }
 function drawLiveNow() {
-  if (currentTab !== 'live' || darkOn) return;
+  if (currentTab !== 'live') return;
   const box = $('tab-live'), f = live?.pts.length ? liveFacts() : null, alt = f?.eles && f.eles[f.eles.length - 1];
   if (!box.querySelector('.lvt')) return;
   drawLiveClk(); drawLiveGps(); if (live?.app || (!live && EXT[extPref])) return;
@@ -3707,7 +3676,7 @@ function drawLiveMap() {
 }
 const liveMe = () => { const b = $('tab-live').querySelector('.me'); if (b) b.hidden = !miniMap?.free || (live?.st !== 'end' && !lastPos); };
 function liveSpot(now) {
-  if (miniMap?.id !== 'live' || darkOn) return;
+  if (miniMap?.id !== 'live') return;
   const v = miniMap, m = v.map, end = live?.st === 'end', p = lastPos && Date.now() - lastPos.date < 600e3 ? [lastPos.lng, lastPos.lat] : null; liveMe();
   if (p && !end) { if (!v.dot) v.dot = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'maplibregl-user-location-dot' }) }).setLngLat(p).addTo(m); v.dot.setLngLat(p); }
   else if (v.dot) { v.dot.remove(); v.dot = null; }
@@ -3720,7 +3689,6 @@ function liveSpot(now) {
 geo.on('geolocate', () => liveSpot());
 document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => { if (miniMap?.id === 'live') miniMap.map.setPaintProperty('base', 'raster-brightness-max', isDark() ? 0.6 : 1); }));
 function drawLiveLine() {
-  if (darkOn) return;
   if (!map.style?._loaded) { map.once('style.load', drawLiveLine); return; }
   const data = liveGeo();
   if (miniMap?.id === 'live') miniMap.map.getSource('live')?.setData(data);
@@ -3732,7 +3700,7 @@ function drawLiveLine() {
   }
   refreshTerrain();
 }
-setInterval(() => { if (!['on', 'ext'].includes(live?.st) || document.hidden) return; if (darkOn) { drawDark(); return; } drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
+setInterval(() => { if (!['on', 'ext'].includes(live?.st) || document.hidden) return; drawLiveTab(); if (currentTab === 'live') { drawLiveClk(); drawLiveGps(); } }, 1000);
 document.addEventListener('visibilitychange', () => {
   if (live?.st === 'ext' && !document.hidden) drawLiveTab();
   if (live?.st !== 'on') return;
