@@ -24,6 +24,14 @@ async function notify() {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;   // tuiles et services externes : non concernés
+  // Nom et icônes : le réseau d'abord, pour que le téléphone ne reprenne pas les anciens en ajoutant l'appli à l'écran d'accueil
+  if (/\/(manifest\.webmanifest|[^/]*icon[^/]*\.png|icons\/[^/]+)$/.test(url.pathname)) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(async res => {
+      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
+      return res;
+    }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()));
+    return;
+  }
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   const key = isPage ? './index.html' : req;
   if (isPage) updateReady = false;   // on sert la version la plus récente dont on dispose

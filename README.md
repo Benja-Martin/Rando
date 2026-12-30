@@ -10,7 +10,7 @@ ou par l'application yul, lancée par des raccourcis de l'iPhone à créer soi-m
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
 - `outils/securite.js` : recalcule les empreintes de la règle de sécurité.
 - `randos/` : randonnées publiées en France, par carrés d'un quart de degré. Fabriqué par `python3 -I outils/randos.py`, relancé le 1er de chaque mois par `.github/workflows/randos.yml` (ou à la main, onglet Actions).
-- `manifest.webmanifest` et `icons/` : nom, icône et couleurs pour l'installation.
+- `manifest.webmanifest` et `icons/` : nom, icône et couleurs pour l'installation. Les anciens noms de fichier (`icon-*`, `apple-touch-icon.png`) sont des copies gardées pour les téléphones qui ont encore l'ancienne page.
 
 Pour publier une nouvelle version : remplacer `index.html` dans ce dépôt.
 Après toute modification d'un script d'`index.html`, lancer `node outils/securite.js` : sans empreinte à jour, le navigateur refuse le script et l'application ne démarre pas.
