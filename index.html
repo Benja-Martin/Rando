@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-OBfMciXhAmYndL+atGjnSMlmUOqCYi/5wpnaSZ2k1lA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-DiGCO0IpSnSOiKI0yp9F3Fgc2jg1Qvp3O+x2yIauVR4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -882,6 +882,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <h3>Sauvegarde</h3>
     <p class="info">Tracés, photos, notes et réglages dans un fichier protégé par un mot de passe, pour les retrouver sur un autre téléphone. <span id="bakLast"></span></p>
     <div class="row2"><button class="btn" id="bakSave">Sauvegarder</button><button class="btn ghost" id="bakLoad">Restaurer</button></div>
+    <h3>Partager GéoRando</h3>
+    <p class="info">Envoie le lien d'installation à un proche. Il aura sa propre application : tes tracés et tes photos ne sont pas partagés.</p>
+    <div class="row2"><button class="btn ghost" id="shareApp">Envoyer le lien</button></div>
   </div>
 </div>
 <div id="bak" class="modal" hidden>
@@ -1835,6 +1838,12 @@ function showSettings(on) {
 }
 document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => showSettings(true));
 $('setX').onclick = () => showSettings(false);
+// Le lien mène à la page d'installation, qui explique aussi yul
+$('shareApp').onclick = async () => {
+  const url = new URL('icons/installer.html', location.origin + location.pathname).href, text = 'Je te partage GéoRando, une appli gratuite pour préparer et suivre des randos. Sur iPhone, ouvre ce lien dans Safari :';
+  if (navigator.share) try { await navigator.share({ title: 'GéoRando', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Message copié : colle-le où tu veux.', 4000); } catch (e) { toast(url, 15000); }
+};
 $('settings').onclick = e => { if (e.target === $('settings')) showSettings(false); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) showSettings(false); });
 darkMq.addEventListener('change', applyTheme);
