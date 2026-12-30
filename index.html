@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-MuJ1k6iYft1LQ5mA2qD4HjptNQ/pNNpOyywPV+Xcse4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-TQGggvkNuGpWPSKaga3ierQ7wydLfh4f8xsO/osbOhI='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -5946,7 +5946,7 @@ function startFind() {
   drawFind(); findInset();
 }
 function stopFind() {
-  if (!find) return; if (find.sel) delete find.sel.trim; find.marks.forEach(m => m.remove()); find = null; bubble?.remove(); renderPois();
+  if (!find) return; if (find.sel) { delete find.sel.trim; delete find.sel.move; } find.marks.forEach(m => m.remove()); find = null; bubble?.remove(); renderPois();
   ['find-dir', 'find', 'find-casing'].forEach(id => map.removeLayer(id)); map.removeSource('find');
   document.body.classList.remove('finding'); $('find').hidden = true; ['tabs', 'legend'].forEach(id => { $(id).inert = false; });
   map.setPadding(sheetPad()); refreshTerrain();
@@ -5958,21 +5958,21 @@ function findInset() {
   if (map.isEasing()) map.once('moveend', findInset); else map.setPadding({ top: 0, left: 0, right: 0, bottom: b });       // sans couper le déplacement en cours
 }
 function drawFindLines() {
-  const f = find, H = f.sel, sel = H && cutHike(H), show = H ? [H] : shownHikes(), trim = !!H?.trim;
+  const f = find, H = f.sel, sel = H && cutHike(H), show = H ? [H] : shownHikes(), trim = !!H?.trim, move = !!H?.move;
   const line = (h, coords, p) => ({ type: 'Feature', properties: { osm: h.osm, one: hikeKind(h) !== 'boucle', ...p }, geometry: { type: 'LineString', coordinates: coords } });
   map.getSource('find')?.setData({ type: 'FeatureCollection', features: [...show.map(h => line(h, h.coords, sel !== H ? { off: true } : { on: h === (H || f.hot), dir: h === H })), ...(sel !== H ? [line(H, sel.coords, { on: true, dir: true })] : [])] });
   // pendant la coupe, les repères restent en place : on peut en tenir un
-  const key = sel ? H.osm + (trim ? '|coupe' : '') : ''; if (!trim || f.markKey !== key) f.marks.splice(0).forEach(m => m.remove()); f.markKey = key;
-  const ends = sel && (!trim && (sel.loop || thereBack(sel)) ? [['D', sel.coords[0]]] : [['D', sel.coords[0]], ['A', lastOf(sel.coords)]]);
+  const key = sel ? H.osm + (trim ? '|coupe' : move ? '|depart' : '') : ''; if (!(trim || move) || f.markKey !== key) f.marks.splice(0).forEach(m => m.remove()); f.markKey = key;
+  const ends = move ? [['D', coordAt(wholeLine(H), H.move.at)]] : sel && (!trim && (sel.loop || thereBack(sel)) ? [['D', sel.coords[0]]] : [['D', sel.coords[0]], ['A', lastOf(sel.coords)]]);
   if (f.marks.length) ends.forEach(([, c], i) => f.marks[i].setLngLat(c));
   else if (sel) ends.forEach(([txt, c], i) => {
-    const el = document.createElement('div'); el.className = 'wp end'; el.textContent = txt; el.setAttribute('aria-label', txt === 'D' ? 'Départ' : 'Arrivée'); if (!trim) { el.style.cursor = 'default'; el.style.pointerEvents = 'none'; }
-    const m = new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map); f.marks.push(m); if (trim) dragTrim(m, i ? 'b' : 'a');
+    const el = document.createElement('div'); el.className = 'wp end'; el.textContent = txt; el.setAttribute('aria-label', txt === 'D' ? 'Départ' : 'Arrivée'); if (!trim && !move) { el.style.cursor = 'default'; el.style.pointerEvents = 'none'; }
+    const m = new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(c).addTo(map); f.marks.push(m); if (trim || move) dragTrim(m, move ? 'd' : i ? 'b' : 'a');
   });
   refreshTerrain();
 }
 function drawFind() {
-  const f = find; if (!f) return; const H = f.sel, h = H && cutHike(H), trim = !!H?.trim, box = $('findBody'), rows = h ? [] : sortHikes(shownHikes()); drawFindLines();
+  const f = find; if (!f) return; const H = f.sel, h = H && cutHike(H), trim = !!H?.trim, move = !!H?.move, edit = trim || move, box = $('findBody'), rows = h ? [] : sortHikes(shownHikes()); drawFindLines();
   $('findBack').hidden = !h || !!H.gpx; $('findTitle').textContent = h ? hikeName(H) : f.list ? f.list.length ? `${filtCount() ? `${rows.length} sur ` : ''}${f.list.length} randonnée${f.list.length > 1 ? 's' : ''}` : 'Aucune randonnée' : 'Trouver une randonnée';
   $('findMsg').textContent = f.busy ? 'Recherche en cours… Cela peut prendre une minute.' : f.wait && !h ? 'Recherche d\'autres randonnées dans OpenStreetMap…' : (!h && f.upMsg) || f.msg || (h ? '' : !f.list ? 'Déplace la carte sur l\'endroit voulu, puis lance la recherche.' : !f.list.length ? 'Aucun itinéraire assez complet n\'est connu ici. Essaie un autre endroit, ou une zone plus large.' : !rows.length ? 'Aucune randonnée ne correspond à ces filtres.' : '');
   $('findPois').hidden = !!h || f.busy || !f.poiMsg; $('findPois').textContent = f.poiMsg;
@@ -5988,21 +5988,22 @@ function drawFind() {
   if (h) {
     const el = h.eles, mine = hikeMine(h), both = thereBack(h), notes = [(h.loop || mine) && !h.gpx && hikeKind(h).replace(/^./, c => c.toUpperCase()), h.by && `balisage : ${h.by}`].filter(Boolean).join(' · ');
     box.innerHTML = `<div class="tiles">${hikeTiles(h)}</div>
-      <div class="chart${trim ? ' cutting' : ''}"><p class="muted">${f.eleWhy ? 'Altitudes indisponibles pour le moment.' : 'Lecture des altitudes…'}</p></div>${trim ? '<p class="muted">Glisse D et A pour choisir la partie à garder.</p>' : ''}
-      ${(h.loop && !trim) || mine ? '' : `<div class="seg ways" role="group" aria-label="Parcours">${[['Aller-retour', trim && H.loop ? H.trim.back : both], ['Aller simple', !(trim && H.loop ? H.trim.back : both)]].map(([t, on]) => `<button aria-pressed="${on}"${on ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`}${trim ? '' : `${notes ? `<p class="muted">${esc(notes)}</p>` : ''}${h.info ? `<div class="fnote fiche">${infoHtml(h.info)}</div>` : h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}`}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données${h.part ? ' de la randonnée entière' : ''} : ce passage est en ligne droite.</p>` : ''}
-      ${mine || trim ? '' : '<div class="acts"><button class="btn ghost rev">Inverser le sens</button><button class="btn ghost trim">Couper</button></div>'}<div class="acts">${trim ? '<button class="btn ghost trim">Annuler</button>' : ''}<button class="btn add"></button></div>`;
-    $('findCredit').hidden = trim || !!H.gpx;
+      <div class="chart${edit ? ' cutting' : ''}"><p class="muted">${f.eleWhy ? 'Altitudes indisponibles pour le moment.' : 'Lecture des altitudes…'}</p></div>${trim ? '<p class="muted">Glisse D et A pour choisir la partie à garder.</p>' : move ? '<p class="muted">Glisse D, ou touche la boucle, pour choisir le départ.</p>' : ''}
+      ${(h.loop && !trim) || mine ? '' : `<div class="seg ways" role="group" aria-label="Parcours">${[['Aller-retour', trim && H.loop ? H.trim.back : both], ['Aller simple', !(trim && H.loop ? H.trim.back : both)]].map(([t, on]) => `<button aria-pressed="${on}"${on ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`}${edit ? '' : `${notes ? `<p class="muted">${esc(notes)}</p>` : ''}${h.info ? `<div class="fnote fiche">${infoHtml(h.info)}</div>` : h.note ? `<p class="fnote">${esc(h.note)}</p>` : ''}`}${h.hole > 20 ? `<p class="muted">Il manque environ ${fmtN(h.hole)} m dans les données${h.part ? ' de la randonnée entière' : ''} : ce passage est en ligne droite.</p>` : ''}
+      ${h.loop && !edit && !mine ? '<div class="acts"><button class="btn ghost start">Déplacer le départ</button></div>' : ''}${mine || edit ? '' : '<div class="acts"><button class="btn ghost rev">Inverser le sens</button><button class="btn ghost trim">Couper</button></div>'}<div class="acts">${trim ? '<button class="btn ghost trim">Annuler</button>' : move ? '<button class="btn ghost unmove">Annuler</button>' : ''}<button class="btn add"></button></div>`;
+    $('findCredit').hidden = edit || !!H.gpx;
     const c = box.querySelector('.chart'), b = box.querySelector('.add'), rev = box.querySelector('.rev'), cut = box.querySelector('.trim');
-    if (trim) {
+    if (edit) {
       const w = wholeLine(H), W = c.clientWidth;
-      c.innerHTML = (el ? chartSvg(w, W, c.clientHeight - 24, []) : `<div class="flat" style="left:${PAD.l}px;right:${PAD.r}px"></div>`) + `<i class="ta"></i><i class="tb"></i>${[['a', 'D', 'Début à garder'], ['b', 'A', 'Fin à garder']].map(([k, t, l]) => `<div class="tk" data-k="${k}" role="slider" tabindex="0" aria-valuemin="0" aria-label="${l}"><b>${t}</b></div>`).join('')}`;
+      c.innerHTML = (el ? chartSvg(w, W, c.clientHeight - 24, []) : `<div class="flat" style="left:${PAD.l}px;right:${PAD.r}px"></div>`) + `${trim ? '<i class="ta"></i><i class="tb"></i>' : ''}${(move ? [['d', 'D', 'Nouveau départ']] : [['a', 'D', 'Début à garder'], ['b', 'A', 'Fin à garder']]).map(([k, t, l]) => `<div class="tk" data-k="${k}" role="slider" tabindex="0" aria-valuemin="0" aria-label="${l}"><b>${t}</b></div>`).join('')}`;
       bindTrim(c); drawTrim();
     } else if (el) { const t = both ? { coords: backTo(h.line), eles: backTo(el) } : { coords: h.line, eles: el }; if (geom(t).total) c.innerHTML = chartSvg(t, c.clientWidth, c.clientHeight, []); }
     if (rev) { rev.disabled = cut.disabled = !el && !f.eleWhy; rev.onclick = () => { flipHike(H); drawFind(); }; }
     if (cut) cut.onclick = trim ? stopTrim : startTrim;
+    const mv = box.querySelector('.start'); if (mv) { mv.disabled = !el && !f.eleWhy; mv.onclick = startMove; } if (move) box.querySelector('.unmove').onclick = () => endMove(false);
     box.querySelectorAll('.ways button').forEach((w, i) => { w.onclick = () => { if (trim && H.loop) H.trim.back = !i; else H.single = !!i; drawFind(); $('findBody').querySelectorAll('.ways button')[i]?.focus({ preventScroll: true }); }; });
-    b.textContent = mine ? 'Voir dans mes tracés' : H.gpx ? 'Importer' : 'Ajouter';
-    b.onclick = () => { if (mine) { stopFind(); openDetail('track', mine.id); } else (H.gpx ? addGpx : addHike)(cutHike(H)); };
+    b.textContent = move ? 'Valider' : mine ? 'Voir dans mes tracés' : H.gpx ? 'Importer' : 'Ajouter';
+    b.onclick = () => { if (move) endMove(true); else if (mine) { stopFind(); openDetail('track', mine.id); } else (H.gpx ? addGpx : addHike)(cutHike(H)); };
   } else if (rows.length && !f.filt) {
     const l = document.createElement('div'); l.className = 'flist';
     let group = '';
@@ -6092,38 +6093,54 @@ function cutHike(h) {
   const at = [a, ...g.cum.filter(d => d > a + 0.5 && d < b - 0.5), b], coords = at.map(d => coordAt(w, d).map(v => +v.toFixed(6))), eles = w.eles && at.map(d => +valueAt(g, w.eles, d).toFixed(1)), { up, down } = climb(eles);
   return { ...h, coords, line: coords, eles, up, down, dist: b - a, bbox: bboxOf(coords), loop: false, single: h.loop ? !back : h.single, way: null, ends: null, name: `${hikeName(h).slice(0, 110)} (partie)`, whole: null, part: true };
 }
+/* Déplacer le départ d'une boucle : h.move = { at }, en mètres le long de h.line. À la validation, la boucle part de là et y revient */
+function startMove() {
+  const h = find?.sel; if (!h) return; if (!h.line) h.line = densify(h.coords);
+  h.move = { at: 0 }; drawFind(); $('findBody').scrollTop = 0; frameLine(h.coords, false); $('findBody').querySelector('.tk')?.focus({ preventScroll: true });
+}
+function endMove(keep) {
+  const h = find?.sel; if (!h?.move) return; const { at } = h.move, w = wholeLine(h), g = geom(w); delete h.move;
+  if (keep && at > 1 && at < g.total - 1) {
+    const gap = haversine(lastOf(h.line), h.line[0]), rest = g.cum.map((d, i) => i), aft = rest.filter(i => g.cum[i] > at + 0.5), bef = rest.filter(i => g.cum[i] < at - 0.5 && (i || gap > 1));      // le point de fermeture n'est pas doublé
+    const p = coordAt(w, at).map(v => +v.toFixed(6)), e = h.eles && +valueAt(g, h.eles, at).toFixed(1), ids = [...aft, ...bef];
+    if (h.eles) { h.eles = [e, ...ids.map(i => h.eles[i]), e]; const c = climb(h.eles); h.up = c.up; h.down = c.down; }
+    h.coords = h.line = [p, ...ids.map(i => h.line[i]), p]; if (gap > 1) h.dist += gap;
+  }
+  drawFind(); findInset(); frameLine(h.coords, false); $('findBody').querySelector('.start')?.focus({ preventScroll: true });
+}
 function startTrim() {
   const h = find?.sel; if (!h) return; if (!h.line) h.line = densify(h.coords);
   h.trim = { a: 0, b: geom(wholeLine(h)).total, back: false }; if (find.size !== 1) find.size = 1; drawFind(); $('findBody').scrollTop = 0; frameLine(h.coords, false); $('findBody').querySelector('.tk')?.focus({ preventScroll: true });
 }
 function stopTrim() { const h = find?.sel; if (!h) return; delete h.trim; drawFind(); findInset(); $('findBody').querySelector('.trim')?.focus({ preventScroll: true }); }
+const trimAt = (h, k) => k === 'd' ? h.move.at : h.trim[k];
 function setTrim(k, d) {
   const T = find.sel.trim, total = geom(wholeLine(find.sel)).total, min = Math.min(TRIM_MIN, total / 2);
-  T[k] = k === 'a' ? Math.max(0, Math.min(T.b - min, d)) : Math.min(total, Math.max(T.a + min, d));
-  if (!find.trimRaf) find.trimRaf = requestAnimationFrame(() => { if (find) { find.trimRaf = 0; if (find.sel?.trim) { drawTrim(); drawFindLines(); } } });
+  if (k === 'd') find.sel.move.at = Math.max(0, Math.min(total, d)); else T[k] = k === 'a' ? Math.max(0, Math.min(T.b - min, d)) : Math.min(total, Math.max(T.a + min, d));
+  if (!find.trimRaf) find.trimRaf = requestAnimationFrame(() => { if (find) { find.trimRaf = 0; if (find.sel?.trim || find.sel?.move) { drawTrim(); drawFindLines(); } } });
 }
 // Chiffres, voile sur les parties retirées et poignées du profil ; le profil lui-même ne change pas
 function drawTrim() {
   const h = find.sel, p = cutHike(h), box = $('findBody'), c = box.querySelector('.chart'), T = h.trim, total = geom(wholeLine(h)).total, W = c.clientWidth, x = d => PAD.l + d / total * (W - PAD.l - PAD.r);
-  box.querySelector('.tiles').innerHTML = hikeTiles(p);
-  c.querySelector('.ta').style.cssText = `left:${PAD.l}px;width:${x(T.a) - PAD.l}px`; c.querySelector('.tb').style.cssText = `left:${x(T.b)}px;width:${W - PAD.r - x(T.b)}px`;
-  c.querySelectorAll('.tk').forEach(b => { const k = b.dataset.k; b.style.left = x(T[k]) + 'px'; b.setAttribute('aria-valuemax', Math.round(total)); b.setAttribute('aria-valuenow', Math.round(T[k])); b.setAttribute('aria-valuetext', `à ${fmtDist(T[k])} du départ d'origine`); });
+  if (T) box.querySelector('.tiles').innerHTML = hikeTiles(p);
+  if (T) c.querySelector('.ta').style.cssText = `left:${PAD.l}px;width:${x(T.a) - PAD.l}px`; if (T) c.querySelector('.tb').style.cssText = `left:${x(T.b)}px;width:${W - PAD.r - x(T.b)}px`;
+  c.querySelectorAll('.tk').forEach(b => { const k = b.dataset.k; b.style.left = x(trimAt(h, k)) + 'px'; b.setAttribute('aria-valuemax', Math.round(total)); b.setAttribute('aria-valuenow', Math.round(trimAt(h, k))); b.setAttribute('aria-valuetext', `à ${fmtDist(trimAt(h, k))} du départ d'origine`); });
 }
 function bindTrim(c) {
   let k = null, dx = 0; const at = e => { const r = c.getBoundingClientRect(); return (e.clientX - r.left - dx - PAD.l) / (r.width - PAD.l - PAD.r) * geom(wholeLine(find.sel)).total; };
   const X = b => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; };
   c.addEventListener('pointerdown', e => {
-    const [A, B] = c.querySelectorAll('.tk'), a = X(A), b = X(B); k = Math.abs(e.clientX - a) < Math.abs(e.clientX - b) || (Math.abs(a - b) < 1 && e.clientX < a) ? 'a' : 'b';
-    dx = e.clientX - (k === 'a' ? a : b); if (Math.abs(dx) > 30) dx = 0; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (err) {} setTrim(k, at(e));
+    const [A, B = A] = c.querySelectorAll('.tk'), a = X(A), b = X(B); k = A === B ? 'd' : Math.abs(e.clientX - a) < Math.abs(e.clientX - b) || (Math.abs(a - b) < 1 && e.clientX < a) ? 'a' : 'b';
+    dx = e.clientX - (k === 'b' ? b : a); if (Math.abs(dx) > 30) dx = 0; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (err) {} setTrim(k, at(e));
   });
   c.addEventListener('pointermove', e => { if (k) setTrim(k, at(e)); });
   ['pointerup', 'pointercancel'].forEach(n => c.addEventListener(n, () => { k = null; }));
-  c.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key], q = e.target.dataset?.k; if (d && q) { e.preventDefault(); setTrim(q, find.sel.trim[q] + d * 50); } });
+  c.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key], q = e.target.dataset?.k; if (d && q) { e.preventDefault(); setTrim(q, trimAt(find.sel, q) + d * 50); } });
 }
 // Repère glissé sur la carte : il reste sur le tracé, au passage le plus proche de là où il était
 function dragTrim(m, k) {
   m.setDraggable(true);
-  m.on('drag', () => { const h = find?.sel; if (!h?.trim) return; const { lng, lat } = m.getLngLat(), was = h.trim[k], at = passes(wholeLine(h), [lng, lat], 25).at; setTrim(k, at.reduce((a, b) => Math.abs(b - was) < Math.abs(a - was) ? b : a)); m.setLngLat(coordAt(wholeLine(h), h.trim[k])); });
+  m.on('drag', () => { const h = find?.sel; if (!(k === 'd' ? h?.move : h?.trim)) return; const { lng, lat } = m.getLngLat(), was = trimAt(h, k), at = passes(wholeLine(h), [lng, lat], 25).at; setTrim(k, at.reduce((a, b) => Math.abs(b - was) < Math.abs(a - was) ? b : a)); m.setLngLat(coordAt(wholeLine(h), trimAt(h, k))); });
 }
 const hikeTiles = h => { const el = h.eles, both = thereBack(h), up = both ? h.up + h.down : h.up, down = both ? up : h.down, no = find.eleWhy; return tilesHtml([[fmtDist(hikeDist(h)), 'distance'], [el ? `+${fmtN(Math.round(up))} / −${fmtN(Math.round(down))} m` : no ? 'inconnu' : '…', 'dénivelé'], [el ? `≈ ${fmtTime(hikeDist(h), up)}` : no ? 'inconnue' : '…', 'de marche']]); };
 function hikeTrack(h) {
@@ -6142,7 +6159,7 @@ function addHike(h) {
 function previewGpx(t) {
   if (find) stopFind(); startFind(); if (!find) return false;
   pickHike({ osm: 'gpx', gpx: t, name: t.name, ends: null, by: '', note: '', hole: 0, coords: t.coords, line: t.coords, eles: t.eles, dist: t.dist, up: t.up, down: t.down, bbox: t.bbox,
-             loop: t.dist > 500 && haversine(t.coords[0], lastOf(t.coords)) < 100, single: true });
+             loop: t.dist > 500 && haversine(t.coords[0], lastOf(t.coords)) < Math.min(300, t.dist / 10), single: true });
   return true;
 }
 function addGpx(h) {
@@ -6153,6 +6170,10 @@ function addGpx(h) {
   toast(`Tracé importé : ${t.name}`, 4000);
 }
 function findTap(e) {
+  if (find.sel?.move) {                                          // toucher le tracé y pose le départ
+    const h = find.sel, w = wholeLine(h), at = passes(w, [e.lngLat.lng, e.lngLat.lat], 25).at.reduce((a, b) => Math.abs(b - h.move.at) < Math.abs(a - h.move.at) ? b : a), p = map.project(coordAt(w, at));
+    if (Math.hypot(p.x - e.point.x, p.y - e.point.y) < 40) setTrim('d', at); return;
+  }
   if (find.busy || find.sel || !find.list) return;
   const { x, y } = e.point, ids = new Set(map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['find'] }).map(f => f.properties.osm));
   const hits = find.list.filter(h => ids.has(h.osm) && hikeFits(h)).sort((a, b) => a.dist - b.dist);
@@ -6186,7 +6207,7 @@ $('findSort').onclick = e => { const b = e.target.closest('button'); if (b) pick
   $('findGrip').onclick = () => setSize((find.size + 1) % 3);
 }
 $('findX').onclick = () => { const gpx = find?.sel?.gpx; stopFind(); showTab('tracks'); if (gpx) toast('Import annulé.', 3000); };
-$('findBack').onclick = () => { if (find.sel) delete find.sel.trim; find.sel = null; find.msg = ''; drawFind(); showHot(); guessUps(); };
+$('findBack').onclick = () => { if (find.sel) { delete find.sel.trim; delete find.sel.move; } find.sel = null; find.msg = ''; drawFind(); showHot(); guessUps(); };
 $('findNew').onclick = startFind;
 new ResizeObserver(findInset).observe($('find'));
 
