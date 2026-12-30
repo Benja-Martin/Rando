@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-z36R8k8kVyh7wI5abllxmhbkOoXojTetnLl8jJlmKu8='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-vkJH6bMddNMTbuz0Rg5iEzB43VsQQ0B7INcMDqOPn2Q='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -3774,13 +3774,14 @@ function smooth(arr, sigma) {
 const angleTo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;       // plus court chemin de l'angle a vers b
 const between = (arr, i) => { const a = Math.max(0, Math.min(arr.length - 1, Math.floor(i))), b = Math.min(arr.length - 1, a + 1); return arr[a] + (arr[b] - arr[a]) * Math.max(0, Math.min(1, i - a)); };
 
-async function flyPlan(t, exa, film) {
+async function flyPlan(t, exa, film, far) {
   const g = geom(t), secs = Math.max(30, Math.min(180, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ), fast = film ? Math.max(1, secs / film) : 1;
-  const v = g.total / (film ? 30 - VID_IN - VID_OUT : secs), dist = Math.max(900, Math.min(4200, v * 8), film ? Math.min(30000, v * 2.5) : 0);      // recul de la caméra, selon la vitesse ;
+  const v = g.total / (film ? 30 - VID_IN - VID_OUT : secs), dist = Math.min(30000, Math.max(900, Math.min(4200, v * 8), film ? v * 2.5 : 0) * (far ? 2 : 1));      // recul de la caméra, selon la vitesse ;
   // en vidéo, un long tracé défile en quelques secondes : on prend de la hauteur pour que l'image reste lisible et les photos légères.
-  // Le recul d'une vidéo est toujours celui de 30 secondes : le trajet est vu d'aussi près quelle que soit la durée
+  // Le recul d'une vidéo est toujours celui de 30 secondes : le trajet est vu d'aussi près quelle que soit la durée.
+  // La vue large (far) le double
   const pts = Array.from({ length: n + 1 }, (_, i) => coordAt(t, g.total * i / n));
-  const high = dist > 4200, sg = Math.max(high ? 0.6 : 1.5, film ? 0.35 * fast : 0) * FLY_HZ, lng = smooth(pts.map(p => p[0]), sg), lat = smooth(pts.map(p => p[1]), sg);
+  const high = dist > 4500, sg = Math.max(high ? 0.6 : 1.5, film ? 0.35 * fast : 0) * FLY_HZ, lng = smooth(pts.map(p => p[0]), sg), lat = smooth(pts.map(p => p[1]), sg);
   const kx = 111320 * Math.cos(lat[0] * Math.PI / 180), ky = 110574, k = 3 * FLY_HZ;
   let last = 0;
   const raw = lng.map((_, i) => {
@@ -3798,7 +3799,7 @@ async function flyPlan(t, exa, film) {
     for (let i = 1; i <= n; i++) sum.push(sum[i - 1] + step[i]);
     at = q => { const x = Math.max(0, Math.min(1, q)) * sum[n]; let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (sum[m] <= x) a = m; else b = m; } return Math.min(1, (a + (x - sum[a]) / (sum[b] - sum[a])) / n); };
   }
-  const zg = 13 - Math.max(0, Math.ceil(Math.log2(dist / 4200)));                   // vu de haut, un relief moins fin suffit
+  const zg = 13 - Math.max(0, Math.ceil(Math.log2(dist / 4500)));                   // vu de haut, un relief moins fin suffit
   const ground = async (x, y) => { const h = await elevAt(x, y, zg); return h == null ? null : h * exa; };
   const own = t.eles ? pts.map((_, i) => valueAt(g, t.eles, g.total * i / n) * exa) : null;
   const found = await Promise.all(lng.map((x, i) => ground(x, lat[i])));
@@ -5050,7 +5051,7 @@ const VIDQ = {
 };
 const VID_IN = 2, VID_OUT = 2.5;                                      // secondes de descente au départ et de recul à la fin
 const VID = { w: 720, h: 1280, fps: 25 };
-let vidPref = { q: 'std', len: 30 }; try { const v = JSON.parse(localStorage.getItem('video')); if (v && VIDQ[v.q] && [15, 30].includes(v.len)) vidPref = v; } catch (e) {}
+let vidPref = { q: 'std', len: 30, far: false }; try { const v = JSON.parse(localStorage.getItem('video')); if (v && VIDQ[v.q] && [15, 30].includes(v.len)) vidPref = { ...v, far: !!v.far }; } catch (e) {}
 async function videoCodec(Q) {
   if (!('VideoEncoder' in window)) return null;
   for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e01f']) {
@@ -5125,11 +5126,11 @@ async function videoSetup() {
   fr.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`; 
   const seg = (name, list, cur) => `<div class="seg ${name}">${list.map(([v, l]) => `<button data-v="${v}" class="${v == cur ? 'on' : ''}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
   // trajet de la caméra calculé pour la durée de la vidéo
-  const film = () => { const len = vidPref.len, job = (f.films = f.films || {})[len] ||= flyPlan(f.t, f.exa, len - VID_IN - VID_OUT); return job.then(p => { if (fly === f && f.keep && vidPref.len === len) f.plan = p; return p; }, () => { f.films[len] = null; }); };
+  const film = () => { const { len, far } = vidPref, id = len + (far ? 'L' : 'P'), job = (f.films = f.films || {})[id] ||= flyPlan(f.t, f.exa, len - VID_IN - VID_OUT, far); return job.then(p => { if (fly === f && f.keep && vidPref.len === len && vidPref.far === far) f.plan = p; return p; }, () => { f.films[id] = null; }); };
   const draw = () => {
     f.film = film();
     recPanel(`<div class="fh"><b>Vidéo du survol</b><button class="x" aria-label="Fermer">×</button></div><div class="muted">Tourne et zoome avec les doigts, la vidéo suivra.</div>
-      ${seg('vq', Object.entries(VIDQ).map(([k, v]) => [k, v.label]), vidPref.q)}<div class="muted info">${VIDQ[vidPref.q].info}</div>${seg('vl', [[15, '15 secondes'], [30, '30 secondes']], vidPref.len)}
+      ${seg('vq', Object.entries(VIDQ).map(([k, v]) => [k, v.label]), vidPref.q)}<div class="muted info">${VIDQ[vidPref.q].info}</div>${seg('vl', [[15, '15 secondes'], [30, '30 secondes']], vidPref.len)}${seg('vz', [[0, 'Vue proche'], [1, 'Vue large']], +vidPref.far)}
       <div class="row"><input type="checkbox" id="vidPeaks" ${peaksOn ? 'checked' : ''}><label for="vidPeaks">Noms des sommets</label></div><button class="btn go">Créer la vidéo</button>`, 'setup');
     fr.hidden = false;
     const free = $('flyRec').getBoundingClientRect().top; f.pad = { top: free * 0.24, bottom: map.getContainer().clientHeight - free, left: 0, right: 0 };      // le marcheur reste visible au-dessus des réglages
@@ -5137,6 +5138,7 @@ async function videoSetup() {
     q('.x').onclick = () => videoEnd(f, false); q('.go').onclick = () => recordFly(f);
     $('flyRec').querySelectorAll('.vq button').forEach(b => b.onclick = () => { vidPref.q = b.dataset.v; keep(); });
     $('flyRec').querySelectorAll('.vl button').forEach(b => b.onclick = () => { vidPref.len = +b.dataset.v; keep(); });
+    $('flyRec').querySelectorAll('.vz button').forEach(b => b.onclick = () => { vidPref.far = b.dataset.v === '1'; keep(); });
     $('vidPeaks').onchange = () => setPeaks($('vidPeaks').checked);
   };
   draw();
