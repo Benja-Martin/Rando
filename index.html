@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ojysK/Kd13wEXdEhZXPUWkCeq0qfMaHDboP5jC887Io='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-VUUSDBJIHnSwkrnv4Qzt95zzpjOG9VpXy4o0iM8jEAE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -4215,7 +4215,7 @@ let planQuit = 0;
 $('planX').onclick = () => {
   if (draw.pts.length > 1 && Date.now() - planQuit > 4000) { planQuit = Date.now(); $('planMsg').className = 'warn'; $('planMsg').textContent = draw.t ? 'Touche encore la croix pour abandonner tes modifications.' : 'Touche encore la croix pour effacer cet itinéraire.'; return; }
   planQuit = 0; const t = draw.t; if (!t) try { localStorage.removeItem('itineraire'); } catch (e) {}
-  stopDraw(); if (t) openDetail('track', t.id);
+  stopDraw(); if (t) openDetail('track', t.id); else showTab('tracks');
 };
 new ResizeObserver(planInset).observe($('plan'));
 $('newRoute').onclick = () => startDraw(null);
@@ -6098,7 +6098,7 @@ $('findSort').onclick = e => { const b = e.target.closest('button'); if (b) pick
   top.addEventListener('click', e => { if (Date.now() - slid < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
   $('findGrip').onclick = () => setSize((find.size + 1) % 3);
 }
-$('findX').onclick = stopFind;
+$('findX').onclick = () => { stopFind(); showTab('tracks'); };
 $('findBack').onclick = () => { if (find.sel) delete find.sel.trim; find.sel = null; find.msg = ''; drawFind(); showHot(); guessUps(); };
 $('findNew').onclick = startFind;
 new ResizeObserver(findInset).observe($('find'));
