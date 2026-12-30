@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-vkJH6bMddNMTbuz0Rg5iEzB43VsQQ0B7INcMDqOPn2Q='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ppl2Es+ZYAIT6vbJ4cCwyrlZLMaOEjFsNDxLuTNBKBM='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -4821,7 +4821,7 @@ function addPeakLayer() {
     layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'bottom', 'icon-padding': 3, 'icon-offset': ['case', ['has', 'o'], ['literal', [0, -20]], ['literal', [0, 0]]], 'symbol-sort-key': ['get', 'k'], visibility: 'none' } });
   document.fonts?.load('650 13px Rando').then(showPeaks, showPeaks);
 }
-function drawPeaks() {
+function peakList() {
   const all = Object.values(peakCells).flatMap(c => c.p), t = fly?.t, b = t && t.bbox;
   // Pendant un survol, un sommet au bord du tracé passe avant les autres quand les noms se gênent
   const near = (x, y) => !!t && x > b[0] - .006 && x < b[2] + .006 && y > b[1] - .004 && y < b[3] + .004 && passes(t, [x, y], 0).off < 400;
@@ -4833,7 +4833,10 @@ function drawPeaks() {
     const name = p.name.replace(/\|/g, ' ').replace(/^./, c => c.toUpperCase()), w = words(name);
     if (!all.some(o => { const d = Math.abs(o[2] - p.c[1]) > .006 ? 1e9 : haversine(p.c, [o[1], o[2]]); return d < 150 || (d < 600 && words(o[0]).some(v => w.includes(v))); })) all.push([name, ...p.c, 4, Math.round(p.ele) || 0]);
   });
-  map.getSource('peaks')?.setData({ type: 'FeatureCollection', features: all.map(([name, x, y, rank, h]) => [name, x, y, near(x, y) ? 0 : rank, h]).map(([name, x, y, r, h]) => ({ type: 'Feature', properties: { r, k: r * 10000 - (h || 0), ...(onIcon(x, y) ? { o: 1 } : {}), img: `pk|${name}|${h ? fmtN(h) + ' m' : ''}` }, geometry: { type: 'Point', coordinates: [x, y] } })) });
+  return all.map(([name, x, y, rank, h]) => ({ name, x, y, r: near(x, y) ? 0 : rank, h: h || 0, icon: onIcon(x, y) }));
+}
+function drawPeaks() {
+  map.getSource('peaks')?.setData({ type: 'FeatureCollection', features: peakList().map(({ name, x, y, r, h, icon }) => ({ type: 'Feature', properties: { r, k: r * 10000 - h, ...(icon ? { o: 1 } : {}), img: `pk|${name}|${h ? fmtN(h) + ' m' : ''}` }, geometry: { type: 'Point', coordinates: [x, y] } })) });
 }
 function showPeaks() {
   $('peaksOn').checked = peaksOn; $('flyPeaks').setAttribute('aria-pressed', peaksOn);
@@ -5076,13 +5079,91 @@ function mp4File(chunks, desc) {
   return new Blob([ftyp, moov(size), new Uint8Array([...u32(body), ...str('mdat')]), ...chunks.map(c => c.data)], { type: 'video/mp4' });
 }
 // Habillage de la vidéo : nom, chiffres, profil et mention de l'IGN
-function videoPaint(g, f, src, crop) {
+/* Noms des sommets dans la vidéo : tout le trajet est connu d'avance, on choisit donc les noms avant de filmer. Quatre au plus à la fois, chacun assez longtemps pour
+   être lu, sans se toucher. Le sommet de la rando passe d'abord, puis les plus proches et les plus connus. Positions en pixels d'une image de 720 × 1280. */
+const NAME_HZ = 5, NAME_MAX = 4, NAME_MIN = 2.6, NAME_FADE = 0.3;      // 2,6 s avec les fondus : au moins 2 s bien lisibles
+function filmPoint(c, elev, crop) {
+  const q = map.transform.locationToScreenPoint(new maplibregl.LngLat(...c), { getElevationForLngLat: () => elev }), k = 720 / crop.w;
+  return [(q.x - crop.x) * k, (q.y - crop.y) * k];
+}
+async function filmNames(f, crop, secs, pose) {
+  const { t } = f, k = 720 / crop.w, [w, s, e, n] = t.bbox, far = 0.25, Z = 11, kx = 111320 * Math.cos((s + n) / 2 * Math.PI / 180), ky = 110574;
+  const off = p => Math.hypot(Math.max(w - p.x, 0, p.x - e) * kx, Math.max(s - p.y, 0, p.y - n) * ky);
+  const list = peakList().filter(p => p.r <= 4 && p.x > w - far && p.x < e + far && p.y > s - far && p.y < n + far).sort((a, b) => a.r * 4000 + off(a) - b.r * 4000 - off(b)).slice(0, 160);
+  if (!list.length) return [];
+  // relief de toute la zone, lu d'un coup : il dit quels sommets sont cachés derrière un autre
+  const [x0, y0] = lngLatTile(w - far, n + far, Z), [x1, y1] = lngLatTile(e + far, s - far, Z), dem = new Map();
+  await Promise.race([new Promise(ok => setTimeout(ok, 8000)), Promise.all(Array.from({ length: (x1 - x0 + 1) * (y1 - y0 + 1) }, (_, i) => { const x = x0 + i % (x1 - x0 + 1), y = y0 + Math.floor(i / (x1 - x0 + 1)); return demTile(Z, x, y).then(d => dem.set(x + '/' + y, d), () => {}); }))]);
+  const ground = (lng, lat) => { const W = 2 ** Z * 256, px = (lng + 180) / 360 * W, py = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * W, d = dem.get(Math.floor(px / 256) + '/' + Math.floor(py / 256)), h = d ? d[Math.floor(py % 256) * 256 + Math.floor(px % 256)] : NaN; return h * f.exa; };
+  await Promise.all(list.map(async p => { const h = await Promise.race([elevAt(p.x, p.y, 13), new Promise(ok => setTimeout(ok, 5000, null))]).catch(() => null); p.el = (h ?? p.h) * f.exa; }));
+  // le sommet de la rando : le plus proche du point le plus haut du tracé
+  const g = geom(t), top = t.eles ? t.coords[t.eles.indexOf(Math.max(...t.eles))] : null, goal = top && list.map(p => [p, haversine(top, [p.x, p.y])]).filter(q => q[1] < 500).sort((a, b) => a[1] - b[1])[0]?.[0];
+  const c = document.createElement('canvas').getContext('2d'), N = Math.round(secs * NAME_HZ);
+  list.forEach(p => { c.font = '650 13px Rando, system-ui, sans-serif'; p.w = (Math.max(c.measureText(p.name).width, 40) + 8) * k; p.tall = (p.h ? 32 : 18) * k; p.at = []; p.see = []; p.sum = 0; });
+  const walker = [];
+  for (let i = 0; i <= N; i++) {
+    if (i % 15 === 14) { await new Promise(ok => setTimeout(ok, 0)); if (fly !== f || !f.rec || f.rec.stop) return []; }      // « Annuler » reste possible
+    pose(i / NAME_HZ); flyCamera(f);
+    const eye = map.transform.getCameraLngLat(), up = map.transform.getCameraAltitude(), a = map.getBearing() * Math.PI / 180, q = map.project(coordAt(t, f.s * g.total));
+    walker.push([(q.x - crop.x) * k, (q.y - crop.y) * k]);
+    for (const p of list) {
+      const dx = (p.x - eye.lng) * kx, dy = (p.y - eye.lat) * ky, d = Math.hypot(dx, dy);
+      if (dx * Math.sin(a) + dy * Math.cos(a) < Math.max(200, d * 0.5)) { p.at.push(null); p.see.push(false); continue; }
+      const xy = filmPoint([p.x, p.y], p.el, crop); p.at.push(xy);
+      let ok = xy[0] > 10 && xy[0] < 710 && xy[1] > (p === goal ? 60 : 150) && xy[1] < 900;
+      if (p === goal) { /* le but de la rando garde son nom même derrière une crête */ }
+      else if (ok && i % 2 && p.inside) ok = p.clear;                      // relief relu deux ou trois fois par seconde
+      else if (ok) { for (let j = 1; j < 30 && ok; j++) { const u = (j / 30) ** 1.5; if (u * d > 350 && ground(p.x - dx / kx * u, p.y - dy / ky * u) > p.el + 25 + (up - p.el) * u) ok = false; } p.clear = ok; p.inside = true; }
+      else p.inside = false;
+      p.see.push(ok); if (ok) p.sum += (p === goal ? 1000 : [8, 6, 5, 3.5, 2][p.r]) / (1 + d / (2 * f.plan.dist));
+    }
+  }
+  pose(0); flyCamera(f);
+  const runs = (ok, min, edge = min) => { const l = []; for (let i = 0, a = -1; i <= N + 1; i++) { if (i <= N && ok[i]) { if (a < 0) a = i; } else if (a >= 0) { if (i - a >= (a && i <= N ? min : edge)) l.push([a, i - 1]); a = -1; } } return l; };
+  // le but de la rando est aussi nommé sur la vue d'ensemble du début et de la fin, même brève
+  const least = p => p === goal ? [2 * NAME_HZ + 1, NAME_HZ] : [NAME_MIN * NAME_HZ + 1], kept = [], count = Array(N + 1).fill(0), LIFT = [16, 52, 88].map(v => v * k);
+  // le nom reste dans l'image quand son sommet s'approche du bord : le trait les relie
+  const box = (p, i, up) => { const [x, y] = p.soft[i], X = Math.max(16 + p.w / 2, Math.min(704 - p.w / 2, x)), b = Math.max(125 + p.tall, y - up); return [X - p.w / 2, b - p.tall, X + p.w / 2, b]; };
+  const hit = (a, b, m) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
+  for (const p of list.filter(p => p.sum).sort((a, b) => b.sum - a.sum)) {
+    // le nom glisse : sa position est la moyenne des instants voisins ; un sommet caché un court moment garde son nom
+    p.soft = p.at.map((v, i) => { if (!v) return null; let x = 0, y = 0, m = 0; for (let j = -5; j <= 5; j++) { const q = p.at[i + j]; if (!q || Math.abs(q[0]) > 3000 || Math.abs(q[1]) > 3000) continue; const u = Math.exp(-j * j / 8); x += q[0] * u; y += q[1] * u; m += u; } return m ? [x / m, y / m] : null; });
+    const see = p.see.slice(); runs(see.map(v => !v), 1).forEach(([a, b]) => { if (a > 0 && b < N && b - a < 3) see.fill(true, a, b + 1); });
+    for (const [a0, b0] of runs(see.map((v, i) => v && !!p.soft[i]), ...least(p))) {
+      // hauteur du nom : celle qui le garde le plus longtemps sans toucher les autres ni le marcheur
+      let best = null;
+      for (const up of LIFT) {
+        const free = Array(N + 1).fill(false);
+        for (let i = a0; i <= b0; i++) { const b = box(p, i, up); free[i] = count[i] < NAME_MAX && (p === goal || !hit(b, [walker[i][0] - 20, walker[i][1] - 20, walker[i][0] + 20, walker[i][1] + 20], 4)) && !kept.some(o => i >= o.a && i <= o.b && hit(b, box(o.p, i, o.up), 10)); }
+        for (const [a, b] of runs(free, ...least(p))) if (!best || b - a > best.b - best.a + 5) best = { p, a, b, up };
+      }
+      if (best) { kept.push(best); for (let i = best.a; i <= best.b; i++) count[i]++; }
+    }
+  }
+  return kept.map(({ p, a, b, up }) => ({ name: p.name, alt: p.h ? fmtN(p.h) + ' m' : '', c: [p.x, p.y], el: p.el, a: a / NAME_HZ, b: b / NAME_HZ, soft: Array.from({ length: b - a + 1 }, (_, i) => { const q = box(p, a + i, up); return [(q[0] + q[2]) / 2, q[3]]; }), first: a === 0, end: b === N }));
+}
+function paintNames(g, names, s, crop) {
+  const k = 720 / crop.w; g.save(); g.textAlign = 'center'; g.lineJoin = g.lineCap = 'round';
+  names.forEach(o => {
+    if (s < o.a || s > o.b) return;
+    const q = (s - o.a) * NAME_HZ, i = Math.floor(q), u = q - i, P = [-1, 0, 1, 2].map(j => o.soft[Math.max(0, Math.min(o.soft.length - 1, i + j))]);
+    const mix = m => { const [a, b, c, d] = P.map(v => v[m]); return b + u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))) / 2; }, x = mix(0), y = mix(1), [px, py] = filmPoint(o.c, o.el, crop);
+    g.globalAlpha = Math.min(1, o.first ? 1 : (s - o.a) / NAME_FADE, o.end ? 1 : (o.b - s) / NAME_FADE);
+    [['rgba(10,20,16,.82)', 3], ['#fff', 1.5]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke(); });
+    const put = (txt, font, base) => { g.font = font; g.strokeStyle = 'rgba(10,20,16,.82)'; g.lineWidth = 3.5 * k; g.strokeText(txt, x, base); g.fillStyle = '#fff'; g.fillText(txt, x, base); };
+    if (o.alt) put(o.alt, `500 ${12 * k}px Rando, system-ui, sans-serif`, y - 5 * k);
+    put(o.name, `650 ${13 * k}px Rando, system-ui, sans-serif`, y - (o.alt ? 19 : 5) * k);
+  });
+  g.restore();
+}
+function videoPaint(g, f, src, crop, s = 0) {
   g.setTransform(VID.w / 720, 0, 0, VID.w / 720, 0, 0);                  // dessin réglé pour 720 × 1280, agrandi ou réduit ensuite
   const w = 720, h = 1280, { t } = f, G = geom(t), k = w / crop.w, F = (px, wt = 600) => `${wt} ${px}px Rando, system-ui, sans-serif`;
   const dpr = src.width / map.getContainer().clientWidth;
   const night = document.documentElement.dataset.theme === 'dark', sky = g.createLinearGradient(0, 0, 0, h * 0.3);      // brume derrière le relief, là où la carte est transparente
   sky.addColorStop(0, night ? '#10202e' : '#8db8e8'); sky.addColorStop(1, night ? '#2b3b46' : '#e4eef7'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
   g.drawImage(src, crop.x * dpr, crop.y * dpr, crop.w * dpr, crop.h * dpr, 0, 0, w, h);
+  if (f.names) paintNames(g, f.names, s, crop);
   const at = map.project(coordAt(t, f.s * G.total)), x = (at.x - crop.x) * k, y = (at.y - crop.y) * k;
   g.beginPath(); g.arc(x, y, 17, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = t.color; g.fill();
   const shade = (y0, y1, a, b) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, `rgba(6,14,10,${a})`); l.addColorStop(1, `rgba(6,14,10,${b})`); g.fillStyle = l; g.fillRect(0, y0, w, y1 - y0); };
@@ -5174,14 +5255,16 @@ async function recordFly(f) {
     const IN = VID_IN, OUT = back + VID_OUT - 2, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
     const free = { top: crop.y + crop.h * 0.12, bottom: crop.y + crop.h * 0.77, left: crop.x, right: crop.x + crop.w };
     f.s = 0; f.k = 0; f.wide = frameWide(f, free); flyCamera(f); map.redraw(); await loaded(6000); check(); f.wide = frameWide(f, free);
+    const pose = s => { f.s = f.plan.at((s - IN) / body); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / back); };
+    if (peaksOn) { const b = $('flyRec').querySelector('b'); if (b) b.textContent = 'Choix des noms des sommets…'; await flyPeaksLoad(f.t); check(); f.names = await filmNames(f, crop, vidPref.len, pose).catch(e => { console.warn(e); return null; }); check(); if (f.names) map.setLayoutProperty('peaks', 'visibility', 'none'); }
     for (let i = 0; i < total; i++) {
       check();
-      const s = i / VID.fps; f.s = f.plan.at((s - IN) / body); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / back);
+      const s = i / VID.fps; pose(s);
       flyCamera(f); if (i % 6 === 0) flyAhead(f);
       // des photos ou du relief qui arrivent peuvent en appeler d'autres : on redessine jusqu'à ce que rien ne manque, dans la limite du temps prévu
       const end = performance.now() + (!i ? 6000 : f.k < 1 ? Math.max(Q.wait, 1500) : Q.wait);
       map.redraw(); while (await loaded(end - performance.now())) { check(); map.redraw(); }      // l'image doit être lue juste après avoir été dessinée
-      videoPaint(g, f, map.getCanvas(), crop);
+      videoPaint(g, f, map.getCanvas(), crop, s);
       const frame = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / VID.fps), duration: Math.round(1e6 / VID.fps) });
       enc.encode(frame, { keyFrame: i % (VID.fps * 2) === 0 }); frame.close();
       while (enc.encodeQueueSize > 4 && !fail) await nap(4);
@@ -5199,7 +5282,7 @@ async function recordFly(f) {
   }
   try { enc.close(); } catch (e) {}
   if (map.getLayer('ortho-x')) { map.removeLayer('ortho-x'); map.removeSource('ortho-x'); if (fly === f) map.setLayoutProperty('base-ortho', 'visibility', 'visible'); }
-  f.coarse = false; map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
+  f.coarse = false; if (f.names) { f.names = null; if (fly === f) showPeaks(); } map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
   if (!blob || fly !== f) { videoEnd(f); return; }
   const url = URL.createObjectURL(blob), took = Math.round((performance.now() - began) / 1000);
   recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo, créée en ${took < 60 ? `${took} s` : `${Math.floor(took / 60)} min ${String(took % 60).padStart(2, '0')}`}</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`, 'done');
