@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-05i5kihjPmn4gju2ubj24e3/JnvpeFadkJfkxCBTa4o='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-E/04Y1+e5IzoA3+0ai5ESTDqi9DHwR0OO5G7Kvabpgk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carte relief & pentes 3D</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -360,7 +360,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .lvm button.mb { position:absolute; right:10px; top:10px; z-index:2; width:44px; height:44px; padding:0; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; } .lvm button.mb[hidden] { display:none; }
   #tab-live .two { margin-top:12px; } #tab-live .two .btn { padding:15px 8px; font-size:17px; } #tab-live .note { margin:14px 4px 0; } #tab-live label.nm { display:block; margin:14px 4px 6px; font-weight:600; }
   .lvt .tiles:empty, .lvt .gps:empty { display:none; } .guide h4 { margin:16px 0 4px; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .guide p { margin:8px 0 0; } .guide a { color:var(--accent); font-weight:600; } .guide ol { margin:4px 0 0; padding-left:22px; } .guide li { margin:6px 0; line-height:1.4; } .guide li b { font-weight:650; }
-  #tab-live .note.tap { font-weight:600; font-size:16px; text-align:center; } .cpy { min-height:36px; padding:4px 14px; border:0; border-radius:18px; background:var(--tint); color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .guide .nmc { user-select:text; -webkit-user-select:text; } #tab-live .seg.pick button { min-height:42px; }
+  #tab-live .note.tap { font-weight:600; font-size:16px; text-align:center; } .cpy { min-height:36px; padding:4px 14px; border:0; border-radius:18px; background:var(--tint); color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .guide .nmc { overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; } #tab-live .seg.pick button { min-height:42px; }
   /* Carte : recherche, boutons, panneaux */
   #search { max-width:none; left:12px; right:12px; pointer-events:none; } #search > * { pointer-events:auto; }
   #search .bar { display:flex; gap:8px; pointer-events:none; } #search .bar > * { pointer-events:auto; }
@@ -2386,6 +2386,7 @@ async function restoreTracks() {
     trackSeq = Math.max(trackSeq, r.seq + 1);
   });
   applyTrackOrder(); renderTracks(); saveTracks(); resumeFollow();
+  if (['ext', 'got'].includes(live?.st) && Date.now() - live.from < 3 * 60e3 && currentTab === 'map') showTab('live');      // retour du raccourci : l'iPhone peut avoir rechargé la page
   tracks.filter(t => t.fix).forEach(t => ensureEles(t).then(ok => { if (ok) renderTracks(); }));
 }
 
@@ -3481,8 +3482,8 @@ function drawLiveTab() {
   $('liveTab').setAttribute('aria-label', !live ? 'Enregistrer mon parcours' : on ? 'Enregistrement en cours' : live.st === 'pause' ? 'Enregistrement en pause' : live.st === 'got' ? 'Parcours à récupérer' : 'Parcours terminé, à enregistrer');
 }
 /* Enregistrer avec une autre application, qui continue écran verrouillé. Une page web ne peut que lancer un raccourci de l'iPhone :
-   il démarre ou arrête l'autre application. Le retour ici se fait par la flèche en haut de l'écran : l'action « Ouvrir l'app » ne propose pas
-   toujours les applications web. Lancé en tapotant le dos de l'iPhone (extHand), le raccourci ne fait pas quitter la page. Rien ne dit en retour si l'enregistrement a vraiment commencé. */
+   il démarre ou arrête l'autre application. Le retour ici se fait par une adresse webapp:// que le raccourci ouvre en dernier, ou par la flèche en haut
+   de l'écran : l'action « Ouvrir l'app » ne propose pas toujours les applications web. Lancé en tapotant le dos de l'iPhone (extHand), le raccourci ne fait pas quitter la page. Rien ne dit en retour si l'enregistrement a vraiment commencé. */
 const EXT = {
   yul: { name: 'yul', url: 'https://apps.apple.com/app/id6740010980', start: 'Départ yul', stop: 'Fin yul', on: 'Start new unlimited recording', off: 'Stop current recording' }
 };
@@ -3498,19 +3499,20 @@ function setExt(st, app) {
 }
 const extPick = () => `<label class="nm">Enregistrer avec</label><div class="seg pick">${[['', 'Cette appli'], ...Object.entries(EXT).map(([k, x]) => [k, x.name])].map(([k, n]) => `<button data-v="${k}" class="${k === extPref ? 'on' : ''}" aria-pressed="${k === extPref}">${n}</button>`).join('')}</div>`;
 const extBox = () => `<div class="row"><input type="checkbox" id="extHand"${extHand ? ' checked' : ''}><label for="extHand">Je tapote le dos de l'iPhone</label></div>`;
+const EXT_BACK = `webapp://${location.host}${location.pathname.replace(/index\.html$/, '')}`;
 function extGuide(x) {
   const cp = n => `<b class="nmc">${n}</b> <button class="cpy" data-n="${n}">Copier</button>`;
   return `<div class="sec guide"><label class="t">À préparer une seule fois</label>
     <p>Installe <a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>, fais un premier essai et autorise la position « Toujours ». Crée ensuite deux raccourcis dans l'application Raccourcis, avec exactement ces noms.</p>
-    <h4>1. ${cp(x.start)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.on}</b>.</li></ol>
-    <h4>2. ${cp(x.stop)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.off}</b>.</li></ol>
-    <p>C'est suffisant : à la fin, tu choisiras le fichier GPX. Pour le coller sans le chercher, ajoute à la suite, <b>dans le même raccourci</b> :</p><ol start="2"><li><b>Attendre</b> : 3 secondes.</li><li>Cherche « dossier » : l'action qui obtient le contenu d'un dossier, avec celui de ${x.name}.</li><li>Cherche « filtrer » : l'action qui filtre les fichiers. Touche « fichiers » et choisis le contenu du dossier, puis trie par date de création, en ordre chronologique <b>décroissant</b>, avec une limite de 1.</li><li>Cherche « base64 » : l'action réglée sur Encoder.</li><li>Cherche « presse-papiers » : l'action qui copie.</li></ol>
+    <h4>1. ${cp(x.start)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.on}</b>.</li><li>Cherche « ouvrir les URL » : ajoute cette action, qui te ramène ici, avec l'adresse ${cp(EXT_BACK)}</li></ol>
+    <h4>2. ${cp(x.stop)}</h4><ol><li>Dans les actions de ${x.name} : <b>${x.off}</b>.</li><li><b>Ouvrir les URL</b>, avec la même adresse.</li></ol>
+    <p>C'est suffisant : à la fin, tu choisiras le fichier GPX. Pour le coller sans le chercher, ajoute <b>entre ces deux actions</b> :</p><ol start="2"><li><b>Attendre</b> : 3 secondes.</li><li>Cherche « dossier » : l'action qui obtient le contenu d'un dossier, avec celui de ${x.name}.</li><li>Cherche « filtrer » : l'action qui filtre les fichiers. Touche « fichiers » et choisis le contenu du dossier, puis trie par date de création, en ordre chronologique <b>décroissant</b>, avec une limite de 1.</li><li>Cherche « base64 » : l'action réglée sur Encoder.</li><li>Cherche « presse-papiers » : l'action qui copie.</li></ol>
     <p class="muted">Ces actions sont celles de l'iPhone, pas de ${x.name}. Si tu ne les trouves pas, efface d'abord le filtre « ${x.name} » dans la barre de recherche.</p>
-    <h4>3. Pour ne pas quitter cette page</h4><p>Dans Réglages, ouvre Accessibilité, Toucher, puis <b>Toucher le dos de l'appareil</b> (tout en bas). Choisis « ${x.start} » pour 2 fois et « ${x.stop} » pour 3 fois.</p>${extBox()}
-    <p class="muted">Sans ce réglage, Démarrer et Terminer ouvrent Raccourcis : reviens ici avec la petite flèche en haut à gauche de l'écran.</p>
+    <h4>3. Facultatif : sans quitter cette page</h4><p>Dans Réglages, ouvre Accessibilité, Toucher, puis <b>Toucher le dos de l'appareil</b> (tout en bas). Choisis « ${x.start} » pour 2 fois et « ${x.stop} » pour 3 fois.</p>${extBox()}
+    <p class="muted">Sans ce réglage, Démarrer et Terminer ouvrent Raccourcis, qui te ramène ici à la fin. Si ce n'est pas le cas, touche la petite flèche en haut à gauche de l'écran.</p>
     <p class="muted">Le nom des actions peut varier un peu selon la version de l'iPhone.</p></div>`;
 }
-const bindGuide = box => box.querySelectorAll('.cpy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.n); toast('Nom copié.', 2000); } catch (e) { toast(`Copie impossible. Nom à saisir : ${b.dataset.n}`); } });
+const bindGuide = box => box.querySelectorAll('.cpy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.n); toast('Copié.', 2000); } catch (e) { toast(`Copie impossible. À saisir : ${b.dataset.n}`); } });
 // Presse-papiers rempli par le raccourci : le GPX, encodé en base64 ou non
 function pastedGpx(raw) {
   let s = String(raw || '').trim();
@@ -3536,7 +3538,7 @@ function drawExt(box, top, shape, way) {
   const x = EXT[live ? live.app : extPref], st = live?.st, q = c => box.querySelector(c); if (!x) return false;
   if (!live) {
     const ok = !!extReady[extPref];
-    box.innerHTML = `${extPick()}${ok ? `${top(`Prêt, avec ${x.name}`)}${way}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}<p class="muted note">${extHand ? `Touche Démarrer, puis tapote 2 fois le dos de l'iPhone : c'est ce geste qui lance ${x.name}.` : 'Raccourcis s\'ouvre : reviens ici avec la petite flèche en haut à gauche de l\'écran.'} Tu peux ensuite verrouiller l'écran.</p><button class="link redo">Revoir la préparation</button>` : `${extGuide(x)}<button class="btn big ready" style="margin-top:12px">Mes raccourcis sont prêts</button>`}`;
+    box.innerHTML = `${extPick()}${ok ? `${top(`Prêt, avec ${x.name}`)}${way}<button class="btn big go" style="margin-top:12px">Démarrer</button>${shape}<p class="muted note">${extHand ? `Touche Démarrer, puis tapote 2 fois le dos de l'iPhone : c'est ce geste qui lance ${x.name}.` : 'Raccourcis s\'ouvre, puis te ramène ici. Sinon, touche la petite flèche en haut à gauche de l\'écran.'} Tu peux ensuite verrouiller l'écran.</p><button class="link redo">Revoir la préparation</button>` : `${extGuide(x)}<button class="btn big ready" style="margin-top:12px">Mes raccourcis sont prêts</button>`}`;
     if (ok) { q('.go').onclick = () => { const k = extPref; if (liveRoute()) unlockAudio(); setExt('ext', k); live.start = Date.now(); keepLive(); runShortcut(x.start); }; q('.redo').onclick = () => setReady(extPref, false); }
     else { q('.ready').onclick = () => setReady(extPref, true); bindGuide(box); $('extHand').onchange = e => { extHand = e.target.checked; try { localStorage.setItem('enreg-dos', extHand ? '1' : '0'); } catch (err) {} }; }
   } else if (st === 'ext') {
