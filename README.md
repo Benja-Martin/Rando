@@ -7,6 +7,7 @@ photos et statistiques des randos, vidéo du survol, enregistrement du parcours 
 ou par l'application yul, lancée par des raccourcis de l'iPhone à créer soi-même. Un tracé peut être suivi pendant l'enregistrement.
 
 - `index.html` : l'application (la bibliothèque MapLibre GL JS y est intégrée).
+- `icons/installer.html` : page légère pour ajouter l'appli à l'écran d'accueil de l'iPhone.
 - `sw.js` : garde l'application disponible hors ligne et signale les nouvelles versions.
 - `outils/securite.js` : recalcule les empreintes de la règle de sécurité.
 - `randos/` : randonnées publiées en France, par carrés d'un quart de degré. Fabriqué par `python3 -I outils/randos.py`, relancé le 1er de chaque mois par `.github/workflows/randos.yml` (ou à la main, onglet Actions).
