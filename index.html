@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-DiGCO0IpSnSOiKI0yp9F3Fgc2jg1Qvp3O+x2yIauVR4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-z36R8k8kVyh7wI5abllxmhbkOoXojTetnLl8jJlmKu8='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -3756,6 +3756,7 @@ window.addEventListener('pagehide', () => { if (live) keepLive(); });
 /* ---------- Survol 3D d'un tracé ---------- */
 // La caméra suit le tracé par l'arrière, au-dessus des photos aériennes. Tout son trajet est calculé avant le départ :
 // il est ainsi régulier (ni lacets brusques, ni sauts d'altitude) et passe au-dessus des crêtes.
+const FILM_TURN = 75;              // en vidéo, la caméra tourne d'environ 75° par seconde au plus
 const FLY_HZ = 4;                  // points calculés par seconde de vol
 const FLY_ICONS = { play: 'M7 4.5v15l12-7.5z', pause: 'M6.5 5h4v14h-4zM13.5 5h4v14h-4z', again: 'M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z' };
 const flyIcon = (k, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${FLY_ICONS[k]}"/></svg>`;
@@ -3774,11 +3775,12 @@ const angleTo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;       // plus court
 const between = (arr, i) => { const a = Math.max(0, Math.min(arr.length - 1, Math.floor(i))), b = Math.min(arr.length - 1, a + 1); return arr[a] + (arr[b] - arr[a]) * Math.max(0, Math.min(1, i - a)); };
 
 async function flyPlan(t, exa, film) {
-  const g = geom(t), secs = film || Math.max(30, Math.min(180, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ);
-  const v = g.total / secs, dist = Math.max(900, Math.min(4200, v * 8), film ? Math.min(30000, v * 2.5) : 0);      // recul de la caméra, selon la vitesse ;
-  // en vidéo, un long tracé défile en quelques secondes : on prend de la hauteur pour que l'image reste lisible et les photos légères
+  const g = geom(t), secs = Math.max(30, Math.min(180, 25 + g.total / 200)), n = Math.ceil(secs * FLY_HZ), fast = film ? Math.max(1, secs / film) : 1;
+  const v = g.total / (film ? 30 - VID_IN - VID_OUT : secs), dist = Math.max(900, Math.min(4200, v * 8), film ? Math.min(30000, v * 2.5) : 0);      // recul de la caméra, selon la vitesse ;
+  // en vidéo, un long tracé défile en quelques secondes : on prend de la hauteur pour que l'image reste lisible et les photos légères.
+  // Le recul d'une vidéo est toujours celui de 30 secondes : le trajet est vu d'aussi près quelle que soit la durée
   const pts = Array.from({ length: n + 1 }, (_, i) => coordAt(t, g.total * i / n));
-  const high = dist > 4200, sg = (high ? 0.6 : 1.5) * FLY_HZ, lng = smooth(pts.map(p => p[0]), sg), lat = smooth(pts.map(p => p[1]), sg);
+  const high = dist > 4200, sg = Math.max(high ? 0.6 : 1.5, film ? 0.35 * fast : 0) * FLY_HZ, lng = smooth(pts.map(p => p[0]), sg), lat = smooth(pts.map(p => p[1]), sg);
   const kx = 111320 * Math.cos(lat[0] * Math.PI / 180), ky = 110574, k = 3 * FLY_HZ;
   let last = 0;
   const raw = lng.map((_, i) => {
@@ -3786,24 +3788,33 @@ async function flyPlan(t, exa, film) {
     const to = Math.hypot(dx, dy) < dist * 0.03 && i ? last : Math.atan2(dx, dy) * 180 / Math.PI;
     return last = i ? last + angleTo(last, to) : to;                                 // demi-tour : on tourne progressivement
   });
-  const bearing = smooth(raw, 2.5 * FLY_HZ);
+  let bearing = smooth(raw, 2.5 * FLY_HZ), at = null;
+  if (film) {
+    // La vidéo défile vite : elle ralentit dans les virages, pour que la caméra ait le temps de tourner (autour d'un sommet, par exemple).
+    // S'il y en a trop pour la durée choisie, on ne garde que les grands changements de direction.
+    const turn = () => bearing.reduce((sum, b, i) => sum + (i ? Math.abs(b - bearing[i - 1]) : 0), 0) / FILM_TURN;
+    for (let sig = 2.5; turn() > Math.min(film * 0.45, (180 + 14 * film) / FILM_TURN) && sig < secs / 4;) bearing = smooth(raw, (sig *= 1.3) * FLY_HZ);
+    const left = Math.max(film * 0.55, film - turn()) / n, step = smooth(bearing.map((b, i) => i ? left + Math.abs(b - bearing[i - 1]) / FILM_TURN : left), 1.5 * FLY_HZ), sum = [0];
+    for (let i = 1; i <= n; i++) sum.push(sum[i - 1] + step[i]);
+    at = q => { const x = Math.max(0, Math.min(1, q)) * sum[n]; let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (sum[m] <= x) a = m; else b = m; } return Math.min(1, (a + (x - sum[a]) / (sum[b] - sum[a])) / n); };
+  }
   const zg = 13 - Math.max(0, Math.ceil(Math.log2(dist / 4200)));                   // vu de haut, un relief moins fin suffit
   const ground = async (x, y) => { const h = await elevAt(x, y, zg); return h == null ? null : h * exa; };
   const own = t.eles ? pts.map((_, i) => valueAt(g, t.eles, g.total * i / n) * exa) : null;
   const found = await Promise.all(lng.map((x, i) => ground(x, lat[i])));
-  const elev = smooth(found.map((h, i) => h ?? own?.[i] ?? 0), 1.2 * FLY_HZ);
+  const elev = smooth(found.map((h, i) => h ?? own?.[i] ?? 0), Math.max(1.2, film ? 0.35 * fast : 0) * FLY_HZ);
   // Inclinaison la plus rasante qui laisse la vue dégagée entre la caméra et le tracé
-  const RAY = 8, low = await Promise.all(lng.map(async (x, i) => {
+  const RAY = film ? 16 : 8, flat = film ? 35 : 20, ray = j => ((j + 1) / RAY) ** (film ? 1.8 : 1), low = await Promise.all(lng.map(async (x, i) => {
     const a = bearing[i] * Math.PI / 180;
-    const relief = await Promise.all(Array.from({ length: RAY }, (_, j) => { const d = dist * (j + 1) / RAY; return ground(x - Math.sin(a) * d / kx, lat[i] - Math.cos(a) * d / ky); }));
-    for (let p = high ? 55 : 71; p > 20; p -= 4) {
+    const relief = await Promise.all(Array.from({ length: RAY }, (_, j) => { const d = dist * ray(j); return ground(x - Math.sin(a) * d / kx, lat[i] - Math.cos(a) * d / ky); }));
+    for (let p = high ? 55 : 71; p > flat; p -= 4) {
       const s = Math.sin(p * Math.PI / 180), c = Math.cos(p * Math.PI / 180);
-      if (relief.every((h, j) => { const f = (j + 1) / RAY / s; return h == null || f > 1.12 || elev[i] + f * dist * c > h + 30 + f * 90; })) return p;
+      if (relief.every((h, j) => { const f = ray(j) / s; return h == null || f > 1.12 || elev[i] + f * dist * c > h + (film ? Math.min(30, f * dist * 0.2 - 25) : 30) + f * 90; })) return p;
     }
-    return 20;
+    return flat;
   }));
-  const w = 2 * FLY_HZ, pitch = smooth(low.map((_, i) => Math.min(...low.slice(Math.max(0, i - w), i + w + 1))), 1.5 * FLY_HZ);
-  return { secs, n, dist, lng, lat, elev, bearing, pitch };
+  const soft = film ? Math.max(1, fast / 3) : 1, w = Math.round(2 * FLY_HZ * soft), pitch = smooth(low.map((_, i) => Math.min(...low.slice(Math.max(0, i - w), i + w + 1))), 1.5 * FLY_HZ * soft);
+  return { secs, n, dist, at, lng, lat, elev, bearing, pitch };
 }
 
 // Photos chargées un peu avant que la caméra n'arrive ; servies ensuite à la carte par le protocole « off »
@@ -5157,12 +5168,13 @@ async function recordFly(f) {
       map.setLayoutProperty('base-ortho', 'visibility', 'none'); f.coarse = true; refreshTerrain();
     }
     f.plan = await f.film || f.plan; check();
-    const IN = VID_IN, OUT = VID_OUT, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
+    const back = 2 + Math.max(0, Math.min(1.5, Math.abs(angleTo(f.plan.bearing[f.plan.n], f.plan.bearing[0])) / 60 - 1));      // recul final plus long s'il faut aussi se retourner
+    const IN = VID_IN, OUT = back + VID_OUT - 2, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
     const free = { top: crop.y + crop.h * 0.12, bottom: crop.y + crop.h * 0.77, left: crop.x, right: crop.x + crop.w };
     f.s = 0; f.k = 0; f.wide = frameWide(f, free); flyCamera(f); map.redraw(); await loaded(6000); check(); f.wide = frameWide(f, free);
     for (let i = 0; i < total; i++) {
       check();
-      const s = i / VID.fps; f.s = Math.max(0, Math.min(1, (s - IN) / body)); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / 2);
+      const s = i / VID.fps; f.s = f.plan.at((s - IN) / body); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / back);
       flyCamera(f); if (i % 6 === 0) flyAhead(f);
       // des photos ou du relief qui arrivent peuvent en appeler d'autres : on redessine jusqu'à ce que rien ne manque, dans la limite du temps prévu
       const end = performance.now() + (!i ? 6000 : f.k < 1 ? Math.max(Q.wait, 1500) : Q.wait);
