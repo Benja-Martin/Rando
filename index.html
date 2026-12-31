@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-EUbW78wiWcKBlAjFpIfi93N384/qYlVIVzaVKZqWj68='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-vTLKTFQXnVUE/lrn3U7RR3PfND4eFD1+MdFg4/aO7zg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -526,6 +526,8 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .stl[hidden] { display:none; } #statsView .chips { margin:4px 0 0; } #statsView .chips .btn { padding:8px 16px; } #statsView .chips .btn:not(.on) { background:var(--bg); color:var(--fg); }
   .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
   .bars { height:170px; margin-top:12px; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; } .bars::-webkit-scrollbar { display:none; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
+  .tp { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; border:0; border-top:1px solid var(--line); background:none; color:inherit; font:inherit; text-align:left; padding:10px 0; cursor:pointer; } .seg + .tp { margin-top:8px; border-top:0; } .tp span { flex:1; min-width:0; } .tp b { font-weight:600; font-variant-numeric:tabular-nums; } .tp span b { display:block; overflow-wrap:anywhere; } .tp small { display:block; color:var(--muted); font-size:13px; } .tp > b { flex:none; } .tp input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
+  .tph { margin:16px 0 8px; font-weight:600; } .tpb { display:flex; gap:10px; margin-top:12px; } .tpb .btn { flex:1; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
   .modal { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
   .modal[hidden] { display:none; }
@@ -2288,6 +2290,7 @@ function addBackupTracks(list) {
       t.stops = list.map(x => x.d); t.nights = list.map(x => x.n);
     }
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
+    if (t.log && r.log.tops && typeof r.log.tops === 'object') t.log.tops = Object.fromEntries(Object.entries(r.log.tops).filter(([, v]) => typeof v === 'boolean').slice(0, 200));
     if (typeof r.dir === 'string' && r.dir.trim()) t.dir = addDir(r.dir);
     if (turnOf(r)) t.turn = r.turn;
     if (/^\d{4}-\d{2}-\d{2}$/.test(r.walk?.day)) t.walk = { day: r.walk.day, at: clamp(num(r.walk.at), 0, 1439), rest: clamp(num(r.walk.rest), 0, 600) };
@@ -2437,7 +2440,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, dir: t.dir, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec, prot: t.prot });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, dir: t.dir, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec, prot: t.prot, tops: t.tops });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -3307,6 +3310,7 @@ const IGN_POI = [
   ['detail_orographique', "nature IN ('Pic','Sommet','Col') AND toponyme IS NOT NULL", p => ({ natural: p.nature === 'Col' ? 'saddle' : 'peak' })],
   ['equipement_de_transport', "nature='Parking'", () => ({ amenity: 'parking' })]
 ];
+const TOP_IGN = [['detail_orographique', "nature IN ('Pic','Sommet') AND toponyme IS NOT NULL", () => ({ natural: 'peak' })]];
 async function askIgn([w, s, e, n], layers = IGN_POI) {
   if (navigator.onLine === false || !FRANCE.some(b => (w + e) / 2 >= b[0] && (w + e) / 2 <= b[2] && (s + n) / 2 >= b[1] && (s + n) / 2 <= b[3])) return null;
   const mid = g => { let c = g.coordinates; while (Array.isArray(c[0]) && Array.isArray(c[0][0])) c = c[0]; if (!Array.isArray(c[0])) return c; return [0, 1].map(k => c.reduce((a, p) => a + p[k], 0) / c.length); };
@@ -5195,6 +5199,7 @@ function drawStats() {
     <div class="sec bigt"><div><b>${list.length}</b><span>rando${list.length > 1 ? 's' : ''} faite${list.length > 1 ? 's' : ''}</span></div><div><b>${fmtDist(sum(t => t.dist))}</b><span>parcourus</span></div>
       <div><b>+${fmtN(Math.round(sum(t => t.up)))} m</b><span>de montée</span></div><div><b>${fmtN(Math.round(sum(t => walkMs(t.dist, t.up)) / 3600e3))} h</b><span>de marche, estimées à ton rythme</span></div></div>
     ${years.length ? `<div class="sec"><label class="t">${statYear ? `Mois par mois en ${statYear}` : 'Année par année'}</label><div class="seg by">${Object.entries(STAT).map(([k, v]) => `<button data-v="${k}" class="${k === statBy ? 'on' : ''}" aria-pressed="${k === statBy}">${v[0]}</button>`).join('')}</div><div class="bars"></div></div>` : ''}
+    <div class="sec" id="topsBox"></div>
     <div style="margin-top:12px">${top('La plus longue', t => t.dist, fmtDist)}${top('La plus de montée', t => t.up, v => `+${fmtN(Math.round(v))} m`)}${top('Le point le plus haut', high, v => `${fmtN(Math.round(v))} m`)}</div>
     ${lost ? `<div class="muted">${lost > 1 ? `${lost} randos faites n'ont pas de date : elles comptent dans le total, mais pas` : 'Une rando faite n\'a pas de date : elle compte dans le total, mais pas'} dans le graphique.</div>` : ''}`;
   box.querySelectorAll('[data-y]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.y === statYear); b.onclick = () => { statYear = b.dataset.y; drawStats(); }; });
@@ -5202,6 +5207,75 @@ function drawStats() {
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.id); detail.back = 'stats'; });
   const el = box.querySelector('.bars'); if (el) drawBars(el, years);
   drawStatMap(); $('statMap').querySelector('.mb').onclick = smOpen;
+  topsAll = false; topsFix = false; drawTops(); findTops();
+}
+/* Sommets atteints. t.tops : les sommets à moins de TOP_FAR m du tracé, [nom, lon, lat, altitude ou 0, écart, altitude du tracé au plus près ou null], gardés avec
+   lui pour être relus sans réseau. Atteint : le tracé passe à moins de TOP_NEAR m, sans rester nettement plus bas. log.tops : les corrections faites à la main, par nom */
+const TOP_NEAR = 75, TOP_LOW = 60, TOP_FAR = 250;
+let topsBy = 'alt', topsAll = false, topsFix = false, topsBusy = false, topsBad = false, topsTried = new Map();
+const topsKey = t => '1/' + protKey(t), topsDone = t => t.tops?.key === topsKey(t);
+const topOk = (t, [name, , , h, off, ele]) => t.log?.tops?.[norm(name)] ?? (off <= TOP_NEAR && !(h && ele != null && h - ele > TOP_LOW));
+const TOP_PLAIN = new Set('pointe pointes aiguille aiguilles mont monts pic pics tete tetes roche roches rocher rochers petit petite grand grande gros grosse cime dome crete puy signal sommet dent dents montagne haut haute dans dela sous nord ouest'.split(' '));
+const topWords = v => norm(v).split(/[^a-z0-9]+/).filter(x => x.length > 2 && !TOP_PLAIN.has(x));
+// Même sommet dans les deux sources : au même endroit, ou tout près avec un nom propre en commun
+const topTwin = (a, b) => { const d = Math.abs(a[2] - b[2]) > .004 ? 1e9 : haversine([a[1], a[2]], [b[1], b[2]]); if (d < 60) return true; if (d > 300) return false; const w = topWords(a[0]), v = topWords(b[0]); return norm(a[0]) === norm(b[0]) || w.some(x => v.includes(x)); };
+async function findTops() {
+  if (topsBusy || navigator.onLine === false) return;
+  const todo = doneTracks().filter(t => t.coords.length > 1 && !(topsDone(t) && t.tops.full) && !(Date.now() - topsTried.get(t.id) < 120e3)); if (!todo.length) return;
+  topsBusy = true; topsBad = false; drawTops();
+  try {
+    for (let i = 0; i < todo.length; i += 8) {
+      const part = todo.slice(i, i + 8), box = t => [t.bbox[0] - .004, t.bbox[1] - .003, t.bbox[2] + .004, t.bbox[3] + .003];
+      const osmAsk = askOsm(`[out:json][timeout:25];(${part.map(t => { const [w, s, e, n] = box(t); return `node["natural"~"^(peak|volcano)$"]["name"](${[s, w, n, e].map(v => v.toFixed(3)).join()});`; }).join('')});out 6000;`, 2);
+      const ign = await Promise.all(part.map(t => protFr(t.bbox) ? askIgn(box(t), TOP_IGN).catch(() => null) : [])), osm = await osmAsk;
+      for (const [k, t] of part.entries()) {
+        topsTried.set(t.id, Date.now());
+        const key = topsKey(t); if (!osm && !ign[k]?.length) { topsBad = true; continue; }
+        await ensureEles(t).catch(() => {}); await new Promise(r => setTimeout(r));
+        const B = box(t), all = (osm || []).map(o => [String(o.tags['name:fr'] || o.tags.name), +o.lon.toFixed(5), +o.lat.toFixed(5), Math.round(parseFloat(o.tags.ele)) || 0]);
+        (ign[k] || []).forEach(o => { const p = [String(o.tags.name).replace(/^./, c => c.toUpperCase()), +o.lon.toFixed(5), +o.lat.toFixed(5), 0]; if (!all.some(q => topTwin(p, q))) all.push(p); });
+        const list = all.filter(p => p[1] > B[0] && p[1] < B[2] && p[2] > B[1] && p[2] < B[3]).map(p => {
+          const { off, at } = passes(t, [p[1], p[2]], 0); if (off > TOP_FAR) return null;
+          const s = t.eles && at.length ? segAt(geom(t), at[0]) : null; return [...p, Math.round(off), s ? Math.round(t.eles[s.lo] + (t.eles[s.hi] - t.eles[s.lo]) * s.f) : null];
+        }).filter(Boolean);
+        if (topsKey(t) !== key) continue;
+        const full = !!osm && !!ign[k]; if (!full) topsBad = true;
+        if (full || !topsDone(t)) t.tops = { key, full, list };
+      }
+      saveTracks(); drawTops();
+    }
+  } catch (e) { topsBad = true; } finally { topsBusy = false; drawTops(); }
+}
+// Un sommet par ligne, même atteint plusieurs fois. ok : atteint au moins une fois
+function topRows() {
+  const by = new Map();
+  doneTracks().filter(t => topsDone(t) && (!statYear || t.log.day?.startsWith(statYear))).forEach(t => t.tops.list.forEach(p => {
+    const k = `${norm(p[0])}/${p[1].toFixed(2)}/${p[2].toFixed(2)}`, x = by.get(k) || { name: p[0], h: 0, low: 0, all: [], ok: [] }; by.set(k, x);
+    x.h = x.h || p[3]; x.all.push(t); if (topOk(t, p)) { x.ok.push(t); x.low = Math.max(x.low, p[5] || 0); }
+  }));
+  const day = t => t.log.day || '';
+  return [...by.values()].map(x => { x.ok.sort((a, b) => day(b).localeCompare(day(a))); return { ...x, t: x.ok[0] || x.all[0], day: day(x.ok[0] || x.all[0]) }; })
+    .sort((a, b) => (topsBy === 'day' ? b.day.localeCompare(a.day) : 0) || (b.h || b.low) - (a.h || a.low) || a.name.localeCompare(b.name, 'fr'));
+}
+function drawTops() {
+  const el = detail?.kind === 'stats' && $('topsBox'); if (!el) return;
+  const rows = topRows(), got = rows.filter(x => x.ok.length), near = rows.filter(x => !x.ok.length), N = 5, left = doneTracks().some(t => !topsDone(t));
+  const alt = x => x.h ? `${fmtN(x.h)} m` : x.low ? `≈ ${fmtN(x.low)} m` : '', sub = x => [esc(x.t.name), fmtDay(x.day), x.ok.length > 1 ? `${x.ok.length} fois` : ''].filter(Boolean).join(' · ');
+  const line = x => topsFix ? `<label class="tp"><input type="checkbox" data-k="${rows.indexOf(x)}"${x.ok.length ? ' checked' : ''}><span><b>${esc(x.name)}</b><small>${sub(x)}</small></span><b>${alt(x)}</b></label>`
+    : `<button class="tp" data-t="${x.t.id}"><span><b>${esc(x.name)}</b><small>${sub(x)}</small></span><b>${alt(x)}</b></button>`;
+  const say = topsBusy ? 'Recherche des sommets le long de tes randos…' : left && navigator.onLine === false ? 'Il faut du réseau, une seule fois par rando, pour trouver ses sommets.' : topsBad ? 'La liste est peut-être incomplète : un des serveurs n\'a pas répondu. Rouvre cette page plus tard.' : '';
+  el.innerHTML = `<label class="t">${got.length ? `${got.length} sommet${got.length > 1 ? 's' : ''} atteint${got.length > 1 ? 's' : ''}` : 'Sommets atteints'}</label>
+    ${got.length > 1 && !topsFix ? `<div class="seg">${[['alt', 'Par altitude'], ['day', 'Par date']].map(([k, v]) => `<button data-o="${k}" class="${k === topsBy ? 'on' : ''}" aria-pressed="${k === topsBy}">${v}</button>`).join('')}</div>` : ''}
+    ${topsFix ? '<p class="muted">Active les sommets où tu es allé, désactive les autres.</p>' : ''}
+    ${(topsAll || topsFix ? got : got.slice(0, N)).map(line).join('')}${!got.length && !topsBusy && !left ? '<p class="muted">Aucun sommet nommé sur le passage de ces randos.</p>' : ''}
+    ${topsFix && near.length ? `<p class="tph">Passés à moins de ${TOP_FAR} m</p>${near.map(line).join('')}` : ''}
+    ${say ? `<p class="muted" role="status">${say}</p>` : ''}
+    ${rows.length ? `<div class="tpb">${got.length > N && !topsFix ? `<button class="btn ghost" data-a="all">${topsAll ? 'Réduire' : `Voir les ${got.length}`}</button>` : ''}<button class="btn ghost" data-a="fix">${topsFix ? 'Terminé' : 'Corriger'}</button></div>` : ''}`;
+  el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { topsBy = b.dataset.o; drawTops(); });
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.t); detail.back = 'stats'; });
+  el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if (b.dataset.a === 'all') topsAll = !topsAll; else topsFix = !topsFix; drawTops(); });
+  // La ligne modifiée reste à sa place jusqu'à « Terminé »
+  el.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { const x = rows[b.dataset.k]; x.all.forEach(t => { t.log.tops = { ...t.log.tops, [norm(x.name)]: b.checked }; }); saveTracks(); });
 }
 /* Carte des randos faites. En petit dans la page, elle ne bouge pas : un appui l'ouvre en grand. De loin, un point par rando, au départ, et un nombre
    par groupe ; de près, les tracés. Une seule carte, déplacée d'un cadre à l'autre. sm : { box : son élément, big, pick : id choisi, dir : dossier } */
