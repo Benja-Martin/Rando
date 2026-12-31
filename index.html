@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-bBKjWJwiqVoX8cWzh9hEdRhXfHPS1EgrWqFQxdeD8AM='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-1I4HyUwWWXMTaWEnb6brQWMCDw66zxbusOW6Zqyd6FA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -5311,19 +5311,39 @@ function videoEnd(f, resume = true) {
   Object.assign(f, f.keep); f.keep = f.rec = null; recPanel(''); drawFlyBtns(); refreshTerrain();
   if (resume) { cancelAnimationFrame(f.raf); f.at = performance.now(); f.raf = requestAnimationFrame(flyStep); }
 }
+// Aller-retour : distance du demi-tour depuis le départ, ou 0. Reconnaît aussi un GPX enregistré en marchant, où le retour ne repasse pas exactement aux mêmes points
+function halfWay(t) {
+  const g = geom(t), k = turnOf(t), T = g.total; if (k) return g.cum[k];
+  if (T < 500 || haversine(t.coords[0], t.coords[t.coords.length - 1]) > 200) return 0;
+  let tip = 0, best = Infinity;                                                    // de part et d'autre du demi-tour, on passe aux mêmes endroits
+  for (let i = 0; i <= 200; i++) { const d = T * (0.4 + i / 1000); let m = 0; for (let j = 1; j <= 8; j++) m += haversine(coordAt(t, d - T * j / 100), coordAt(t, d + T * j / 100)); if (m < best) { best = m; tip = d; } }
+  const line = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => coordAt(t, a + (b - a) * i / n)), N = Math.min(800, Math.ceil(T / 40)), near = 40 + T / N / 4;
+  const same = (a, b) => a.filter(p => b.some(q => Math.abs(q[1] - p[1]) < 0.002 && haversine(p, q) < near)).length >= a.length * 0.9;
+  return same(line(0, tip, 100), line(tip, T, N)) && same(line(tip, T, 100), line(0, tip, N)) ? tip : 0;
+}
+// Copie du tracé arrêtée au demi-tour, pour la vidéo seulement
+function goOnly(t, d) {
+  const g = geom(t), n = g.cum.findLastIndex(c => c <= d + 1), o = { ...t, coords: t.coords.slice(0, n + 1), eles: t.eles && t.eles.slice(0, n + 1) }; delete o.turn;
+  const c = climb(o.eles); o.up = g.up ? c.up * t.up / g.up : 0; o.down = g.down ? c.down * t.down / g.down : 0; o.dist = geom(o).total; return o;
+}
 // Avant la vidéo : on règle la vue avec les doigts, dans le cadre qui sera filmé
 async function videoSetup() {
   const f = fly; if (!f?.plan || !f.at || f.rec) return;
   if (!await videoCodec(VIDQ.fast)) { toast('Ce navigateur ne sait pas créer de vidéo. Sur iPhone, il faut iOS 16.4 ou plus récent.'); return; }
   if (fly !== f || f.rec) return;
   const c = videoCrop(), fr = $('flyFrame');
-  f.keep = { s: f.s, k: f.k, pad: f.pad, speed: f.speed, wide: f.wide, plan: f.plan }; f.rec = { stop: false };
+  f.keep = { s: f.s, k: f.k, pad: f.pad, speed: f.speed, wide: f.wide, plan: f.plan, t: f.t }; f.rec = { stop: false };
+  if (f.half == null) f.half = halfWay(f.t);                                     // aller-retour : la vidéo s'arrête au demi-tour, sauf demande contraire
+  const all = f.t, go = f.half ? f.go ||= goOnly(all, f.half) : all;
   f.play = false; f.jump = 0; f.home = false; f.k = 1; if (f.s < 0.03 || f.s > 0.97) f.s = 0.4;
   if (map.getLayer('pois')) map.setLayoutProperty('pois', 'visibility', 'none');
   fr.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`; 
   const seg = (name, list, cur) => `<div class="seg ${name}">${list.map(([v, l]) => `<button data-v="${v}" class="${v == cur ? 'on' : ''}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
   // trajet de la caméra calculé pour la durée de la vidéo
-  const film = () => { const { len, far } = vidPref, id = len + (far ? 'L' : 'P'), job = (f.films = f.films || {})[id] ||= flyPlan(f.t, f.exa, len - VID_IN - VID_OUT, far); return job.then(p => { if (fly === f && f.keep && vidPref.len === len && vidPref.far === far) f.plan = p; return p; }, () => { f.films[id] = null; }); };
+  const film = () => { const { len, far } = vidPref, t = f.both ? all : go, id = len + (far ? 'L' : 'P') + (t === all ? '' : 'A'), job = (f.films = f.films || {})[id] ||= flyPlan(t, f.exa, len - VID_IN - VID_OUT, far); return job.then(p => {
+    if (fly !== f || !f.keep || vidPref.len !== len || vidPref.far !== far || t !== (f.both ? all : go)) return p;
+    if (f.t !== t) { const h = f.half / geom(all).total, s = t === go ? (f.s < h ? f.s / h : (1 - f.s) / (1 - h)) : f.s * h; f.s = Math.max(0.03, Math.min(0.97, s)); f.t = t; }      // le marcheur reste au même endroit
+    f.plan = p; return p; }, () => { f.films[id] = null; }); };
   // Souvenir : taille du fichier et place annoncée par le téléphone, avant de se lancer
   const warnBest = async () => {
     const size = VIDQ.best.rate * vidPref.len / 8; let left = null; try { const e = await navigator.storage.estimate(); if (e.quota) left = Math.max(0, e.quota - (e.usage || 0)); } catch (e) {}
@@ -5336,7 +5356,7 @@ async function videoSetup() {
   const draw = () => {
     f.film = film();
     recPanel(`<div class="fh"><b>Vidéo du survol</b><button class="x" aria-label="Fermer">×</button></div><div class="muted">Tourne et zoome avec les doigts, la vidéo suivra.</div>
-      ${seg('vq', Object.entries(VIDQ).map(([k, v]) => [k, v.label]), vidPref.q)}<div class="muted info">${VIDQ[vidPref.q].info}</div>${seg('vl', [[15, '15 secondes'], [30, '30 secondes']], vidPref.len)}${seg('vz', [[0, 'Vue proche'], [1, 'Vue large']], +vidPref.far)}
+      ${seg('vq', Object.entries(VIDQ).map(([k, v]) => [k, v.label]), vidPref.q)}<div class="muted info">${VIDQ[vidPref.q].info}</div>${seg('vl', [[15, '15 secondes'], [30, '30 secondes']], vidPref.len)}${seg('vz', [[0, 'Vue proche'], [1, 'Vue large']], +vidPref.far)}${f.half ? seg('va', [[0, 'Aller seul'], [1, 'Aller-retour']], +!!f.both) : ''}
       <div class="row"><input type="checkbox" id="vidPeaks" ${peaksOn ? 'checked' : ''}><label for="vidPeaks">Noms des sommets</label></div><button class="btn go">Créer la vidéo</button>`, 'setup');
     fr.hidden = false;
     const free = $('flyRec').getBoundingClientRect().top; f.pad = { top: free * 0.24, bottom: map.getContainer().clientHeight - free, left: 0, right: 0 };      // le marcheur reste visible au-dessus des réglages
@@ -5345,6 +5365,7 @@ async function videoSetup() {
     $('flyRec').querySelectorAll('.vq button').forEach(b => b.onclick = () => { vidPref.q = b.dataset.v; keep(); });
     $('flyRec').querySelectorAll('.vl button').forEach(b => b.onclick = () => { vidPref.len = +b.dataset.v; keep(); });
     $('flyRec').querySelectorAll('.vz button').forEach(b => b.onclick = () => { vidPref.far = b.dataset.v === '1'; keep(); });
+    $('flyRec').querySelectorAll('.va button').forEach(b => b.onclick = () => { f.both = b.dataset.v === '1'; draw(); });
     $('vidPeaks').onchange = () => setPeaks($('vidPeaks').checked);
   };
   draw();
@@ -5361,7 +5382,6 @@ async function recordFly(f) {
   $('flyRec').querySelector('.btn').onclick = () => { rec.stop = true; };
   const crop = videoCrop(); f.pad = { top: crop.y + crop.h * 0.3, bottom: crop.y + crop.h * 0.24, left: 0, right: 0 };
   const nap = ms => new Promise(r => setTimeout(r, ms)), ortho = map.getLayoutProperty('base-ortho', 'visibility') !== 'none', dpr = map.getPixelRatio();
-  if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
   const c = document.createElement('canvas'); c.width = VID.w; c.height = VID.h; const g = c.getContext('2d', { alpha: false });
   const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); pend.push(data); held += data.length; chunks.push({ size: data.length, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
   const lost = () => { fail = new Error('memoire'); }; map.on('webglcontextlost', lost);
@@ -5385,6 +5405,7 @@ async function recordFly(f) {
       map.setLayoutProperty('base-ortho', 'visibility', 'none'); f.coarse = !!Q.coarse; f.fine = fine; refreshTerrain();
     }
     f.plan = await f.film || f.plan; check();
+    if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
     const back = 2 + Math.max(0, Math.min(1.5, Math.abs(angleTo(f.plan.bearing[f.plan.n], f.plan.bearing[0])) / 60 - 1));      // recul final plus long s'il faut aussi se retourner
     const IN = VID_IN, OUT = back + VID_OUT - 2, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
     const free = { top: crop.y + crop.h * 0.12, bottom: crop.y + crop.h * 0.77, left: crop.x, right: crop.x + crop.w };
