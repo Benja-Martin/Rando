@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-1I4HyUwWWXMTaWEnb6brQWMCDw66zxbusOW6Zqyd6FA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-3oh64wDEuN5t87iZc82uLnbI6o5RKQ5q0skRLUPptiY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -557,6 +557,14 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   #page #bakHint { margin:0 0 12px; } #bakHint b, #bakHint span { display:block; } #bakHint span { color:var(--muted); font-size:14px; margin-top:2px; } #bakFirst { margin-bottom:12px; }
   #bakBody { line-height:1.4; } #bakBody p { margin:10px 0; } #bakBody form > label { display:block; font-weight:600; margin:14px 0 6px; } #bakBody input:is([type=password], [type=text]) { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--fg); font:inherit; font-size:16px; }
   #bakBody .row { margin-top:12px; } #bakBody input.who { position:absolute; width:1px; height:1px; padding:0; border:0; opacity:0; pointer-events:none; } #bakBody .warn { color:var(--red); } #bakBody .warn:empty { display:none; } #bakBody .big { width:100%; margin-top:8px; } #bakBody progress { width:100%; accent-color:var(--accent); } #bakBody ul { margin:0; padding-left:20px; line-height:1.7; }
+  /* Carte des randos faites, parcs et réserves */
+  #statMap { position:relative; height:240px; margin:12px 0; border-radius:24px; overflow:hidden; background:var(--bg2); isolation:isolate; } #statMap[hidden] { display:none; } #smMap { position:absolute; inset:0; } #statMap #smMap { touch-action:pan-y; cursor:pointer; }
+  #statMap .mb { position:absolute; right:10px; top:10px; z-index:2; width:44px; height:44px; padding:0; border:0; border-radius:22px; background:var(--glass); color:var(--fg); box-shadow:var(--float); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  #page #statMap .maplibregl-ctrl-bottom-right { bottom:0; }   :root[data-look=topo] #statMap { border-radius:10px; } #smap { position:absolute; inset:0; z-index:9; background:var(--bg2); } #smap[hidden] { display:none; } #smSlot { position:absolute; inset:0; }
+  #smHead { position:absolute; left:12px; right:12px; top:calc(10px + var(--top)); z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:8px; border-radius:26px; background:var(--glass); box-shadow:var(--float); } #smN { flex:1; min-width:0; font-weight:650; font-size:16px; } #smHead > div { display:flex; gap:8px; width:100%; } #smHead > div:not(:has(select:not([hidden]))) { display:none; }
+  #smHead select { flex:1; min-width:0; height:44px; font-size:16px; } #smHead select[hidden] { display:none; } #smHead .btn, #smCard .btn { padding:11px 16px; font-size:16px; } #smap .maplibregl-ctrl-bottom-right { bottom:var(--bot); }
+  #smCard { position:absolute; left:12px; right:12px; bottom:max(34px, calc(var(--bot) + 30px)); z-index:2; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:24px; background:var(--bg); color:var(--fg); box-shadow:var(--float); } #smCard[hidden] { display:none; } #smCard span { flex:1; min-width:0; } #smCard b { display:block; font-size:17px; overflow-wrap:anywhere; } #smCard small { color:var(--muted); font-size:14px; }
+  .pz + .pz { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .pz b, .pz small { display:block; } .pz small { color:var(--muted); font-size:14px; } .pz p { margin:4px 0 0; } .pz a { color:var(--accent); } .prot > .muted { margin:10px 0 0; } .prot > .muted:first-child { margin-top:0; } a.btn.goto { box-sizing:border-box; }
   /* Rentrer au plus court */
   #homeBtn { display:block; width:100%; margin-top:8px; padding:9px 10px; font-size:14px; } #homeBtn[hidden], #prof.mini #homeBtn { display:none; }
   :is(#homeList, #rteList) { background:var(--bg); border-radius:20px; overflow:hidden; margin-top:10px; } :is(#homeList, #rteList) button { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:9px 16px; border:0; background:none; color:var(--fg); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
@@ -899,6 +907,12 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <div class="sh"><h2 id="bakT"></h2><button class="hb" id="bakX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="bakBody"></div>
   </div>
+</div>
+<div id="smap" role="dialog" aria-modal="true" aria-label="Carte de mes randos" hidden>
+  <div id="smSlot"></div>
+  <div id="smHead"><button class="hb" id="smX" aria-label="Fermer la carte"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="smN" role="status"></span><button class="btn" id="smAll">Tout voir</button>
+    <div><select id="smY" aria-label="Année"></select><select id="smD" aria-label="Dossier"></select></div></div>
+  <div id="smCard" hidden><span><b></b><small></small></span><button class="btn" id="smGo">Ouvrir</button></div>
 </div>
 <div id="trip" class="modal" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="tripT">
@@ -1744,7 +1758,7 @@ function drawPage() {
   showMenu(false);
   $('trkListView').hidden = $('zoneListView').hidden = !!detail;
   $('trkDetail').hidden = !detail || detail.kind !== 'track'; $('paceView').hidden = !detail || detail.kind !== 'pace'; $('statsView').hidden = !detail || detail.kind !== 'stats'; $('zoneDetail').hidden = !detail || detail.kind !== 'zone';
-  if (currentTab !== 'live' && (!detail || detail.kind !== 'zone')) dropMiniMap();
+  if (currentTab !== 'live' && !['zone', 'stats'].includes(detail?.kind)) dropMiniMap();
   if (currentTab === 'live') drawLive();
   if (detail) ({ track: drawTrackDetail, zone: drawZoneDetail, pace: drawPace, stats: drawStats })[detail.kind]();
 }
@@ -2423,7 +2437,7 @@ function addTrackLayers(t) {
 /* Sauvegarde des traces sur l'appareil (ordre et visibilité compris) */
 const trackRecord = (t, i) => ({ id: t.id, seq: t.seq, color: t.color, name: t.name, visible: t.visible,
                                  coords: t.coords, bbox: t.bbox, stats: t.stats, order: i,
-                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, dir: t.dir, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec });
+                                 dist: t.dist, up: t.up, down: t.down, date: t.date, eles: t.eles, fix: t.fix, pois: t.pois, poisV: 2, wpts: t.wpts, meteo: t.meteo, poisSrc: t.poisSrc, stops: t.stops, nights: t.nights, sleep: t.sleep, log: t.log, dir: t.dir, via: t.via, walk: t.walk, wx: t.wx, ret: t.ret, osm: t.osm, turn: t.turn, parts: t.parts, rec: t.rec, prot: t.prot });
 let trackBytes = 0;
 async function saveTracks() {
   try {
@@ -2633,8 +2647,10 @@ function drawTrackDetail() {
     <button class="btn big see">Voir sur la carte</button>
     <button class="btn ghost big fly">${flyIcon('play', 20)}Survoler en 3D</button>
     <button class="btn ghost big walkit">Partir sur ce tracé</button>
+    <a class="btn ghost big goto" target="_blank" rel="noopener">Aller au départ en voiture</a>
     <div class="sec"><label class="t">Étapes et sens du parcours</label><div class="stg"></div><button class="btn ghost big rev">Inverser le sens du parcours</button>${turnOf(t) ? '<button class="btn ghost big oneway">Garder l\'aller simple</button>' : canReturn(t) ? '<button class="btn ghost big oneway">Ajouter le retour</button>' : ''}${t.via ? '<button class="btn ghost big edit">Modifier l\'itinéraire</button>' : ''}</div>
     <div class="sec"><label class="t">Plan de marche</label><div class="walk"></div></div>
+    <div class="sec"><label class="t">Parcs et réserves</label><div class="prot"></div></div>
     <div class="sec"><label class="t">Météo et soleil</label><div class="met"></div></div>
     <div class="sec"><label class="t" for="logNote">Note</label><textarea id="logNote" placeholder="Mes notes sur cette rando"></textarea></div>
     ${t.osm?.info ? `<div class="sec"><label class="t">${t.osm.part ? 'Description de la randonnée entière' : 'Description'}</label><div class="fiche">${infoHtml(t.osm.info)}</div></div>` : ''}
@@ -2645,6 +2661,8 @@ function drawTrackDetail() {
   watchShots(box); q('.tn b').textContent = t.name;
   q('.ren').onclick = () => renameRow(q('.tn'), t.name, async name => { t.name = name; await saveTracks(); }, () => { renderTracks(); if (prof) drawProfileName(); });
   q('.fly').onclick = () => startFly(t);
+  { const c = t.coords[0], at = `${c[1].toFixed(6)},${c[0].toFixed(6)}`;      // Plans sur les appareils Apple, Google Maps ailleurs ; ma position n'est pas transmise
+    q('.goto').href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https://maps.apple.com/directions?destination=${at}&mode=driving` : `https://www.google.com/maps/dir/?api=1&destination=${at}&travelmode=driving`; }
   q('.see').onclick = () => { showTab('map'); focusTrack(t); };
   q('.walkit').onclick = () => {
     if (['end', 'got'].includes(live?.st)) { showTab('live'); toast('Garde ou supprime d\'abord ton dernier parcours.'); return; }
@@ -2670,7 +2688,7 @@ function drawTrackDetail() {
     const both = !turnOf(t); setReturn(t, both); redraw('.oneway');
     toast(both ? 'Retour ajouté : le tracé revient au départ par le même chemin.' : 'Aller simple gardé : le tracé s\'arrête au bout.', 4000);
   };
-  drawPrep(); drawStages(t); drawLog(t); drawDirOf(); drawPhotos(t); drawWalk(t);
+  drawPrep(); drawStages(t); drawLog(t); drawDirOf(); drawPhotos(t); drawWalk(t); askProt(t);
   if (t.via) q('.edit').onclick = () => startDraw(t);
   confirmBtn(q('.del'), 'Supprimer ce tracé', () => { removeTrack(tracks.indexOf(t)); closeDetail(); });
   palette.forEach((c, k) => {
@@ -5086,6 +5104,73 @@ function openPhoto(t, list, i) {
 }
 document.addEventListener('keydown', e => { if (!photoClose) return; if (e.key === 'Escape') photoClose(); else if (/^Arrow(Left|Right)$/.test(e.key)) { const s = $('photo').querySelector('.strip'); s.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * s.clientWidth, behavior: 'smooth' }); } });
 
+/* ---------- Zones protégées traversées ---------- */
+// Limites officielles (INPN, diffusées par la Géoplateforme de l'IGN), en France seulement. Elles ne disent rien des règles : l'appli renvoie vers la fiche officielle.
+const PROT = {
+  pn: ['patrinat_pn2:pn', 'Cœur de parc national', 'Chiens, bivouac, feu et cueillette y sont souvent interdits ou limités.'],
+  ri: ['', 'Réserve intégrale de parc national', 'L\'accès y est souvent interdit.'],
+  rnn: ['patrinat_rnn:rnn', 'Réserve naturelle nationale', 'Chiens, bivouac et sortie des sentiers y sont souvent interdits ou limités.'],
+  rnr: ['patrinat_rnr:rnr', 'Réserve naturelle régionale', 'Chiens, bivouac et sortie des sentiers y sont souvent interdits ou limités.'],
+  rnc: ['patrinat_rnc:pnm', 'Réserve naturelle de Corse', 'Chiens, bivouac et sortie des sentiers y sont souvent interdits ou limités.'],
+  apb: ['patrinat_apb:apb', 'Protection de biotope', 'Certaines activités ou certaines périodes peuvent y être interdites.'],
+  aph: ['patrinat_aphn:aphn', 'Protection d\'habitat naturel', 'Certaines activités ou certaines périodes peuvent y être interdites.'],
+  rb: ['patrinat_rb:rb', 'Réserve biologique', 'La sortie des sentiers peut y être interdite.'],
+  rcf: ['patrinat_rncfs:rncfs', 'Réserve de chasse et de faune sauvage', 'Les chiens peuvent y être interdits.']
+};
+const PARKS = { '01': 'vanoise', '02': 'portcros', '03': 'pyrenees', '04': 'cevennes', '05': 'ecrins', '06': 'mercantour', '10': 'calanques', '11': 'forets' };      // sites des parcs, par numéro INPN
+const protKey = t => [2, t.coords.length, t.coords[0].join(), t.coords[t.coords.length - 1].join(), Math.round(geom(t).total)].join('/');
+const protFr = ([w, s, e, n]) => FRANCE.some(b => e >= b[0] && w <= b[2] && n >= b[1] && s <= b[3]);
+const inRing = (r, x, y) => { let on = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) on = !on; return on; };
+// Passages du tracé dans une zone : [[début, fin], …] en mètres depuis le départ. Un trou de la zone compte dehors.
+function protSpans(pts, step, total, geometry) {
+  const polys = (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).map(rings => ({ rings, box: bboxOf(rings[0]) })), out = [];
+  pts.forEach(([x, y], i) => {
+    if (!polys.some(({ rings, box: [w, s, e, n] }) => x >= w && x <= e && y >= s && y <= n && rings.reduce((on, r) => on !== inRing(r, x, y), false))) return;
+    const a = Math.max(0, (i - .5) * step), b = Math.min(total, (i + .5) * step), last = out[out.length - 1];
+    if (last && a - last[1] < step / 2) last[1] = b; else out.push([a, b]);
+  });
+  return out;
+}
+const protBusy = new Map();
+function loadProt(t) {
+  const key = protKey(t); if (t.prot?.key === key || !protFr(t.bbox)) return Promise.resolve();
+  if (!protBusy.has(key)) protBusy.set(key, findProt(t, key).finally(() => protBusy.delete(key)));
+  return protBusy.get(key);
+}
+async function findProt(t, key) {
+  if (navigator.onLine === false) throw new Error('réseau');
+  const total = geom(t).total, step = Math.max(20, total / 4000), pts = Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => coordAt(t, i * step)), box = t.bbox.map(v => v.toFixed(5)).join();
+  const ab = new AbortController(), timer = setTimeout(() => ab.abort(), 30000);
+  try {
+    const found = await Promise.all(Object.entries(PROT).filter(([, p]) => p[0]).map(async ([k, [layer]]) => {
+      const q = new URLSearchParams({ SERVICE: 'WFS', VERSION: '2.0.0', REQUEST: 'GetFeature', TYPENAMES: layer, OUTPUTFORMAT: 'application/json', COUNT: '200', SRSNAME: 'CRS:84',
+        CQL_FILTER: `BBOX(geom,${box},'CRS:84')${k === 'pn' ? ' AND id_mnhn NOT LIKE \'FR34%\'' : ''}` });      // FR34 : aires d'adhésion, sans règle particulière pour le marcheur
+      const r = await fetch('https://data.geopf.fr/wfs/ows?' + q, { signal: ab.signal }); if (!r.ok) throw new Error('IGN');
+      return (await r.json()).features.filter(f => /Polygon$/.test(f.geometry?.type)).map(f => {
+        const id = String(f.properties.id_mnhn || ''), at = protSpans(pts, step, total, f.geometry);
+        return { k: k === 'pn' && id.startsWith('FR35') ? 'ri' : k, id, name: String(f.properties.nom_site || '').replace(/\s*\((du|de|des|de la|de l'|la|le|les|l')\)\s*$/i, ''), at, d: at.reduce((a, [x, y]) => a + y - x, 0) };
+      });
+    }));
+    if (protKey(t) !== key) return;
+    t.prot = { key, date: Date.now(), list: found.flat().filter(z => z.at.length).sort((a, b) => b.d - a.d).slice(0, 30).map(z => ({ ...z, at: z.at.slice(0, 20) })) };
+    if (tracks.includes(t)) saveTracks();
+  } finally { clearTimeout(timer); }
+}
+function drawProt(t, state) {
+  const el = detail?.kind === 'track' && detail.id === t.id && $('trkDetail').querySelector('.prot'); if (!el) return;
+  const have = t.prot?.key === protKey(t) ? t.prot : null, km = d => fmtN(d / 1000, 1);
+  if (!protFr(t.bbox)) { el.innerHTML = '<p class="muted">Vérification possible en France seulement.</p>'; return; }
+  if (!have) {
+    el.innerHTML = state === 'error' ? '<p class="muted">Les zones protégées n\'ont pas pu être vérifiées. Il faut une connexion.</p><button class="btn ghost big">Réessayer</button>' : '<p class="muted">Recherche des parcs et réserves…</p>';
+    const b = el.querySelector('button'); if (b) b.onclick = () => askProt(t); return;
+  }
+  const where = z => z.at.length === 1 && z.d > geom(t).total * .98 ? 'sur tout le tracé' : `${fmtDist(z.d)}, ${z.at.length > 3 ? `en ${z.at.length} passages, le premier au km ${km(z.at[0][0])}` : z.at.map(([a, b]) => `du km ${km(a)} au km ${km(b)}`).join(' puis ')}`;
+  const link = z => { const p = (z.k === 'pn' || z.k === 'ri') && PARKS[z.id.slice(-2)]; return z.k === 'pn' && p ? [`https://www.${p}-parcnational.fr/`, 'Site du parc'] : /^FR\d{7}$/.test(z.id) ? [`https://inpn.mnhn.fr/espace/protege/${z.id}`, 'Fiche officielle'] : null; };
+  el.innerHTML = have.list.length ? have.list.map(z => { const l = link(z); return `<div class="pz"><b>${esc(z.name || PROT[z.k][1])}</b><small>${PROT[z.k][1]} · ${where(z)}</small><p>${PROT[z.k][2]}${l ? ` <a href="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>` : ''}</p></div>`; }).join('') + '<p class="muted">L\'appli connaît les limites des zones, pas leurs règles : vérifie-les avant de partir, surtout avec un chien ou pour bivouaquer.</p>'
+    : '<p class="muted">Aucun cœur de parc national ni aucune réserve connue sur ce tracé. D\'autres règles locales peuvent exister.</p>';
+}
+const askProt = t => { drawProt(t); return loadProt(t).then(() => drawProt(t), () => drawProt(t, 'error')); };
+
 /* ---------- Statistiques des randos faites ---------- */
 let statYear = '', statBy = 'dist';
 const doneTracks = () => tracks.filter(t => t.log?.st === 'done');
@@ -5099,13 +5184,14 @@ const STAT = { dist: ['Distance', t => t.dist / 1000, v => `${fmtN(v, v < 10 ? 1
 function drawStats() {
   const box = $('statsView'), all = doneTracks(), years = [...new Set(all.map(t => t.log.day?.slice(0, 4)).filter(Boolean))].sort().reverse();
   if (!all.length) {
-    box.innerHTML = `<div class="sec"><label class="t">Rien à compter pour le moment</label>Ouvre un tracé, puis touche « Faite » sous son nom. Tes kilomètres, ton dénivelé et tes records s'afficheront ici.</div>`; return;
+    dropMiniMap(); box.innerHTML = `<div class="sec"><label class="t">Rien à compter pour le moment</label>Ouvre un tracé, puis touche « Faite » sous son nom. Tes kilomètres, ton dénivelé et tes records s'afficheront ici.</div>`; return;
   }
   if (statYear && !years.includes(statYear)) statYear = '';
   const list = all.filter(t => !statYear || t.log.day?.startsWith(statYear)), sum = f => list.reduce((a, t) => a + f(t), 0), lost = all.filter(t => !t.log.day).length;
   const top = (label, f, show) => { const b = list.filter(t => f(t) > 0).sort((x, y) => f(y) - f(x))[0]; return b ? `<button class="stl" data-id="${b.id}"><span><small>${label}</small><b>${esc(b.name)}</b></span><b>${show(f(b))}</b><i aria-hidden="true">›</i></button>` : ''; };
   const high = t => t.eles ? t.eles.reduce((a, v) => Math.max(a, v), 0) : 0;
   box.innerHTML = `${years.length ? `<div class="chips"><button class="btn ghost ${statYear ? '' : 'on'}" data-y="">Tout</button>${years.map(y => `<button class="btn ghost ${y === statYear ? 'on' : ''}" data-y="${y}">${y}</button>`).join('')}</div>` : ''}
+    <div id="statMap"${list.length ? '' : ' hidden'}><button class="mb" aria-label="Agrandir la carte de mes randos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
     <div class="sec bigt"><div><b>${list.length}</b><span>rando${list.length > 1 ? 's' : ''} faite${list.length > 1 ? 's' : ''}</span></div><div><b>${fmtDist(sum(t => t.dist))}</b><span>parcourus</span></div>
       <div><b>+${fmtN(Math.round(sum(t => t.up)))} m</b><span>de montée</span></div><div><b>${fmtN(Math.round(sum(t => walkMs(t.dist, t.up)) / 3600e3))} h</b><span>de marche, estimées à ton rythme</span></div></div>
     ${years.length ? `<div class="sec"><label class="t">${statYear ? `Mois par mois en ${statYear}` : 'Année par année'}</label><div class="seg by">${Object.entries(STAT).map(([k, v]) => `<button data-v="${k}" class="${k === statBy ? 'on' : ''}" aria-pressed="${k === statBy}">${v[0]}</button>`).join('')}</div><div class="bars"></div></div>` : ''}
@@ -5115,7 +5201,95 @@ function drawStats() {
   box.querySelectorAll('.by button').forEach(b => b.onclick = () => { statBy = b.dataset.v; drawStats(); });
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.id); detail.back = 'stats'; });
   const el = box.querySelector('.bars'); if (el) drawBars(el, years);
+  drawStatMap(); $('statMap').querySelector('.mb').onclick = smOpen;
 }
+/* Carte des randos faites. En petit dans la page, elle ne bouge pas : un appui l'ouvre en grand. De loin, un point par rando, au départ, et un nombre
+   par groupe ; de près, les tracés. Une seule carte, déplacée d'un cadre à l'autre. sm : { box : son élément, big, pick : id choisi, dir : dossier } */
+const SM_NEAR = 11;                                  // zoom où les tracés remplacent les points
+let sm = null;
+const smList = () => doneTracks().filter(t => (!statYear || t.log.day?.startsWith(statYear)) && (!sm?.big || !sm.dir || (sm.dir === NO_DIR ? !t.dir : t.dir === sm.dir)));
+const smData = () => {
+  const l = smList(), f = (t, geometry) => ({ type: 'Feature', properties: { id: t.id, color: t.color }, geometry });
+  return [l.map(t => f(t, { type: 'Point', coordinates: t.coords[0] })), l.map(t => f(t, { type: 'LineString', coordinates: simplify(t.coords, 8) }))].map(features => ({ type: 'FeatureCollection', features }));
+};
+const smBox = l => l.reduce(([a, b, c, d], t) => [Math.min(a, t.bbox[0]), Math.min(b, t.bbox[1]), Math.max(c, t.bbox[2]), Math.max(d, t.bbox[3])], [180, 90, -180, -90]);
+function smDot(n) {
+  const k = 3, r = n ? 17 + Math.min(7, String(n).length * 2) : 9, c = document.createElement('canvas'), g = c.getContext('2d'), css = getComputedStyle(document.documentElement); c.width = c.height = (r + 3) * 2 * k; g.scale(k, k);
+  g.beginPath(); g.arc(r + 3, r + 3, r, 0, 7); g.fillStyle = css.getPropertyValue('--accent').trim(); g.fill(); g.lineWidth = 2.5; g.strokeStyle = css.getPropertyValue('--bg').trim(); g.stroke();
+  if (n) { g.fillStyle = css.getPropertyValue('--on').trim(); g.font = '700 16px Rando, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, r + 3, r + 4); }
+  return { img: g.getImageData(0, 0, c.width, c.height), k };
+}
+function drawStatMap() {
+  const slot = $('statMap'); if (!slot) return;
+  if (sm) { if (!sm.big) { slot.appendChild(sm.box); sm.map.resize(); } smSync(); return; }
+  dropMiniMap();
+  const box = document.createElement('div'), round = { 'line-cap': 'round', 'line-join': 'round' }; box.id = 'smMap'; slot.appendChild(box);
+  const [w, s, e, n] = smBox(smList()), base = $('base').value;
+  const m = new maplibregl.Map({ container: box, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 17, bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 40, maxZoom: 13 },
+    style: { version: 8, sources: { base: map.getStyle().sources['base-' + base] || map.getStyle().sources[base], dots: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 46, clusterMaxZoom: SM_NEAR - 1 }, ways: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+      layers: [{ id: 'base', type: 'raster', source: 'base', paint: { 'raster-brightness-max': isDark() ? 0.6 : 1 } },
+        { id: 'case', type: 'line', source: 'ways', minzoom: SM_NEAR - 1.5, layout: round, paint: { 'line-color': '#fff', 'line-width': 6 } }, { id: 'ways', type: 'line', source: 'ways', minzoom: SM_NEAR - 1.5, layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 3.5 } },
+        { id: 'on-case', type: 'line', source: 'ways', filter: ['==', ['get', 'id'], ''], layout: round, paint: { 'line-color': '#fff', 'line-width': 10 } }, { id: 'on', type: 'line', source: 'ways', filter: ['==', ['get', 'id'], ''], layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 6 } },
+        { id: 'dots', type: 'symbol', source: 'dots', maxzoom: SM_NEAR, layout: { 'icon-image': ['concat', 'n', ['to-string', ['coalesce', ['get', 'point_count'], 0]]], 'icon-allow-overlap': true, 'icon-ignore-placement': true } }] } });
+  sm = { box, map: m, big: false, pick: '', dir: '' }; miniMap = { id: 'stats', map: m };
+  m.addControl(new maplibregl.AttributionControl({ compact: true })); m.touchZoomRotate.disableRotation(); m.on('error', () => {});      // tuile absente hors ligne : les randos restent visibles
+  m.once('idle', () => box.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  m.on('styleimagemissing', e => { const n = /^n(\d+)$/.exec(e.id); if (n && !m.hasImage(e.id)) { const { img, k } = smDot(+n[1]); m.addImage(e.id, img, { pixelRatio: k }); } });
+  m.on('click', smTap); smHands(false); smSync();
+}
+const SM_HANDS = ['dragPan', 'touchZoomRotate', 'scrollZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'];
+function smHands(on) { SM_HANDS.forEach(k => sm.map[k][on ? 'enable' : 'disable']()); if (on) sm.map.touchZoomRotate.disableRotation(); }
+// Met la carte à jour ; fit : recadre sur toutes les randos affichées
+function smSync(fit) {
+  const v = sm, l = smList(), key = `${v.dir}|${statYear}|` + l.map(t => [t.id, t.color, t.coords.length, t.coords[0]].join()).join(), go = () => {
+    if (sm !== v) return; const [dots, ways] = smData(); v.map.getSource('dots').setData(dots); v.map.getSource('ways').setData(ways);
+  };
+  if (v.key !== key) { fit = fit || v.key != null; v.key = key; if (v.map.style?._loaded) go(); else v.map.once('style.load', go); if (v.pick && !l.some(t => t.id === v.pick)) smPick(''); }
+  if (fit && l.length) smFit(smBox(l), 13);
+  $('smN').textContent = l.length ? `${l.length} rando${l.length > 1 ? 's' : ''} faite${l.length > 1 ? 's' : ''}` : 'Aucune rando pour ce choix';
+}
+const smPad = () => sm.big ? { top: 130 + $('smHead').offsetTop, bottom: 60 + ($('smCard').hidden ? 0 : $('smCard').offsetHeight), left: 46, right: 46 } : 40;
+const smFit = ([w, s, e, n], maxZoom, minZoom = 0) => { const c = sm.map.cameraForBounds([[w, s], [e, n]], { padding: smPad(), maxZoom }); if (c) sm.map.easeTo({ center: c.center, zoom: Math.max(minZoom, c.zoom), padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 700 }); };
+function smPick(id) {
+  const t = tracks.find(t => t.id === id), v = sm; v.pick = t ? id : '';
+  ['on-case', 'on'].forEach(k => v.map.getLayer(k) && v.map.setFilter(k, ['==', ['get', 'id'], v.pick]));
+  $('smCard').hidden = !t || !v.big; if (!t) return;
+  $('smCard').querySelector('b').textContent = t.name; $('smCard').querySelector('small').textContent = [fmtDay(t.log?.day), fmtDist(t.dist), `+${fmtN(Math.round(t.up))} m`].filter(Boolean).join(' · ');
+}
+async function smTap(e) {
+  const v = sm, m = v.map, near = r => [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], small = !v.big;
+  if (e.originalEvent.target.closest('.maplibregl-ctrl')) return;
+  const dot = m.queryRenderedFeatures(near(6), { layers: ['dots'] })[0];
+  if (small) smOpen();
+  if (dot?.properties.cluster) {
+    const ids = (await m.getSource('dots').getClusterLeaves(dot.properties.cluster_id, 1000, 0).catch(() => [])).map(f => f.properties.id), l = tracks.filter(t => ids.includes(t.id)); if (sm !== v || !l.length) return;
+    // le cadre des départs sépare toujours le groupe ; s'il est serré, on va jusqu'aux tracés entiers
+    const starts = bboxOf(l.map(t => t.coords[0])), c = m.cameraForBounds([[starts[0], starts[1]], [starts[2], starts[3]]], { padding: smPad(), maxZoom: 16 }); smPick('');
+    if (!c || c.zoom >= SM_NEAR - 1) smFit(smBox(l), 15, SM_NEAR); else smFit(starts, SM_NEAR);
+    return;
+  }
+  if (dot) { const t = tracks.find(t => t.id === dot.properties.id); smPick(t.id); smFit(t.bbox, 15, SM_NEAR); return; }
+  if (small) return;
+  const hits = [...new Set(m.queryRenderedFeatures(near(12), { layers: ['ways'] }).map(f => f.properties.id))], i = hits.indexOf(v.pick);
+  smPick(hits.length ? hits[(i + 1) % hits.length] : '');      // tracés superposés : un nouvel appui passe au suivant
+}
+function smOpen() {
+  const v = sm, all = doneTracks(), years = [...new Set(all.map(t => t.log.day?.slice(0, 4)).filter(Boolean))].sort().reverse(), folders = sortedDirs().filter(d => all.some(t => t.dir === d)), opt = (val, label, on) => `<option value="${esc(val)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+  v.big = true; $('smY').innerHTML = opt('', 'Toutes les années', !statYear) + years.map(y => opt(y, y, y === statYear)).join(''); $('smY').hidden = !years.length;
+  $('smD').innerHTML = opt('', 'Tous les dossiers', true) + folders.map(d => opt(d, d)).join('') + (all.some(t => !t.dir) ? opt(NO_DIR, NO_DIR) : ''); $('smD').hidden = !folders.length;
+  $('smap').hidden = false; $('smSlot').appendChild(v.box); ['page', 'tabs'].forEach(id => { $(id).inert = true; }); v.map.resize(); smHands(true); smPick(v.pick); smSync(); $('smX').focus({ preventScroll: true });
+}
+function smClose(quiet) {
+  if (!sm?.big) return;
+  sm.big = false; sm.dir = ''; smPick(''); smHands(false); $('smap').hidden = true; ['page', 'tabs'].forEach(id => { $(id).inert = false; });
+  if (quiet) return;
+  const y = $('page').scrollTop; drawStats(); $('page').scrollTop = y; smFit(smBox(smList()), 13);
+}
+$('smX').onclick = () => smClose(); $('smAll').onclick = () => { smPick(''); smSync(true); };
+$('smY').onchange = () => { statYear = $('smY').value; smSync(); }; $('smD').onchange = () => { sm.dir = $('smD').value; smSync(); };
+$('smGo').onclick = () => { const id = sm.pick; smClose(true); openDetail('track', id); detail.back = 'stats'; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('smap').hidden) smClose(); });
+
 // Barres : mois de l'année choisie, ou années ; toucher une barre affiche sa valeur
 function drawBars(el, years, pick = -1) {
   const [, f, show] = STAT[statBy], first = +years[years.length - 1], n = statYear ? 12 : Math.min(12, +years[0] - first + 1), base = +years[0] - n + 1;
@@ -6590,7 +6764,7 @@ const DETAIL_NAMES = { 13: 'Vue d\'ensemble', 14: 'Normal', 15: 'Randonnée', 16
 
 /* Fiche d'une zone : contour, contenu, tracés couverts, mise à jour */
 let miniMap = null;       // { id, map } : une seule à la fois, retirée dès qu'on quitte la fiche
-function dropMiniMap() { if (miniMap) { miniMap.map.remove(); miniMap = null; } }
+function dropMiniMap() { if (miniMap) { smClose(true); sm = null; miniMap.map.remove(); miniMap = null; } }
 function drawMiniMap(zone, el) {
   if (miniMap && miniMap.id === zone.id) { el.replaceWith(miniMap.map.getContainer()); return; }
   dropMiniMap();
