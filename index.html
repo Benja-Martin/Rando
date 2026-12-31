@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-3oh64wDEuN5t87iZc82uLnbI6o5RKQ5q0skRLUPptiY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-EUbW78wiWcKBlAjFpIfi93N384/qYlVIVzaVKZqWj68='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -525,7 +525,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .stl { display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:24px; background:var(--bg); box-shadow:var(--card); color:inherit; font:inherit; text-align:left; padding:14px 16px; margin:0 0 12px; cursor:pointer; } .stl span { flex:1; min-width:0; } .stl b { display:block; font-size:16px; font-weight:600; } .stl small { color:var(--muted); font-size:13px; } .stl svg { flex:none; color:var(--accent); } .stl i { font-style:normal; color:var(--grip); font-size:22px; }
   .stl[hidden] { display:none; } #statsView .chips { margin:4px 0 0; } #statsView .chips .btn { padding:8px 16px; } #statsView .chips .btn:not(.on) { background:var(--bg); color:var(--fg); }
   .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
-  .bars { height:170px; margin-top:12px; touch-action:pan-y; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
+  .bars { height:170px; margin-top:12px; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; } .bars::-webkit-scrollbar { display:none; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
   .modal { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
   .modal[hidden] { display:none; }
@@ -5198,7 +5198,7 @@ function drawStats() {
     <div style="margin-top:12px">${top('La plus longue', t => t.dist, fmtDist)}${top('La plus de montée', t => t.up, v => `+${fmtN(Math.round(v))} m`)}${top('Le point le plus haut', high, v => `${fmtN(Math.round(v))} m`)}</div>
     ${lost ? `<div class="muted">${lost > 1 ? `${lost} randos faites n'ont pas de date : elles comptent dans le total, mais pas` : 'Une rando faite n\'a pas de date : elle compte dans le total, mais pas'} dans le graphique.</div>` : ''}`;
   box.querySelectorAll('[data-y]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.y === statYear); b.onclick = () => { statYear = b.dataset.y; drawStats(); }; });
-  box.querySelectorAll('.by button').forEach(b => b.onclick = () => { statBy = b.dataset.v; drawStats(); });
+  box.querySelectorAll('.by button').forEach(b => b.onclick = () => { const x = box.querySelector('.bars').scrollLeft; statBy = b.dataset.v; drawStats(); box.querySelector('.bars').scrollLeft = x; });
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.id); detail.back = 'stats'; });
   const el = box.querySelector('.bars'); if (el) drawBars(el, years);
   drawStatMap(); $('statMap').querySelector('.mb').onclick = smOpen;
@@ -5290,18 +5290,19 @@ $('smY').onchange = () => { statYear = $('smY').value; smSync(); }; $('smD').onc
 $('smGo').onclick = () => { const id = sm.pick; smClose(true); openDetail('track', id); detail.back = 'stats'; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('smap').hidden) smClose(); });
 
-// Barres : mois de l'année choisie, ou années ; toucher une barre affiche sa valeur
+// Barres : mois de l'année choisie, ou années. Au-delà de 12 ans on fait défiler, en partant des plus récentes ; toucher une barre affiche sa valeur
 function drawBars(el, years, pick = -1) {
-  const [, f, show] = STAT[statBy], first = +years[years.length - 1], n = statYear ? 12 : Math.min(12, +years[0] - first + 1), base = +years[0] - n + 1;
+  const [, f, show] = STAT[statBy], first = +years[years.length - 1], n = statYear ? 12 : Math.min(100, +years[0] - first + 1), base = +years[0] - n + 1;
   const keys = Array.from({ length: n }, (_, i) => statYear ? `${statYear}-${String(i + 1).padStart(2, '0')}` : String(base + i));
-  const vals = keys.map(k => doneTracks().filter(t => t.log.day?.startsWith(k)).reduce((a, t) => a + f(t), 0)), max = Math.max(...vals, 1e-9), W = el.clientWidth || 320, H = 170, cw = W / n, bw = Math.min(44, cw - 4), y = v => 24 + (1 - v / max) * (H - 48);
-  const names = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], best = vals.indexOf(max), at = pick < 0 ? best : pick;
+  const vals = keys.map(k => doneTracks().filter(t => t.log.day?.startsWith(k)).reduce((a, t) => a + f(t), 0)), max = Math.max(...vals, 1e-9), box = el.clientWidth || 320, cw = box / (n > 12 ? 9.5 : n), W = cw * n, H = 170, bw = Math.min(44, cw - 4), y = v => 24 + (1 - v / max) * (H - 48);
+  const names = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], near = vals.slice(n > 12 ? -9 : 0), best = n - near.length + near.indexOf(Math.max(...near)), at = pick < 0 ? best : pick, was = el.firstChild ? el.scrollLeft : W;
   const bar = (v, i) => { const x = cw * i + (cw - bw) / 2, h = H - 24 - y(v), r = Math.min(4, h, bw / 2); return v ? `<path class="b ${i === at ? 'on' : ''}" d="M${x} ${H - 24}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : ''; };
   const tx = Math.max(28, Math.min(W - 28, cw * (at + 0.5)));
   el.classList.toggle('pick', pick >= 0);
-  el.innerHTML = `<svg role="img" aria-label="${keys.map((k, i) => `${statYear ? names[i] : k} : ${show(vals[i])}`).join(', ')}"><line class="gl" x1="0" x2="${W}" y1="${H - 24}" y2="${H - 24}"/>${vals.map(bar).join('')}
+  el.innerHTML = `<svg style="width:${W}px" role="img" aria-label="${keys.map((k, i) => `${statYear ? names[i] : k} : ${show(vals[i])}`).join(', ')}"><line class="gl" x1="0" x2="${W}" y1="${H - 24}" y2="${H - 24}"/>${vals.map(bar).join('')}
     ${keys.map((k, i) => `<text x="${cw * (i + 0.5)}" y="${H - 7}" text-anchor="middle">${statYear ? names[i][0].toUpperCase() : k}</text>`).join('')}<text class="v" x="${tx}" y="${y(vals[at]) - 7}" text-anchor="middle">${pick >= 0 && statYear ? names[at] + ' ' : ''}${show(vals[at])}</text></svg>`;
-  el.onpointerdown = e => { const i = Math.floor((e.clientX - el.getBoundingClientRect().left) / cw); if (i >= 0 && i < n) drawBars(el, years, i); };
+  el.scrollLeft = was;
+  el.onclick = e => { const i = Math.floor((e.clientX - el.getBoundingClientRect().left + el.scrollLeft) / cw); if (i >= 0 && i < n) drawBars(el, years, i); };
 }
 
 /* ---------- Vidéo du survol ---------- */
