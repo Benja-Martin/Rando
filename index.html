@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-TQGggvkNuGpWPSKaga3ierQ7wydLfh4f8xsO/osbOhI='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-88k2nwOgahYW7qNmaHUMKZfZbBw/hqKDpqUKH2rmmyE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -891,6 +891,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
     <h3>Partager GéoRando</h3>
     <p class="info">Envoie le lien d'installation à un proche. Il aura sa propre application : tes tracés et tes photos ne sont pas partagés.</p>
     <div class="row2"><button class="btn ghost" id="shareApp">Envoyer le lien</button></div>
+    <p class="info" id="shortInfo" hidden></p>
   </div>
 </div>
 <div id="bak" class="modal" hidden>
@@ -6946,6 +6947,43 @@ async function applyBackup(file, pass, data, step) {
   }
   try { navigator.storage?.persist?.(); } catch (e) {}
   return r;
+}
+
+/* ---------- Écran raccourci par l'iPhone ---------- */
+// Défaut de WebKit : dans une application installée, le clavier peut laisser la page plus courte de la hauteur de la barre d'état, et elle le reste.
+// On retient la plus grande hauteur vue (par largeur, donc par orientation) ; si la page reste plus courte sans clavier, on essaie de la rétablir.
+// Chaque essai est vérifié, puis retiré : une page plus haute que l'écran cacherait les onglets.
+const tall = {}, iosApp = navigator.standalone === true;
+let shortSeen = 0, healing = false, shortFor = '';       // shortFor : hauteur qu'aucun essai n'a corrigée, pour ne pas recommencer sans fin
+const isShort = () => { const d = (tall[innerWidth] || 0) - innerHeight; return d >= 15 && d <= 90; };
+const typing = () => !!document.activeElement?.matches('input:not([type=checkbox], [type=range]), textarea, select');
+async function healHeight() {
+  healing = true;
+  const root = document.documentElement, H = tall[innerWidth], W = innerWidth, from = innerHeight, nap = () => new Promise(res => setTimeout(res, 250));
+  const kept = [...document.querySelectorAll('body *')].filter(e => e.scrollTop || e.scrollLeft).map(e => [e, e.scrollTop, e.scrollLeft]);
+  const back = () => kept.forEach(([e, y, x]) => { if (e.scrollTop !== y) e.scrollTop = y; if (e.scrollLeft !== x) e.scrollTo({ left: x, behavior: 'instant' }); });
+  const tries = [() => { document.body.style.display = 'none'; void root.offsetHeight; document.body.style.display = ''; back(); },
+    () => { root.style.height = H + 'px'; }, () => { root.style.height = Math.max(H, screen.height) + 'px'; }, () => { root.style.overflow = document.body.style.overflow = 'visible'; }];
+  let ok = false;
+  for (const go of tries) { go(); await nap(); ok = !isShort(); if (ok || typing() || innerWidth !== W) break; }
+  root.style.height = root.style.overflow = document.body.style.overflow = ''; window.scrollTo(0, 0);
+  await nap();
+  if (ok && isShort() && innerWidth === W && !typing()) { root.style.height = H + 'px'; await nap(); if (isShort()) root.style.height = ''; }      // la correction ne tient que si la page garde cette hauteur
+  shortFor = isShort() && !typing() ? `${W}x${innerHeight}` : '';
+  $('shortInfo').hidden = !shortFor; $('shortInfo').textContent = shortFor ? `Écran raccourci par l'iPhone (${W} × ${from} au lieu de ${H}). Ferme complètement l'application, puis rouvre-la.` : '';
+  healing = false; shortSeen = 0;
+}
+function watchHeight() {
+  if (healing || document.hidden) return;
+  if (typing()) { shortSeen = 0; return; }
+  if (!isShort()) { tall[innerWidth] = Math.max(tall[innerWidth] || 0, innerHeight); shortSeen = 0; if (shortFor) { shortFor = ''; $('shortInfo').hidden = true; } return; }
+  if (`${innerWidth}x${innerHeight}` === shortFor || fly) return;
+  if (++shortSeen > 1) healHeight();                      // deux fois de suite : pas pendant que le clavier se referme
+}
+if (iosApp) {
+  watchHeight(); setInterval(watchHeight, 1000);
+  window.addEventListener('orientationchange', () => { document.documentElement.style.height = ''; shortSeen = 0; });
+  document.addEventListener('focusout', () => { shortFor = ''; });      // nouveau clavier refermé : on peut réessayer
 }
 
 /* ---------- Application installable ---------- */
