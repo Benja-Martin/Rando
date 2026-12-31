@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-88k2nwOgahYW7qNmaHUMKZfZbBw/hqKDpqUKH2rmmyE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-J7uVtY6oXDTLsmzdBVZEwlXJu5NumiXxvwJVLuRgRrA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -520,7 +520,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   /* Réglages de la vidéo */
   #fly.setup #flyTouch { visibility:visible; } #flyFrame { position:absolute; pointer-events:none; border-radius:4px; box-shadow:0 0 0 2000px rgba(6,14,10,.5); overflow:hidden; } #flyFrame[hidden] { display:none; }
   #fly { overflow:hidden; } #flyRec .fh { display:flex; align-items:center; } #flyRec .fh b { flex:1; } #flyRec .x { width:44px; height:44px; margin:-8px -6px -8px 0; border:0; border-radius:22px; background:var(--bg2); color:var(--fg); font-size:24px; line-height:1; cursor:pointer; }
-  #flyRec .seg { margin-top:10px; } #flyRec .info { margin-top:4px; } #fly.setup #flyRec { padding:14px 16px; } #flyRec .row { margin-top:4px; }
+  #flyRec p { margin:8px 0 0; } #flyRec .facts { margin:10px 0 0; } #flyRec .seg { margin-top:10px; } #flyRec .info { margin-top:4px; } #fly.setup #flyRec { padding:14px 16px; } #flyRec .row { margin-top:4px; }
   /* Statistiques */
   .stl { display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:24px; background:var(--bg); box-shadow:var(--card); color:inherit; font:inherit; text-align:left; padding:14px 16px; margin:0 0 12px; cursor:pointer; } .stl span { flex:1; min-width:0; } .stl b { display:block; font-size:16px; font-weight:600; } .stl small { color:var(--muted); font-size:13px; } .stl svg { flex:none; color:var(--accent); } .stl i { font-style:normal; color:var(--grip); font-size:22px; }
   .stl[hidden] { display:none; } #statsView .chips { margin:4px 0 0; } #statsView .chips .btn { padding:8px 16px; } #statsView .chips .btn:not(.on) { background:var(--bg); color:var(--fg); }
@@ -1212,7 +1212,13 @@ maplibregl.addProtocol('off', async (params, { signal }) => {
     const e = await demTile(+z, +x, +y, signal);
     buf = demFixed.has(`${z}/${x}/${y}`) ? null : (await demRaw(+z, +x, +y, signal))?.slice(0);
     if (!buf && e) buf = await encodeTerrarium(e);
-  } else buf = (src === 'ortho' && (await fly?.tiles.get(`${z}/${x}/${y}`)?.buf)?.slice(0)) || await (src === 'ortho' ? orthoTile(+z, +x, +y, signal) : getTile(src, +z, +x, +y, signal)) || await cropAncestor(src, +z, +x, +y);
+  } else {
+    const read = async () => (src === 'ortho' && (await fly?.tiles.get(`${z}/${x}/${y}`)?.buf)?.slice(0)) || await (src === 'ortho' ? orthoTile(+z, +x, +y, signal) : getTile(src, +z, +x, +y, signal)); buf = await read();
+    for (let n = 1; !buf && n < 3 && src === 'ortho' && fly?.fine && navigator.onLine !== false; n++) {      // vidéo Souvenir : une photo manquée se verrait, on la redemande
+      await new Promise(r => setTimeout(r, 500 * n)); signal?.throwIfAborted(); fly?.tiles.delete(`${z}/${x}/${y}`); buf = await read();
+    }
+    buf = buf || await cropAncestor(src, +z, +x, +y);
+  }
   if (!buf) throw new Error('tuile indisponible');   // MapLibre réutilise alors la tuile parente
   return { data: buf };
 });
@@ -3899,18 +3905,19 @@ const lngLatTile = (lng, lat, z) => { const k = 2 ** z, r = lat * Math.PI / 180;
 function flyAhead(f) {
   if (!f.ahead) return;
   // un point tous les deux tiers de tuile, sur les six prochaines secondes : aucun trou, même à grande vitesse
-  const z = Math.min(19, Math.round(f.zoom + (f.coarse ? 0 : 1))), i0 = f.s * f.plan.n, size = 40075016 * Math.cos(f.plan.lat[0] * Math.PI / 180) / 2 ** z, perI = geom(f.t).total / f.plan.n;
+  const z = Math.min(19, Math.round(f.zoom + (f.coarse ? 0 : 1) + (f.fine || 0))), i0 = f.s * f.plan.n, size = 40075016 * Math.cos(f.plan.lat[0] * Math.PI / 180) / 2 ** z, perI = geom(f.t).total / f.plan.n;
   const end = Math.min(f.plan.n, i0 + 6 * FLY_HZ * f.speed), step = Math.max(0.5, size * 0.66 / perI);
   let busy = 0; f.tiles.forEach(j => { if (!j.done) busy++; });
   for (let i = i0; i <= end + step && busy < 60; i += step) {
-    for (const zz of [z, z - 2]) {
+    for (const zz of f.fine ? [z, z - 1, z - 2] : [z, z - 2]) {
       const [x, y] = lngLatTile(between(f.plan.lng, i), between(f.plan.lat, i), zz);
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const R = f.fine && zz > z - 2 ? 2 : 1;
+      for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
         const key = `${zz}/${x + dx}/${y + dy}`;
         if (f.tiles.has(key)) continue;
         const job = { done: false }; f.tiles.set(key, job); busy++;
         job.buf = orthoTile( zz, x + dx, y + dy).catch(() => null).finally(() => { job.done = true; });
-        if (f.tiles.size > 700) f.tiles.delete(f.tiles.keys().next().value);
+        if (f.tiles.size > (f.fine ? 1200 : 700)) f.tiles.delete(f.tiles.keys().next().value);
       }
     }
   }
@@ -5126,14 +5133,22 @@ function drawBars(el, years, pick = -1) {
 const VIDQ = {
   fast: { label: 'Rapide', info: 'Définition réduite, photos moins fines', w: 540, h: 960, fps: 24, wait: 200, rate: 3.5e6, coarse: true },
   std: { label: 'Standard', info: 'Bon équilibre pour partager', w: 720, h: 1280, fps: 25, wait: 700, rate: 6.5e6 },
-  max: { label: 'Maximum', info: 'Très haute définition, nettement plus long', w: 1080, h: 1920, fps: 30, wait: 2500, rate: 14e6 }
+  max: { label: 'Maximum', info: 'Très haute définition, nettement plus long', w: 1080, h: 1920, fps: 30, wait: 2500, rate: 14e6 },
+  best: { label: 'Souvenir', info: 'Photos les plus fines et fichier plus lourd. Long à créer, de préférence en Wi-Fi', w: 1080, h: 1920, fps: 30, wait: 12000, rate: 25e6, fine: 2 }
 };
+// Qualité Souvenir : photos deux crans plus fines que pour l'écran, une vidéo ayant près de trois fois plus de pixels. Si la page s'arrête net pendant
+// la création, sans doute par manque de mémoire, « video-essai » est resté : un cran suffira ensuite, voir « video-cran »
+const vidMark = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+const vidLow = () => { try { return localStorage.getItem('video-cran') === '1'; } catch (e) { return false; } };
+const vidLess = () => { vidMark('video-essai'); vidMark('video-cran', '1'); return 'La vidéo Souvenir demandait trop de mémoire à ce téléphone. Relance-la : elle utilisera des photos un peu moins fines.'; };
+try { if (localStorage.getItem('video-essai')) { const m = vidLess(); setTimeout(() => toast(m, 9000), 2500); } } catch (e) {}
+['pagehide', 'visibilitychange'].forEach(n => (n === 'pagehide' ? window : document).addEventListener(n, () => { if (n === 'pagehide' || document.hidden) vidMark('video-essai'); }));
 const VID_IN = 2, VID_OUT = 2.5;                                      // secondes de descente au départ et de recul à la fin
 const VID = { w: 720, h: 1280, fps: 25 };
 let vidPref = { q: 'std', len: 30, far: false }; try { const v = JSON.parse(localStorage.getItem('video')); if (v && VIDQ[v.q] && [15, 30].includes(v.len)) vidPref = { ...v, far: !!v.far }; } catch (e) {}
 async function videoCodec(Q) {
   if (!('VideoEncoder' in window)) return null;
-  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e01f']) {
+  for (const codec of [...(Q.rate > 2e7 ? ['avc1.640032', 'avc1.64002a'] : []), 'avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e01f']) {
     const c = { codec, width: Q.w, height: Q.h, bitrate: Q.rate, framerate: Q.fps, avc: { format: 'avc' } };
     try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) {}
   }
@@ -5284,6 +5299,15 @@ async function videoSetup() {
   const seg = (name, list, cur) => `<div class="seg ${name}">${list.map(([v, l]) => `<button data-v="${v}" class="${v == cur ? 'on' : ''}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
   // trajet de la caméra calculé pour la durée de la vidéo
   const film = () => { const { len, far } = vidPref, id = len + (far ? 'L' : 'P'), job = (f.films = f.films || {})[id] ||= flyPlan(f.t, f.exa, len - VID_IN - VID_OUT, far); return job.then(p => { if (fly === f && f.keep && vidPref.len === len && vidPref.far === far) f.plan = p; return p; }, () => { f.films[id] = null; }); };
+  // Souvenir : taille du fichier et place annoncée par le téléphone, avant de se lancer
+  const warnBest = async () => {
+    const size = VIDQ.best.rate * vidPref.len / 8; let left = null; try { const e = await navigator.storage.estimate(); if (e.quota) left = Math.max(0, e.quota - (e.usage || 0)); } catch (e) {}
+    if (fly !== f || !f.keep || f.rec.on) return; const tight = left != null && left < size * 3;
+    recPanel(`<b>Avant de créer la vidéo Souvenir</b><dl class="facts"><dt>Taille attendue</dt><dd>environ ${fmtMB(size)}</dd><dt>Place pour l'appli</dt><dd>${left == null ? 'inconnue' : `environ ${fmtMB(left)}`}</dd></dl>
+      ${tight ? '<p class="warn">La place risque de manquer. Libère de l\'espace, ou choisis une qualité plus légère.</p>' : ''}<p class="muted">L'iPhone ne dit pas à l'appli combien d'espace est vraiment libre : vérifie dans Réglages, Général, Stockage iPhone.</p>
+      <p class="muted">La création est longue et charge beaucoup de photos : reste en Wi-Fi, avec l'appli ouverte. Si la mémoire vive ne suffit pas, l'appli proposera des photos un peu moins fines.</p><button class="btn go">Continuer</button><button class="btn ghost no">Retour</button>`, 'setup');
+    fr.hidden = false; const q = s => $('flyRec').querySelector(s); q('.go').onclick = () => recordFly(f); q('.no').onclick = draw; q('.go').focus({ preventScroll: true });
+  };
   const draw = () => {
     f.film = film();
     recPanel(`<div class="fh"><b>Vidéo du survol</b><button class="x" aria-label="Fermer">×</button></div><div class="muted">Tourne et zoome avec les doigts, la vidéo suivra.</div>
@@ -5292,7 +5316,7 @@ async function videoSetup() {
     fr.hidden = false;
     const free = $('flyRec').getBoundingClientRect().top; f.pad = { top: free * 0.24, bottom: map.getContainer().clientHeight - free, left: 0, right: 0 };      // le marcheur reste visible au-dessus des réglages
     const q = s => $('flyRec').querySelector(s), keep = () => { try { localStorage.setItem('video', JSON.stringify(vidPref)); } catch (e) {} draw(); };
-    q('.x').onclick = () => videoEnd(f, false); q('.go').onclick = () => recordFly(f);
+    q('.x').onclick = () => videoEnd(f, false); q('.go').onclick = () => (VIDQ[vidPref.q].fine ? warnBest() : recordFly(f));
     $('flyRec').querySelectorAll('.vq button').forEach(b => b.onclick = () => { vidPref.q = b.dataset.v; keep(); });
     $('flyRec').querySelectorAll('.vl button').forEach(b => b.onclick = () => { vidPref.len = +b.dataset.v; keep(); });
     $('flyRec').querySelectorAll('.vz button').forEach(b => b.onclick = () => { vidPref.far = b.dataset.v === '1'; keep(); });
@@ -5315,22 +5339,25 @@ async function recordFly(f) {
   if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
   const c = document.createElement('canvas'); c.width = VID.w; c.height = VID.h; const g = c.getContext('2d', { alpha: false });
   const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); chunks.push({ data, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
+  const lost = () => { fail = new Error('memoire'); }; map.on('webglcontextlost', lost);
   const check = () => { if (rec.stop || fly !== f) throw new Error('stop'); if (document.hidden) throw new Error('cache'); if (fail) throw fail; };
   const loaded = async max => { let waited = false; for (const t0 = performance.now(); !map.areTilesLoaded() && performance.now() - t0 < max && !rec.stop && fly === f; waited = true) await nap(20); return waited; };
   try {
     enc.configure(cfg);
     map.setPixelRatio(VID.w / crop.w);                                  // la carte dessine juste les pixels que la vidéo garde
     map.setPaintProperty('base-ortho', 'raster-fade-duration', 0);
-    if (ortho && Q.coarse) {                                            // photos un cran moins fines : quatre fois moins à charger
-      map.addSource('ortho-x', { type: 'raster', tiles: ['off://ortho/{z}/{x}/{y}'], tileSize: 512, maxzoom: 19 });
+    const fine = ortho && Q.fine ? vidLow() ? 1 : Q.fine : 0;
+    if (ortho && (Q.coarse || fine)) {                                  // photos un cran moins fines, quatre fois moins à charger ; ou plus fines, sans garder en mémoire trop de celles qui sont sorties de l'image
+      const keepMax = map._maxTileCacheSize; if (fine) { map._maxTileCacheSize = 80; if (fine > 1) vidMark('video-essai', '1'); }
+      map.addSource('ortho-x', { type: 'raster', tiles: ['off://ortho/{z}/{x}/{y}'], tileSize: Q.coarse ? 512 : 256 >> fine, maxzoom: 19 }); map._maxTileCacheSize = keepMax;
       map.addLayer({ id: 'ortho-x', type: 'raster', source: 'ortho-x', paint: { 'raster-fade-duration': 0 } }, 'base-ortho');
-      map.setLayoutProperty('base-ortho', 'visibility', 'none'); f.coarse = true; refreshTerrain();
+      map.setLayoutProperty('base-ortho', 'visibility', 'none'); f.coarse = !!Q.coarse; f.fine = fine; refreshTerrain();
     }
     f.plan = await f.film || f.plan; check();
     const back = 2 + Math.max(0, Math.min(1.5, Math.abs(angleTo(f.plan.bearing[f.plan.n], f.plan.bearing[0])) / 60 - 1));      // recul final plus long s'il faut aussi se retourner
     const IN = VID_IN, OUT = back + VID_OUT - 2, body = vidPref.len - IN - OUT, total = Math.round(vidPref.len * VID.fps); f.speed = f.plan.secs / body;
     const free = { top: crop.y + crop.h * 0.12, bottom: crop.y + crop.h * 0.77, left: crop.x, right: crop.x + crop.w };
-    f.s = 0; f.k = 0; f.wide = frameWide(f, free); flyCamera(f); map.redraw(); await loaded(6000); check(); f.wide = frameWide(f, free);
+    f.s = 0; f.k = 0; f.wide = frameWide(f, free); flyCamera(f); map.redraw(); await loaded(Math.max(6000, Q.wait)); check(); f.wide = frameWide(f, free);
     const pose = s => { f.s = f.plan.at((s - IN) / body); f.k = s < IN + body ? Math.min(1, s / IN) : Math.max(0, 1 - (s - IN - body) / back); };
     if (peaksOn) { const b = $('flyRec').querySelector('b'); if (b) b.textContent = 'Choix des noms des sommets…'; await flyPeaksLoad(f.t); check(); f.names = await filmNames(f, crop, vidPref.len, pose).catch(e => { console.warn(e); return null; }); check(); if (f.names) map.setLayoutProperty('peaks', 'visibility', 'none'); }
     for (let i = 0; i < total; i++) {
@@ -5338,8 +5365,10 @@ async function recordFly(f) {
       const s = i / VID.fps; pose(s);
       flyCamera(f); if (i % 6 === 0) flyAhead(f);
       // des photos ou du relief qui arrivent peuvent en appeler d'autres : on redessine jusqu'à ce que rien ne manque, dans la limite du temps prévu
-      const end = performance.now() + (!i ? 6000 : f.k < 1 ? Math.max(Q.wait, 1500) : Q.wait);
-      map.redraw(); while (await loaded(end - performance.now())) { check(); map.redraw(); }      // l'image doit être lue juste après avoir été dessinée
+      const end = performance.now() + (!i ? Math.max(6000, Q.wait) : f.k < 1 ? Math.max(Q.wait, 1500) : Q.wait);
+      map.redraw(); while (await loaded(end - performance.now())) { check(); map.redraw(); }
+      for (let calm = 0; fine && calm < 2 && performance.now() < end; map.redraw()) { calm = await loaded(end - performance.now()) ? 0 : calm + 1; check(); }      // le relief peut encore appeler des photos après coup
+      // l'image doit être lue juste après avoir été dessinée
       videoPaint(g, f, map.getCanvas(), crop, s);
       const frame = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / VID.fps), duration: Math.round(1e6 / VID.fps) });
       enc.encode(frame, { keyFrame: i % (VID.fps * 2) === 0 }); frame.close();
@@ -5354,11 +5383,12 @@ async function recordFly(f) {
     blob = mp4File(chunks, desc);
   } catch (e) {
     if (e.message === 'cache') toast('Vidéo interrompue : l\'appli doit rester ouverte pendant la création.');
+    else if (e.message === 'memoire') toast(f.fine > 1 ? vidLess() : 'Ce téléphone manque de mémoire pour cette vidéo. Choisis une qualité plus légère.', 9000);
     else if (e.message !== 'stop') { console.error(e); toast('La vidéo n\'a pas pu être créée.'); }
   }
   try { enc.close(); } catch (e) {}
   if (map.getLayer('ortho-x')) { map.removeLayer('ortho-x'); map.removeSource('ortho-x'); if (fly === f) map.setLayoutProperty('base-ortho', 'visibility', 'visible'); }
-  f.coarse = false; if (f.names) { f.names = null; if (fly === f) showPeaks(); } map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
+  vidMark('video-essai'); map.off('webglcontextlost', lost); f.coarse = false; f.fine = 0; if (f.names) { f.names = null; if (fly === f) showPeaks(); } map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
   if (!blob || fly !== f) { videoEnd(f); return; }
   const url = URL.createObjectURL(blob), took = Math.round((performance.now() - began) / 1000);
   recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo, créée en ${took < 60 ? `${took} s` : `${Math.floor(took / 60)} min ${String(took % 60).padStart(2, '0')}`}</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`, 'done');
