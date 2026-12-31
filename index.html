@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-J7uVtY6oXDTLsmzdBVZEwlXJu5NumiXxvwJVLuRgRrA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-bBKjWJwiqVoX8cWzh9hEdRhXfHPS1EgrWqFQxdeD8AM='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -952,6 +952,9 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
 </div>
 <div id="mov" class="modal" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="movT"><div class="sh"><h2 id="movT">Choisir un dossier</h2><button class="hb" id="movX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="movBody"></div></div>
+</div>
+<div id="vdo" class="modal" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="vdoT"><div class="sh"><h2 id="vdoT">Vidéo retrouvée</h2><button class="hb" id="vdoX" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="vdoTxt"></p><button class="btn big" id="vdoGo">Enregistrer ou envoyer</button><button class="btn del big" id="vdoDel" style="margin-top:10px"></button></div>
 </div>
 <div id="rte" class="modal" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="rteT">
@@ -5137,10 +5140,10 @@ const VIDQ = {
   best: { label: 'Souvenir', info: 'Photos les plus fines et fichier plus lourd. Long à créer, de préférence en Wi-Fi', w: 1080, h: 1920, fps: 30, wait: 12000, rate: 25e6, fine: 2 }
 };
 // Qualité Souvenir : photos deux crans plus fines que pour l'écran, une vidéo ayant près de trois fois plus de pixels. Si la page s'arrête net pendant
-// la création, sans doute par manque de mémoire, « video-essai » est resté : un cran suffira ensuite, voir « video-cran »
+// la création, sans doute par manque de mémoire, « video-essai » est resté : un cran suffira ensuite, voir « video-cran-2 »
 const vidMark = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-const vidLow = () => { try { return localStorage.getItem('video-cran') === '1'; } catch (e) { return false; } };
-const vidLess = () => { vidMark('video-essai'); vidMark('video-cran', '1'); return 'La vidéo Souvenir demandait trop de mémoire à ce téléphone. Relance-la : elle utilisera des photos un peu moins fines.'; };
+const vidLow = () => { try { return localStorage.getItem('video-cran-2') === '1'; } catch (e) { return false; } };
+const vidLess = () => { vidMark('video-essai'); vidMark('video-cran-2', '1'); return 'La vidéo Souvenir demandait trop de mémoire à ce téléphone. Relance-la : elle utilisera des photos un peu moins fines.'; };
 try { if (localStorage.getItem('video-essai')) { const m = vidLess(); setTimeout(() => toast(m, 9000), 2500); } } catch (e) {}
 ['pagehide', 'visibilitychange'].forEach(n => (n === 'pagehide' ? window : document).addEventListener(n, () => { if (n === 'pagehide' || document.hidden) vidMark('video-essai'); }));
 const VID_IN = 2, VID_OUT = 2.5;                                      // secondes de descente au départ et de recul à la fin
@@ -5154,8 +5157,30 @@ async function videoCodec(Q) {
   }
   return null;
 }
-// Fichier MP4 à une piste H.264, sans bibliothèque : l'index d'abord, puis les images
-function mp4File(chunks, desc) {
+/* La vidéo est rangée sur le téléphone au fil de la création : gardée entière en mémoire, elle faisait fermer la page à la fin. Clés : « p0000 »… pour les images,
+   puis « meta » une fois finie. Elle y reste jusqu'à « Fermer » : si l'appli s'arrête avant, elle est proposée au lancement suivant */
+let vidDb = null;
+async function vidStore(mode, fn) {
+  const d = await (vidDb ||= new Promise((ok, ko) => { const q = indexedDB.open('rando-video', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }).catch(e => { vidDb = null; throw e; }));
+  return new Promise((ok, ko) => { const tx = d.transaction('v', mode), q = fn(tx.objectStore('v')); tx.oncomplete = () => ok(q?.result); tx.onerror = tx.onabort = () => ko(tx.error); });
+}
+const vidClear = () => vidStore('readwrite', s => s.clear()).catch(() => {});
+async function vidLoad(meta) {
+  const parts = []; for (let i = 0; i < meta.parts; i++) parts.push(await vidStore('readonly', s => s.get('p' + String(i).padStart(4, '0'))));
+  const blob = new Blob([meta.head, ...parts], { type: 'video/mp4' }); if (parts.some(p => !p) || blob.size !== meta.size) throw new Error('vide'); return blob;
+}
+// Au lancement : une vidéo finie que l'on n'a pas pu enregistrer
+async function vidRescue() {
+  const meta = await vidStore('readonly', s => s.get('meta')).catch(() => null); if (!meta) { vidClear(); return; }
+  if (fly) return;
+  let blob; try { blob = await vidLoad(meta); } catch (e) { vidClear(); return; }
+  $('vdoTxt').textContent = `L'appli s'est fermée avant que tu enregistres le survol de « ${meta.name} » (${fmtMB(blob.size)}). La vidéo est complète.`;
+  $('vdoGo').onclick = () => shareFile(blob, `Survol ${fileName(meta.name)}.mp4`, 'video/mp4');
+  confirmBtn($('vdoDel'), 'Supprimer la vidéo', () => { vidClear(); showModal('vdo', false); }); showModal('vdo', true);
+}
+setTimeout(vidRescue, 2000);
+// Fichier MP4 à une piste H.264, sans bibliothèque : l'index d'abord, puis les images. Ici, tout ce qui précède les images ; chunks : [{ size, key }]
+function mp4Head(chunks, desc) {
   const u32 = (...v) => v.flatMap(n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]), u16 = (...v) => v.flatMap(n => [n >> 8 & 255, n & 255]), str = s => [...s].map(c => c.charCodeAt(0));
   const box = (type, ...parts) => { const len = parts.reduce((a, p) => a + p.length, 8), out = new Uint8Array(len); out.set(u32(len)); out.set(str(type), 4); let o = 8; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
   const { w, h, fps } = VID, n = chunks.length, scale = fps * 1000, dur = n * 1000, ms = Math.round(n / fps * 1000), matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
@@ -5165,9 +5190,9 @@ function mp4File(chunks, desc) {
       box('mdia', box('mdhd', u32(0, 0, 0, scale, dur), u16(0x55c4, 0)), box('hdlr', u32(0, 0), str('vide'), u32(0, 0, 0), str('Video\0')),
         box('minf', box('vmhd', u32(1), u16(0, 0, 0, 0)), box('dinf', box('dref', u32(0, 1), box('url ', u32(1)))),
           box('stbl', box('stsd', u32(0, 1), box('avc1', u32(0), u16(0, 1), u32(0, 0, 0, 0), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(24, 0xffff), box('avcC', desc))),
-            box('stts', u32(0, 1, n, 1000)), box('stss', u32(0, key.length, ...key)), box('stsc', u32(0, 1, 1, n, 1)), box('stsz', u32(0, 0, n, ...chunks.map(c => c.data.length))), box('stco', u32(0, 1, at)))))));
-  const size = ftyp.length + moov(0).length + 8, body = chunks.reduce((a, c) => a + c.data.length, 8);
-  return new Blob([ftyp, moov(size), new Uint8Array([...u32(body), ...str('mdat')]), ...chunks.map(c => c.data)], { type: 'video/mp4' });
+            box('stts', u32(0, 1, n, 1000)), box('stss', u32(0, key.length, ...key)), box('stsc', u32(0, 1, 1, n, 1)), box('stsz', u32(0, 0, n, ...chunks.map(c => c.size))), box('stco', u32(0, 1, at)))))));
+  const size = ftyp.length + moov(0).length + 8, body = chunks.reduce((a, c) => a + c.size, 8);
+  return new Blob([ftyp, moov(size), new Uint8Array([...u32(body), ...str('mdat')])]);
 }
 // Habillage de la vidéo : nom, chiffres, profil et mention de l'IGN
 /* Noms des sommets dans la vidéo : tout le trajet est connu d'avance, on choisit donc les noms avant de filmer. Quatre au plus à la fois, chacun assez longtemps pour
@@ -5330,7 +5355,7 @@ async function recordFly(f) {
   const Q = VIDQ[vidPref.q], cfg = await videoCodec(Q); if (fly !== f || !f.keep || f.rec.on) return;
   if (!cfg) { toast('Ce téléphone ne permet pas cette qualité. Choisis-en une plus légère.'); return; }
   Object.assign(VID, { w: Q.w, h: Q.h, fps: Q.fps });
-  const rec = f.rec; rec.on = true; const chunks = [], began = performance.now(); let desc = null, fail = null, blob = null;
+  const rec = f.rec; rec.on = true; const chunks = [], parts = [], began = performance.now(); let pend = [], held = 0, stored = true, desc = null, fail = null, blob = null;
   cancelAnimationFrame(f.raf);
   recPanel('<b>Création de la vidéo…</b><progress max="1" value="0"></progress><div class="muted">Garde l\'appli ouverte et l\'écran allumé.</div><button class="btn ghost">Annuler</button>', 'busy');
   $('flyRec').querySelector('.btn').onclick = () => { rec.stop = true; };
@@ -5338,12 +5363,18 @@ async function recordFly(f) {
   const nap = ms => new Promise(r => setTimeout(r, ms)), ortho = map.getLayoutProperty('base-ortho', 'visibility') !== 'none', dpr = map.getPixelRatio();
   if (f.t.eles) { f.lo = Math.min(...f.t.eles); f.hi = Math.max(f.lo + 100, ...f.t.eles); }
   const c = document.createElement('canvas'); c.width = VID.w; c.height = VID.h; const g = c.getContext('2d', { alpha: false });
-  const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); chunks.push({ data, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
+  const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); pend.push(data); held += data.length; chunks.push({ size: data.length, key: chunk.type === 'key' }); const d = meta?.decoderConfig?.description; if (d && !desc) desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); }, error: e => { fail = e; } });
   const lost = () => { fail = new Error('memoire'); }; map.on('webglcontextlost', lost);
+  // quatre mégaoctets à la fois ; si le rangement échoue, le morceau reste en mémoire
+  const spill = async all => {
+    if (!held || (!all && held < 4e6)) return; const b = new Blob(pend); pend = []; held = 0;
+    if (stored) try { await vidStore('readwrite', s => s.put(b, 'p' + String(parts.length).padStart(4, '0'))); parts.push(null); return; } catch (e) { console.warn(e); stored = false; for (let i = 0; i < parts.length; i++) parts[i] = await vidStore('readonly', s => s.get('p' + String(i).padStart(4, '0'))).catch(() => null); }
+    parts.push(b);
+  };
   const check = () => { if (rec.stop || fly !== f) throw new Error('stop'); if (document.hidden) throw new Error('cache'); if (fail) throw fail; };
   const loaded = async max => { let waited = false; for (const t0 = performance.now(); !map.areTilesLoaded() && performance.now() - t0 < max && !rec.stop && fly === f; waited = true) await nap(20); return waited; };
   try {
-    enc.configure(cfg);
+    await vidClear(); check(); enc.configure(cfg);
     map.setPixelRatio(VID.w / crop.w);                                  // la carte dessine juste les pixels que la vidéo garde
     map.setPaintProperty('base-ortho', 'raster-fade-duration', 0);
     const fine = ortho && Q.fine ? vidLow() ? 1 : Q.fine : 0;
@@ -5376,11 +5407,15 @@ async function recordFly(f) {
       if (i % 5 === 0) {
         const p = $('flyRec').querySelector('progress'), done = (i + 1) / total, spent = (performance.now() - began) / 1000;
         if (p) { p.value = done; $('flyRec').querySelector('b').textContent = `Création de la vidéo… ${Math.round(done * 100)} %`; if (done > 0.08) $('flyRec').querySelector('.muted').textContent = `Encore ${fmtLeft(spent / done - spent)}. Garde l'appli ouverte et l'écran allumé.`; }
-        await nap(0);
+        await spill(); await nap(0);
       }
     }
     await enc.flush(); if (fail) throw fail; if (!desc || !chunks.length) throw new Error('vide');
-    blob = mp4File(chunks, desc);
+    // rangée avant de remettre la carte en état : si la page s'arrête là, la vidéo n'est pas perdue
+    await spill(true); const head = mp4Head(chunks, desc), size = chunks.reduce((a, c) => a + c.size, head.size), meta = { head, size, parts: parts.length, name: f.t.name };
+    if (stored) try { await vidStore('readwrite', s => s.put(meta, 'meta')); blob = await vidLoad(meta); } catch (e) { console.warn(e); vidClear(); throw e; }
+    else { if (parts.some(p => !p)) throw new Error('vide'); blob = new Blob([head, ...parts], { type: 'video/mp4' }); }
+    vidMark('video-essai');
   } catch (e) {
     if (e.message === 'cache') toast('Vidéo interrompue : l\'appli doit rester ouverte pendant la création.');
     else if (e.message === 'memoire') toast(f.fine > 1 ? vidLess() : 'Ce téléphone manque de mémoire pour cette vidéo. Choisis une qualité plus légère.', 9000);
@@ -5388,12 +5423,12 @@ async function recordFly(f) {
   }
   try { enc.close(); } catch (e) {}
   if (map.getLayer('ortho-x')) { map.removeLayer('ortho-x'); map.removeSource('ortho-x'); if (fly === f) map.setLayoutProperty('base-ortho', 'visibility', 'visible'); }
-  vidMark('video-essai'); map.off('webglcontextlost', lost); f.coarse = false; f.fine = 0; if (f.names) { f.names = null; if (fly === f) showPeaks(); } map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
+  if (!blob) vidClear(); f.tiles.clear(); vidMark('video-essai'); map.off('webglcontextlost', lost); f.coarse = false; f.fine = 0; if (f.names) { f.names = null; if (fly === f) showPeaks(); } map.setPaintProperty('base-ortho', 'raster-fade-duration', 300); map.setPixelRatio(dpr); refreshTerrain();
   if (!blob || fly !== f) { videoEnd(f); return; }
   const url = URL.createObjectURL(blob), took = Math.round((performance.now() - began) / 1000);
   recPanel(`<b>Ta vidéo est prête</b> <span class="muted">${fmtN(blob.size / 1e6, 0)} Mo, créée en ${took < 60 ? `${took} s` : `${Math.floor(took / 60)} min ${String(took % 60).padStart(2, '0')}`}</span><video controls playsinline muted loop src="${url}"></video><button class="btn">Enregistrer ou envoyer</button><button class="btn ghost">Fermer</button>`, 'done');
   const [a, b] = $('flyRec').querySelectorAll('.btn');
-  a.onclick = () => shareFile(blob, `Survol ${fileName(f.t.name)}.mp4`, 'video/mp4'); b.onclick = () => { URL.revokeObjectURL(url); videoEnd(f); };
+  a.onclick = () => shareFile(blob, `Survol ${fileName(f.t.name)}.mp4`, 'video/mp4'); b.onclick = () => { URL.revokeObjectURL(url); vidClear(); videoEnd(f); };
 }
 $('flyVid').onclick = videoSetup;
 $('flyPeaks').onclick = () => setPeaks(!peaksOn);
@@ -5590,7 +5625,7 @@ function showModal(id, on) {
 }
 // Ce qui est rangé à la fermeture
 const modalOff = { wxm: () => { wxOpen = null; $('wxmBody').innerHTML = ''; }, stp: () => { stp?.marks.forEach(m => m.remove()); stp = null; dropMiniMap(); } };
-['tell', 'home', 'rte', 'wxm', 'stp', 'dir', 'mov'].forEach(id => {
+['tell', 'home', 'rte', 'wxm', 'stp', 'dir', 'mov', 'vdo'].forEach(id => {
   const off = () => { showModal(id, false); modalOff[id]?.(); };
   $(id + 'X').onclick = off;
   $(id).onclick = e => { if (e.target === $(id)) off(); };
