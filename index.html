@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-vTLKTFQXnVUE/lrn3U7RR3PfND4eFD1+MdFg4/aO7zg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-o7qxHkDckRfzvVSmI8Bo/xdmRWxUYUq/bzLW8tBkrlg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -527,6 +527,7 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .bigt { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .bigt b { display:block; font-size:28px; line-height:1.15; font-weight:680; font-variant-numeric:tabular-nums; } .bigt span { color:var(--muted); font-size:13px; }
   .bars { height:170px; margin-top:12px; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; } .bars::-webkit-scrollbar { display:none; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
   .tp { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; border:0; border-top:1px solid var(--line); background:none; color:inherit; font:inherit; text-align:left; padding:10px 0; cursor:pointer; } .seg + .tp { margin-top:8px; border-top:0; } .tp span { flex:1; min-width:0; } .tp b { font-weight:600; font-variant-numeric:tabular-nums; } .tp span b { display:block; overflow-wrap:anywhere; } .tp small { display:block; color:var(--muted); font-size:13px; } .tp > b { flex:none; } .tp input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
+  .tp label { flex:1; min-width:0; display:flex; align-items:center; gap:12px; cursor:pointer; } .tp .alt { flex:none; } .tp .alt input { width:72px; height:40px; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; background:var(--bg2); color:var(--fg); font:inherit; font-size:16px; text-align:right; padding:0 8px; }
   .tph { margin:16px 0 8px; font-weight:600; } .tpb { display:flex; gap:10px; margin-top:12px; } .tpb .btn { flex:1; }
   .btn.fly { display:flex; align-items:center; justify-content:center; gap:8px; }
   .modal { position:absolute; inset:0; z-index:10; background:rgba(8,14,11,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px max(12px, calc(var(--bot) - 12px)); }
@@ -2291,6 +2292,7 @@ function addBackupTracks(list) {
     }
     if (r.log && typeof r.log === 'object') t.log = { st: ['todo', 'done'].includes(r.log.st) ? r.log.st : '', day: /^\d{4}-\d{2}-\d{2}$/.test(r.log.day) ? r.log.day : '', note: String(r.log.note || '') };
     if (t.log && r.log.tops && typeof r.log.tops === 'object') t.log.tops = Object.fromEntries(Object.entries(r.log.tops).filter(([, v]) => typeof v === 'boolean').slice(0, 200));
+    if (t.log && r.log.alts && typeof r.log.alts === 'object') t.log.alts = Object.fromEntries(Object.entries(r.log.alts).filter(([, v]) => goodAlt(v)).slice(0, 200));
     if (typeof r.dir === 'string' && r.dir.trim()) t.dir = addDir(r.dir);
     if (turnOf(r)) t.turn = r.turn;
     if (/^\d{4}-\d{2}-\d{2}$/.test(r.walk?.day)) t.walk = { day: r.walk.day, at: clamp(num(r.walk.at), 0, 1439), rest: clamp(num(r.walk.rest), 0, 600) };
@@ -5210,9 +5212,10 @@ function drawStats() {
   topsAll = false; topsFix = false; drawTops(); findTops();
 }
 /* Sommets atteints. t.tops : les sommets à moins de TOP_FAR m du tracé, [nom, lon, lat, altitude ou 0, écart, altitude du tracé au plus près ou null], gardés avec
-   lui pour être relus sans réseau. Atteint : le tracé passe à moins de TOP_NEAR m, sans rester nettement plus bas. log.tops : les corrections faites à la main, par nom */
+   lui pour être relus sans réseau. Atteint : le tracé passe à moins de TOP_NEAR m, sans rester nettement plus bas. log.tops et log.alts : les corrections faites à la main, atteint ou non et altitude, par nom */
 const TOP_NEAR = 75, TOP_LOW = 60, TOP_FAR = 250;
 let topsBy = 'alt', topsAll = false, topsFix = false, topsBusy = false, topsBad = false, topsTried = new Map();
+const goodAlt = v => Number.isInteger(v) && v > 0 && v < 9000, topId = p => `${norm(p[0])}/${p[1].toFixed(2)}/${p[2].toFixed(2)}`;
 const topsKey = t => '1/' + protKey(t), topsDone = t => t.tops?.key === topsKey(t);
 const topOk = (t, [name, , , h, off, ele]) => t.log?.tops?.[norm(name)] ?? (off <= TOP_NEAR && !(h && ele != null && h - ele > TOP_LOW));
 const TOP_PLAIN = new Set('pointe pointes aiguille aiguilles mont monts pic pics tete tetes roche roches rocher rochers petit petite grand grande gros grosse cime dome crete puy signal sommet dent dents montagne haut haute dans dela sous nord ouest'.split(' '));
@@ -5222,7 +5225,7 @@ const topTwin = (a, b) => { const d = Math.abs(a[2] - b[2]) > .004 ? 1e9 : haver
 async function findTops() {
   if (topsBusy || navigator.onLine === false) return;
   const todo = doneTracks().filter(t => t.coords.length > 1 && !(topsDone(t) && t.tops.full) && !(Date.now() - topsTried.get(t.id) < 120e3)); if (!todo.length) return;
-  topsBusy = true; topsBad = false; drawTops();
+  topsBusy = true; topsBad = false; drawTops(true);
   try {
     for (let i = 0; i < todo.length; i += 8) {
       const part = todo.slice(i, i + 8), box = t => [t.bbox[0] - .004, t.bbox[1] - .003, t.bbox[2] + .004, t.bbox[3] + .003];
@@ -5242,33 +5245,35 @@ async function findTops() {
         const full = !!osm && !!ign[k]; if (!full) topsBad = true;
         if (full || !topsDone(t)) t.tops = { key, full, list };
       }
-      saveTracks(); drawTops();
+      saveTracks(); drawTops(true);
     }
-  } catch (e) { topsBad = true; } finally { topsBusy = false; drawTops(); }
+  } catch (e) { topsBad = true; } finally { topsBusy = false; drawTops(true); }
 }
 // Un sommet par ligne, même atteint plusieurs fois. ok : atteint au moins une fois
 function topRows() {
-  const by = new Map();
-  doneTracks().filter(t => topsDone(t) && (!statYear || t.log.day?.startsWith(statYear))).forEach(t => t.tops.list.forEach(p => {
-    const k = `${norm(p[0])}/${p[1].toFixed(2)}/${p[2].toFixed(2)}`, x = by.get(k) || { name: p[0], h: 0, low: 0, all: [], ok: [] }; by.set(k, x);
-    x.h = x.h || p[3]; x.all.push(t); if (topOk(t, p)) { x.ok.push(t); x.low = Math.max(x.low, p[5] || 0); }
+  const by = new Map(), mine = new Map(), done = doneTracks().filter(topsDone);
+  done.forEach(t => { if (t.log.alts) t.tops.list.forEach(p => { const v = t.log.alts[norm(p[0])]; if (v) mine.set(topId(p), v); }); });      // une altitude saisie vaut pour toutes les randos
+  done.filter(t => (!statYear || t.log.day?.startsWith(statYear))).forEach(t => t.tops.list.forEach(p => {
+    const k = topId(p), x = by.get(k) || { id: k, name: p[0], src: 0, h: mine.get(k) || 0, low: 0, all: [], ok: [] }; by.set(k, x);
+    x.src = x.src || p[3]; x.h = x.h || p[3]; x.all.push(t); if (topOk(t, p)) { x.ok.push(t); x.low = Math.max(x.low, p[5] || 0); }
   }));
   const day = t => t.log.day || '';
   return [...by.values()].map(x => { x.ok.sort((a, b) => day(b).localeCompare(day(a))); return { ...x, t: x.ok[0] || x.all[0], day: day(x.ok[0] || x.all[0]) }; })
     .sort((a, b) => (topsBy === 'day' ? b.day.localeCompare(a.day) : 0) || (b.h || b.low) - (a.h || a.low) || a.name.localeCompare(b.name, 'fr'));
 }
-function drawTops() {
-  const el = detail?.kind === 'stats' && $('topsBox'); if (!el) return;
+function drawTops(auto) {
+  const el = detail?.kind === 'stats' && $('topsBox'); if (!el || (auto && topsFix && el.contains(document.activeElement))) return;
   const rows = topRows(), got = rows.filter(x => x.ok.length), near = rows.filter(x => !x.ok.length), N = 5, left = doneTracks().some(t => !topsDone(t));
   const alt = x => x.h ? `${fmtN(x.h)} m` : x.low ? `≈ ${fmtN(x.low)} m` : '', sub = x => [esc(x.t.name), fmtDay(x.day), x.ok.length > 1 ? `${x.ok.length} fois` : ''].filter(Boolean).join(' · ');
-  const line = x => topsFix ? `<label class="tp"><input type="checkbox" data-k="${rows.indexOf(x)}"${x.ok.length ? ' checked' : ''}><span><b>${esc(x.name)}</b><small>${sub(x)}</small></span><b>${alt(x)}</b></label>`
+  const line = x => topsFix ? `<div class="tp"><label><input type="checkbox" data-k="${rows.indexOf(x)}"${x.ok.length ? ' checked' : ''}><span><b>${esc(x.name)}</b><small>${sub(x)}</small></span></label><span class="alt"><input type="text" inputmode="numeric" maxlength="6" data-h="${rows.indexOf(x)}" value="${x.h || ''}" placeholder="${x.low ? '≈ ' + x.low : '?'}" aria-label="Altitude de ${esc(x.name)}, en mètres"> m</span></div>`
     : `<button class="tp" data-t="${x.t.id}"><span><b>${esc(x.name)}</b><small>${sub(x)}</small></span><b>${alt(x)}</b></button>`;
   const say = topsBusy ? 'Recherche des sommets le long de tes randos…' : left && navigator.onLine === false ? 'Il faut du réseau, une seule fois par rando, pour trouver ses sommets.' : topsBad ? 'La liste est peut-être incomplète : un des serveurs n\'a pas répondu. Rouvre cette page plus tard.' : '';
   el.innerHTML = `<label class="t">${got.length ? `${got.length} sommet${got.length > 1 ? 's' : ''} atteint${got.length > 1 ? 's' : ''}` : 'Sommets atteints'}</label>
     ${got.length > 1 && !topsFix ? `<div class="seg">${[['alt', 'Par altitude'], ['day', 'Par date']].map(([k, v]) => `<button data-o="${k}" class="${k === topsBy ? 'on' : ''}" aria-pressed="${k === topsBy}">${v}</button>`).join('')}</div>` : ''}
-    ${topsFix ? '<p class="muted">Active les sommets où tu es allé, désactive les autres.</p>' : ''}
+    ${topsFix ? '<p class="muted">Active les sommets où tu es allé, désactive les autres. Touche une altitude pour la changer, ou vide-la pour revenir à celle d\'origine.</p>' : ''}
     ${(topsAll || topsFix ? got : got.slice(0, N)).map(line).join('')}${!got.length && !topsBusy && !left ? '<p class="muted">Aucun sommet nommé sur le passage de ces randos.</p>' : ''}
     ${topsFix && near.length ? `<p class="tph">Passés à moins de ${TOP_FAR} m</p>${near.map(line).join('')}` : ''}
+    ${!topsFix && (topsAll ? got : got.slice(0, N)).some(x => !x.h && x.low) ? '<p class="muted">≈ : altitude de ta trace, car celle du sommet n\'est pas connue. Tu peux la saisir avec « Corriger ».</p>' : ''}
     ${say ? `<p class="muted" role="status">${say}</p>` : ''}
     ${rows.length ? `<div class="tpb">${got.length > N && !topsFix ? `<button class="btn ghost" data-a="all">${topsAll ? 'Réduire' : `Voir les ${got.length}`}</button>` : ''}<button class="btn ghost" data-a="fix">${topsFix ? 'Terminé' : 'Corriger'}</button></div>` : ''}`;
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { topsBy = b.dataset.o; drawTops(); });
@@ -5276,6 +5281,14 @@ function drawTops() {
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if (b.dataset.a === 'all') topsAll = !topsAll; else topsFix = !topsFix; drawTops(); });
   // La ligne modifiée reste à sa place jusqu'à « Terminé »
   el.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { const x = rows[b.dataset.k]; x.all.forEach(t => { t.log.tops = { ...t.log.tops, [norm(x.name)]: b.checked }; }); saveTracks(); });
+  // Champ vide, ou altitude d'origine : la correction est oubliée, dans toutes les randos qui passent par ce sommet
+  el.querySelectorAll('[data-h]').forEach(b => b.onchange = () => {
+    const x = rows[b.dataset.h], k = norm(x.name), text = b.value.replace(/\s|m$/gi, ''), v = text ? +text.replace(',', '.') : 0, h = Math.round(v);
+    if (text && !goodAlt(h)) { toast('Indique une altitude en mètres, entre 1 et 8 999.'); b.value = x.h || ''; return; }
+    const own = h && h !== x.src ? h : 0; x.h = own || x.src; b.value = x.h || '';
+    doneTracks().filter(t => topsDone(t) && t.tops.list.some(p => topId(p) === x.id)).forEach(t => { const a = { ...t.log.alts }; if (own) a[k] = own; else delete a[k]; t.log.alts = a; });
+    saveTracks();
+  });
 }
 /* Carte des randos faites. En petit dans la page, elle ne bouge pas : un appui l'ouvre en grand. De loin, un point par rando, au départ, et un nombre
    par groupe ; de près, les tracés. Une seule carte, déplacée d'un cadre à l'autre. sm : { box : son élément, big, pick : id choisi, dir : dossier } */
