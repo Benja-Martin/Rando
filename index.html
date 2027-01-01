@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Règle de sécurité : seuls les scripts dont l'empreinte est listée s'exécutent, seuls les sites listés sont contactés.
      Nouveau site : l'ajouter à connect-src (et à img-src pour des images). Script modifié : lancer « node outils/securite.js ». -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-ceZ22jxO7LpRaD45Stx72Y4Vpdn2ccv420fq2PRqDKs='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rPtnTU3OPbkcPfuu49byDv9MMM16KaEadNG/Do7dUgc=' 'sha256-Tc7ZznKCkToreY99ybZEuvtmOV4Zd68BJbqKmKj4Wio=' 'sha256-BFrMLUp81VHfTDswdYLgshH/S7A5SNZ9AXOnGdD9R48='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org; connect-src 'self' data: blob: https://data.geopf.fr https://s3.amazonaws.com/elevation-tiles-prod/ https://tile.openstreetmap.org https://tile.opentopomap.org https://tile.waymarkedtrails.org https://nominatim.openstreetmap.org https://overpass.private.coffee https://ovp.dresel.systems https://api.open-meteo.com https://wmts.geo.admin.ch https://servizisct.regione.vda.it https://tiles.maps.eox.at; media-src blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>GéoRando</title>
 <meta name="theme-color" content="#2f6b4f">
@@ -528,8 +528,6 @@ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; document.d
   .bars { height:170px; margin-top:12px; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; } .bars::-webkit-scrollbar { display:none; } .bars svg { width:100%; height:100%; display:block; overflow:visible; } .bars text { font-size:11px; fill:var(--muted); } .bars .v { fill:var(--fg); font-size:12px; font-weight:600; } .bars .b { fill:var(--accent); } .bars.pick .b:not(.on) { opacity:.4; }
   .tp { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; border:0; border-top:1px solid var(--line); background:none; color:inherit; font:inherit; text-align:left; padding:10px 0; cursor:pointer; } .seg + .tp { margin-top:8px; border-top:0; } .tp span { flex:1; min-width:0; } .tp b { font-weight:600; font-variant-numeric:tabular-nums; } .tp span b { display:block; overflow-wrap:anywhere; } .tp small { display:block; color:var(--muted); font-size:13px; } .tp > b { flex:none; } .tp input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
   .tp label { flex:1; min-width:0; display:flex; align-items:center; gap:12px; cursor:pointer; } .tp .alt { flex:none; } .tp .alt input { width:72px; height:40px; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; background:var(--bg2); color:var(--fg); font:inherit; font-size:16px; text-align:right; padding:0 8px; }
-  .typ { display:grid; grid-template-columns:repeat(3, auto); justify-content:space-between; gap:12px; } .typ b { display:block; font-size:20px; line-height:1.2; font-weight:680; font-variant-numeric:tabular-nums; } .typ span { color:var(--muted); font-size:13px; }
-  .typt { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; font-variant-numeric:tabular-nums; } .typt caption { text-align:left; color:var(--muted); font-size:13px; padding-bottom:4px; } .typt th, .typt td { text-align:right; padding:8px 0 8px 6px; border-top:1px solid var(--line); font-weight:400; white-space:nowrap; } .typt thead th { border-top:0; color:var(--muted); font-size:12px; } .typt th:first-child { text-align:left; padding-left:0; } .typt tbody th { font-weight:600; } .typt .on td, .typt .on th { font-weight:650; color:var(--accent); }
   .ovl { height:210px; margin-top:12px; cursor:pointer; } .ovl svg { width:100%; height:100%; display:block; overflow:visible; } .ovl path { fill:none; stroke-linejoin:round; stroke-linecap:round; } .ovl .o { stroke:var(--muted); stroke-opacity:.38; stroke-width:1.5; } .ovl .h { stroke:var(--bg); stroke-width:6; } .ovl .m { stroke:var(--accent); stroke-width:2.5; } .ovl .gl { stroke:var(--line); } .ovl text { font-size:11px; fill:var(--muted); } .ovl .yl { paint-order:stroke; stroke:var(--bg); stroke-width:3px; stroke-linejoin:round; }
   .ovc { display:flex; align-items:center; gap:8px; margin-top:10px; } .ovc .btn { flex:none; width:44px; height:44px; padding:0; font-size:22px; } .ovn { flex:1; min-width:0; min-height:44px; border:0; background:none; color:inherit; font:inherit; text-align:center; padding:0; cursor:pointer; } .ovn b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ovn small { color:var(--muted); font-size:13px; } #ovlBox > .muted { margin:8px 0 0; text-align:center; }
   .tph { margin:16px 0 8px; font-weight:600; } .tpb { display:flex; gap:10px; margin-top:12px; } .tpb .btn { flex:1; }
@@ -5204,19 +5202,18 @@ function drawStats() {
     <div id="statMap"${list.length ? '' : ' hidden'}><button class="mb" aria-label="Agrandir la carte de mes randos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
     <div class="sec bigt"><div><b>${list.length}</b><span>rando${list.length > 1 ? 's' : ''} faite${list.length > 1 ? 's' : ''}</span></div><div><b>${fmtDist(sum(t => t.dist))}</b><span>parcourus</span></div>
       <div><b>+${fmtN(Math.round(sum(t => t.up)))} m</b><span>de montée</span></div><div><b>${fmtN(Math.round(sum(t => walkMs(t.dist, t.up)) / 3600e3))} h</b><span>de marche, estimées à ton rythme</span></div></div>
-    <div class="sec" id="typeBox"></div>
     ${years.length ? `<div class="sec"><label class="t">${statYear ? `Mois par mois en ${statYear}` : 'Année par année'}</label><div class="seg by">${Object.entries(STAT).map(([k, v]) => `<button data-v="${k}" class="${k === statBy ? 'on' : ''}" aria-pressed="${k === statBy}">${v[0]}</button>`).join('')}</div><div class="bars"></div></div>` : ''}
-    <div class="sec" id="ovlBox"></div>
     <div class="sec" id="topsBox"></div>
     <div style="margin-top:12px">${top('La plus longue', t => t.dist, fmtDist)}${top('La plus de montée', t => t.up, v => `+${fmtN(Math.round(v))} m`)}${top('Le point le plus haut', high, v => `${fmtN(Math.round(v))} m`)}</div>
-    ${lost ? `<div class="muted">${lost > 1 ? `${lost} randos faites n'ont pas de date : elles comptent dans le total, mais pas` : 'Une rando faite n\'a pas de date : elle compte dans le total, mais pas'} dans le graphique.</div>` : ''}`;
+    ${lost ? `<div class="muted">${lost > 1 ? `${lost} randos faites n'ont pas de date : elles comptent dans le total, mais pas` : 'Une rando faite n\'a pas de date : elle compte dans le total, mais pas'} dans le graphique des années.</div>` : ''}
+    <div class="sec" id="ovlBox"></div>`;
   box.querySelectorAll('[data-y]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.y === statYear); b.onclick = () => { statYear = b.dataset.y; drawStats(); }; });
   box.querySelectorAll('.by button').forEach(b => b.onclick = () => { const x = box.querySelector('.bars').scrollLeft; statBy = b.dataset.v; drawStats(); box.querySelector('.bars').scrollLeft = x; });
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { openDetail('track', b.dataset.id); detail.back = 'stats'; });
   const el = box.querySelector('.bars'); if (el) drawBars(el, years);
   drawStatMap(); $('statMap').querySelector('.mb').onclick = smOpen;
   topsAll = false; topsFix = false; drawTops(); findTops();
-  drawType(); drawOverlay(); statEles();
+  drawOverlay(); statEles();
 }
 const statList = () => doneTracks().filter(t => !statYear || t.log.day?.startsWith(statYear));
 // Les randos sans altitudes les lisent dans le relief, une seule fois par ouverture de l'application
@@ -5224,21 +5221,7 @@ const elesTried = new Set();
 async function statEles() {
   let got = false;
   for (const t of doneTracks().filter(t => !t.eles && !elesTried.has(t.id))) { elesTried.add(t.id); got = await ensureEles(t).catch(() => false) || got; }
-  if (got && detail?.kind === 'stats') { drawType(); drawOverlay(); }
-}
-/* Ta rando type : moyennes, puis les mêmes année par année */
-function drawType() {
-  const el = $('typeBox'), list = statList(); if (!el) return;
-  el.hidden = list.length < 2 && !statYear; if (!list.length) { el.hidden = true; return; }
-  const top = t => t.eles.reduce((a, v) => Math.max(a, v), -1e4), mean = (l, f) => l.length ? l.reduce((a, t) => a + f(t), 0) / l.length : null;
-  const avg = l => [mean(l, t => t.dist), mean(l, t => t.up), mean(l.filter(t => t.eles?.length), top)];
-  const show = ([d, u, h]) => [fmtDist(d), `+${fmtN(Math.round(u))} m`, h == null ? '–' : `${fmtN(Math.round(h))} m`];
-  const a = show(avg(list)), years = new Map(); doneTracks().forEach(t => { const y = t.log.day?.slice(0, 4); if (y) years.set(y, [...(years.get(y) || []), t]); });
-  const rows = [...years].sort((x, y) => y[0].localeCompare(x[0]));
-  el.innerHTML = `<label class="t">Ta rando type${statYear ? ` en ${statYear}` : ''}</label>
-    <div class="typ">${['de distance', 'de montée', 'au point haut'].map((n, i) => `<div><b>${a[i]}</b><span>${n}</span></div>`).join('')}</div>
-    ${rows.length > 1 ? `<table class="typt"><caption>En moyenne par rando, chaque année</caption><thead><tr><th scope="col">Année</th><th scope="col">Randos</th><th scope="col">Distance</th><th scope="col">Montée</th><th scope="col">Point haut</th></tr></thead>
-      <tbody>${rows.map(([y, l]) => `<tr${y === statYear ? ' class="on"' : ''}><th scope="row">${y}</th><td>${l.length}</td>${show(avg(l)).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}`;
+  if (got && detail?.kind === 'stats') drawOverlay();
 }
 /* Profils superposés : toutes les randos en gris, celle qu'on touche en couleur. ovBy : 'km', à l'échelle, ou 'same', étirées à la même longueur */
 let ovBy = 'km', ovSel = null;
